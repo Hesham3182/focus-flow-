@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'focus-flow-data-v1';
   const SCENES = ['midnight', 'rain', 'library', 'dawn', 'forest'];
-  const APPROACH_AUDIO = {Fajr:'./approach/fajr.mp3',Dhuhr:'./approach/dhuhr.mp3',Asr:'./approach/asr.mp3',Maghrib:'./approach/maghrib.mp3',Isha:'./approach/isha.mp3'};
+  const APPROACH_AUDIO = {Fajr:'./fajr.mp3',Dhuhr:'./dhuhr.mp3',Asr:'./asr.mp3',Maghrib:'./maghrib.mp3',Isha:'./isha.mp3'};
   const PRAYERS = [['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
   const PRAYER_METHODS = [[5,'egyptMethod'],[3,'mwlMethod'],[4,'makkahMethod']];
   const SCENE_NAME = {
