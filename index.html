@@ -7,7 +7,7 @@
     <meta name="description" content="FOCUS FLOW — جلسات تركيز ومذاكرة تعمل حتى دون اتصال بالإنترنت." />
     <link rel="icon" href="./icon.svg?v=17" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.json?v=17" />
-    <link rel="stylesheet" href="./styles.css?v=17" />
+    <link rel="stylesheet" href="./styles.css?v=18" />
     <title>FOCUS FLOW — وقتك بتركيز</title>
   </head>
   <body>
@@ -31,6 +31,7 @@
       <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.2"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
       <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.5 6L20 11l-6.5 2L12 20l-1.5-7L4 11l6.5-2L12 3Z"/><path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></symbol>
       <symbol id="i-crescent" viewBox="0 0 24 24"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 9 9 0 1 0 20.4 15.2Z"/><path d="m17.5 3 .5 1.5 1.5.5-1.5.5-.5 1.5L17 5.5 15.5 5 17 4.5l.5-1.5Z"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
@@ -40,6 +41,9 @@
     <div class="app-shell" id="app" aria-live="off"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="prayer-toast" id="prayer-toast" role="status" aria-live="polite" aria-atomic="true"><span class="prayer-toast-mark"><svg class="icon" aria-hidden="true"><use href="#i-crescent"></use></svg></span><span class="prayer-toast-copy"><strong id="prayer-toast-title"></strong><span id="prayer-toast-message"></span></span></div>
-    <script src="./app.js?v=17" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" defer></script>
+    <script src="./app.js?v=18" defer></script>
   </body>
 </html>

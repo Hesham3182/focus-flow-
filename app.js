@@ -109,7 +109,7 @@
     tourS1t:'حسابك', tourS1d:'اسمك وبياناتك محفوظة على جهازك بس، وتقدر تعدلها من هنا.',
     tourS2t:'الصوت والأجواء', tourS2d:'اكتم الأصوات، اختار خلفية سمعية، أو ارفع ملفاتك ورتّب قائمة تشغيلك.',
     tourS3t:'المظهر', tourS3d:'اللغة وحجم الخط ووضع الأداء ولون الأجواء.',
-    tourS4t:'بياناتك', tourS4d:'صدّر نسخة احتياطية من بياناتك أو ابدأ من جديد.', myAccount:'حسابي', myAccountDesc:'بياناتك محفوظة على الجهاز ده بس', noProfileYet:'لسه ما سجلتش بياناتك.', editProfile:'تعديل البيانات', setupProfile:'سجّل بياناتك', saveProfile:'حفظ' });
+    tourS4t:'بياناتك', tourS4d:'صدّر نسخة احتياطية من بياناتك أو ابدأ من جديد.', myAccount:'حسابي', myAccountDesc:'حسابك مسجّل بإيميلك', noProfileYet:'لسه ما سجلتش بياناتك.', editProfile:'تعديل البيانات', setupProfile:'سجّل بياناتك', saveProfile:'حفظ' });
   Object.assign(TEXT.en, { allStudyTasks:'All tasks', taskTotal:'tasks', markTaskDone:'Mark complete', undoTask:'Mark as not done', dragTask:'Drag to move task', taskListEmpty:'No tasks yet. Add one from the Tasks page.', playlistTrack:'audio file', playingTrack:'Playing now', ambiencePlaylist:'Ambient playlist', ambiencePlaylistDesc:'Add multiple files and arrange them to play in order.', ambienceRepeat:'Repeat after the last file', addAudioFiles:'Add audio files', clearPlaylist:'Clear playlist', playlistSaved:'Ambient playlist saved', playlistTrackRemoved:'Track removed from playlist', noPlaylistTracks:'Add audio files to build your playlist.', customAudioNote:'Files stay saved on this device only.', customAudio:'My ambience', trackCount:'audio files', invalidAudio:'Choose valid audio files.', audioSaveError:'Could not save the files. Device storage may be full.', perfMode:'High performance mode', perfModeNote:'Turns off animations to keep the app light on your device', playTrack:'Play track', pauseTrack:'Pause', dragTrack:'Drag to move track', welcomeTitle:'Welcome to FOCUS FLOW', welcomeDesc:'Before we start, save your details so the app is set up for you', yourName:'Your name', yourAge:'Your age', yourEmail:'Your email', optionalField:'optional', startNow:"Let's start", skipWelcome:'Skip', welcomeNameRequired:'Add your name first', tourNext:'Next', tourSkip:'Skip tour', tourDone:'Start using it', subscribeChannels:'Subscribe to the channels', tourTitleFocus:'Focus timer', tourDescFocus:'Focus sessions at whatever length suits you, with short and long breaks in between, and a daily goal you can set in Settings.', tourTitleTasks:'Your tasks and progress', tourDescTasks:'Save your tasks, set priorities, reorder them by dragging, and track your daily streak on the Insights page.', tourTitleMuslim:'Muslim corner', tourDescMuslim:'Prayer times for your location, alerts before each prayer with the adhan, and reminders for salawat.', tourTitleChannels:'Last step: the channels', tourDescChannels:'Subscribe to my channels to get every app update. Tap the button and the channels page will open.', fontSize:'Font size', fontSmall:'Small', fontNormal:'Normal', fontLarge:'Large', fontPreviewDesc:'Drag the slider and watch the size change right in front of you', fontPreviewTitle:'Sample heading', fontPreviewText:'This is sample text so you can see the current font size clearly.', fontDone:'Done', pageTour:'Page guide',
     tourF1t:'Focus timer', tourF1d:'Start, pause and watch your session time here, in the style you like.',
     tourF2t:'Session types', tourF2d:'Switch between a focus session, a short break and a long break.',
@@ -127,7 +127,7 @@
     tourS1t:'Your account', tourS1d:'Your name and details stay on this device, and you can edit them here.',
     tourS2t:'Sound and ambience', tourS2d:'Mute sounds, pick a background ambience, or upload and order your own playlist.',
     tourS3t:'Appearance', tourS3d:'Language, font size, performance mode and scene colors.',
-    tourS4t:'Your data', tourS4d:'Export a backup of your data or start fresh.', myAccount:'My account', myAccountDesc:'Your details are saved on this device only', noProfileYet:'You have not added your details yet.', editProfile:'Edit details', setupProfile:'Add your details', saveProfile:'Save' });
+    tourS4t:'Your data', tourS4d:'Export a backup of your data or start fresh.', myAccount:'My account', myAccountDesc:'Your account is registered with your email', noProfileYet:'You have not added your details yet.', editProfile:'Edit details', setupProfile:'Add your details', saveProfile:'Save' });
   const $ = (selector, root = document) => root.querySelector(selector);
   const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -690,7 +690,7 @@
     const scenes=SCENES.filter(scene=>scene!=='custom'||state.settings.customScene).map(scene=>`<button class="scene-option ${s.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
     const ambience=[['none',t('noAmbience')],['rain',t('rainSound')],['fire',t('fireSound')],['wind',t('windSound')],['noise',t('noiseSound')],...(customAudioPlaylist.length?[['custom',t('customAudio')]]:[])];
     const playlistRows=customAudioPlaylist.map((track,index)=>`<div class="playlist-track ${activeAmbienceTrackId===track.id?'playing':''}" data-playlist-track-id="${escapeHtml(track.id)}" style="--task-index:${Math.min(index,12)}"><span class="playlist-track-index">${index+1}</span><div class="playlist-track-copy"><strong>${escapeHtml(track.name||t('playlistTrack'))}</strong><small>${activeAmbienceTrackId===track.id?t('playingTrack'):t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-drag-handle playlist-drag-handle" type="button" data-playlist-drag="${escapeHtml(track.id)}" aria-label="${t('dragTrack')}" title="${t('dragTrack')}">${icon('grip')}</button><button class="playlist-play-button" type="button" data-action="play-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}" title="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}">${icon(activeAmbienceTrackId===track.id&&state.ambiencePlaying?'pause':'play')}</button><button class="delete-task" type="button" data-action="remove-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${t('remove')}" title="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
-    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>${state.profile.name?`<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name)}</strong></div><div class="account-row"><span>${isAr()?'تاريخ الميلاد':'Date of birth'}</span><strong>${state.profile.dob?escapeHtml(fmtDob(state.profile.dob)):'—'}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong>${state.profile.email?escapeHtml(state.profile.email):'—'}</strong></div>`:`<p class="account-empty">${t('noProfileYet')}</p>`}${profileEditing?`<form class="welcome-form account-edit-form" data-form="edit-profile"><input class="field" name="name" maxlength="60" required value="${escapeHtml(state.profile.name)}" placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required value="${escapeHtml(state.profile.dob||'')}" aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required value="${escapeHtml(state.profile.email)}" placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('saveProfile')}</button></form>`:`<button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${state.profile.name?t('editProfile'):t('setupProfile')}</button>`}</section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
+    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div><div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name||'—')}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong dir="ltr">${escapeHtml(state.profile.email||'—')}</strong></div><button class="text-button account-edit-toggle" type="button" data-auth="signout">تسجيل الخروج</button></section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span></div>${settingRow(t('silentMode'),t('silentNote'),`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><select class="select-field compact-select" data-setting="ambience">${ambience.map(([key,label])=>`<option value="${key}" ${s.ambience===key?'selected':''}>${label}</option>`).join('')}</select></div><div class="ambience-playlist-head"><div><strong>${t('ambiencePlaylist')}</strong><p>${t('ambiencePlaylistDesc')}</p></div><button class="solid-button" type="button" data-action="choose-audio">${icon('plus')}${t('addAudioFiles')}</button><input class="audio-file-input" id="custom-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('addAudioFiles')}"/></div><div class="playlist-track-list">${playlistRows||`<div class="playlist-empty">${t('noPlaylistTracks')}</div>`}</div>${settingRow(t('ambienceRepeat'),' ',`<input class="switch" data-setting="ambienceRepeat" type="checkbox" ${s.ambienceRepeat?'checked':''} aria-label="${t('ambienceRepeat')}"/>`)}${customAudioPlaylist.length?`<div class="playlist-footer"><span>${customAudioPlaylist.length} ${t('trackCount')}</span><button class="text-button" type="button" data-action="clear-ambience-playlist">${t('clearPlaylist')}</button></div>`:''}<div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${s.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(s.volume*200)}%</span></div></div><div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying?'pause':'play')}${state.ambiencePlaying?t('stopAmbience'):t('playAmbience')}</button></div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>
@@ -833,9 +833,148 @@
       fetch(SIGNUP_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({app:'FOCUS FLOW',name:profile.name,dob:profile.dob,age:profile.age,email:profile.email,device:(navigator.userAgent||'').slice(0,120),at:new Date().toISOString()})}).then(()=>{try{localStorage.setItem('ff.signupSent',profile.email);}catch(e){}}).catch(()=>{});
     }catch(e){}
   }
+  /* ===== Firebase auth gate ===== */
+  const FIREBASE_CONFIG={apiKey:"AIzaSyDpkB35JVwq4bAR5M-cd3tCIbb8pluLv5U",authDomain:"focus-flow-9b522.firebaseapp.com",projectId:"focus-flow-9b522",storageBucket:"focus-flow-9b522.firebasestorage.app",messagingSenderId:"244912431761",appId:"1:244912431761:web:1e0bc1102cc6c18d989530"};
+  const AGE_RANGES=['تحت 18','18-24','25-34','35-44','45+'];
+  let authForce=false;let authView='loading',authUser=null,authBusy=false,fbAuth=null,fbDb=null;
+  function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+  function lsSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+  function authGateActive(){return authView!=='app';}
+  function authErrorText(e){
+    const c=e&&e.code||'';
+    if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials'||c==='auth/user-not-found')return 'الإيميل أو الباسورد غلط، جرّب تاني';
+    if(c==='auth/email-already-in-use')return 'الإيميل ده متسجّل قبل كده، جرّب تسجّل دخول';
+    if(c==='auth/weak-password')return 'الباسورد ضعيف، اكتب 6 حروف أو أرقام على الأقل';
+    if(c==='auth/invalid-email')return 'اكتب إيميل صحيح';
+    if(c==='auth/network-request-failed')return 'مفيش اتصال بالإنترنت، تأكد من النت وجرّب تاني';
+    if(c==='auth/too-many-requests')return 'محاولات كتير، استنى شوية وجرّب تاني';
+    if(c==='auth/user-disabled')return 'الحساب ده متوقف';
+    if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found')return 'التسجيل بالإيميل لسه مش متفعّل، كلّم صاحب التطبيق';
+    return 'حصلت مشكلة، جرّب تاني';
+  }
+  function authCard(inner){return `<div class="completion-overlay" data-gate="${authView}"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon('spark')}</div>${inner}</section></div>`;}
+  const AUTH_ERR='<p class="auth-error" role="alert" aria-live="assertive" style="color:#e58a8a;font-size:11px;min-height:16px;margin:0"></p>';
+  const AUTH_NOTE='style="font-size:10px;color:#8a968d;margin:0;line-height:1.7"';
+  function authGateHtml(){
+    if(authView==='loading')return authCard(`<h2>FOCUS FLOW</h2><p>لحظة...</p>`);
+    if(authView==='offline')return authCard(`<h2>مفيش اتصال</h2><p>محتاجين نت عشان نسجّل دخولك.</p><div class="welcome-actions"><button class="solid-button" type="button" data-auth="reload">جرّب تاني</button></div>`);
+    if(authView==='signup')return authCard(`<h2>أهلاً بيك في FOCUS FLOW</h2><p>اعمل حسابك عشان تبدأ</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="اسمك الكامل" aria-label="اسمك الكامل" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><p ${AUTH_NOTE}>هنستخدم إيميلك لتأكيد الحساب بس، وصاحب التطبيق يقدر يشوف اسمك وفئتك العمرية.</p><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="الباسورد (6 حروف على الأقل)" aria-label="الباسورد" autocomplete="new-password" dir="ltr"/><select class="select-field" name="ageRange" required aria-label="الفئة العمرية"><option value="" disabled selected>الفئة العمرية</option>${AGE_RANGES.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>${AUTH_ERR}<button class="solid-button" type="submit">إنشاء حساب</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">عندي حساب، تسجيل دخول</button></div>`);
+    if(authView==='reset')return authCard(`<h2>نسيت الباسورد</h2><p>اكتب إيميلك وهنبعتلك لينك تغيّر بيه الباسورد</p><form class="welcome-form" data-form="auth-reset"><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">ابعت اللينك</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">رجوع لتسجيل الدخول</button></div>`);
+    if(authView==='verify')return authCard(`<h2>بعتنالك إيميل تأكيد</h2><p>بعتنالك إيميل تأكيد، افتحه واضغط على اللينك</p><p ${AUTH_NOTE} dir="ltr">${escapeHtml(authUser&&authUser.email||'')}</p><p ${AUTH_NOTE}>لو ما لقيتوش دوّر في الرسائل المزعجة (Spam).</p>${AUTH_ERR}<div class="welcome-actions"><button class="solid-button" type="button" data-auth="verified">أكدت الإيميل، دخّلني</button><button class="text-button" type="button" data-auth="resend">ابعت تاني</button><button class="text-button" type="button" data-auth="signout">استخدم إيميل تاني</button></div>`);
+    return authCard(`<h2>أهلاً بيك تاني</h2><p>سجّل دخولك عشان تكمل</p><form class="welcome-form" data-form="auth-signin"><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><input class="field" name="password" type="password" required placeholder="الباسورد" aria-label="الباسورد" autocomplete="current-password" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">تسجيل دخول</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-reset">نسيت الباسورد</button><button class="text-button" type="button" data-auth="go-signup">معنديش حساب، إنشاء حساب</button></div>`);
+  }
+  function setAuthView(v){authView=v;authForce=true;render();}
+  function authMsg(msg,ok){const el=root.querySelector('.auth-error');if(el){el.textContent=msg||'';el.style.color=ok?'#65c98e':'#e58a8a';}else if(msg)toast(msg);}
+  function setBusy(form,b){authBusy=b;(form||root).querySelectorAll('button').forEach(x=>{x.disabled=b;});}
+  async function ensureUserDoc(user){
+    if(!fbDb||!user)return;
+    try{
+      const ref=fbDb.collection('users').doc(user.uid),snap=await ref.get();
+      if(snap.exists)return;
+      const pending=lsGet('ff.pendingAge');
+      await ref.set({name:user.displayName||'',email:user.email||'',ageRange:pending||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      lsSet('ff.pendingAge','');
+    }catch(e){}
+  }
+  function enterApp(user){
+    authUser=user;
+    lsSet('ff.verifiedUid',user.uid);
+    state.profile.name=user.displayName||state.profile.name||'';
+    state.profile.email=user.email||'';
+    authView='app';
+    if(!state.profile.welcomed&&welcomeStep===0)welcomeStep=1;
+    persist();render();
+    ensureUserDoc(user);
+  }
+  function initAuth(){
+    if(typeof firebase==='undefined'||!firebase.initializeApp){
+      if(lsGet('ff.verifiedUid')){authView='app';if(!state.profile.welcomed&&welcomeStep===0)welcomeStep=1;}
+      else authView='offline';
+      return;
+    }
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);
+      fbAuth=firebase.auth();fbDb=firebase.firestore();
+      fbAuth.languageCode='ar';
+    }catch(e){console.error(e);authView=lsGet('ff.verifiedUid')?'app':'offline';return;}
+    fbAuth.onAuthStateChanged(async user=>{
+      authUser=user;
+      if(!user){
+        lsSet('ff.verifiedUid','');
+        if(authView==='app'||authView==='loading'||authView==='verify'||authView==='offline')setAuthView('signin');
+        return;
+      }
+      if(!user.emailVerified){try{await user.reload();}catch(e){}}
+      if(fbAuth.currentUser&&fbAuth.currentUser.emailVerified)enterApp(fbAuth.currentUser);
+      else if(authView!=='verify'||!root.querySelector('[data-gate="verify"]'))setAuthView('verify');
+    });
+  }
+  async function authSubmit(form){
+    const kind=form.dataset.form,data=new FormData(form);
+    if(authBusy)return;
+    if(!fbAuth){authMsg('مفيش اتصال بالإنترنت، تأكد من النت وجرّب تاني');return;}
+    const email=String(data.get('email')||'').trim();
+    try{
+      if(kind==='auth-signup'){
+        const name=String(data.get('name')||'').trim().replace(/\s+/g,' '),password=String(data.get('password')||''),ageRange=String(data.get('ageRange')||'');
+        if(!validFullName(name)){authMsg('اكتب اسمك الكامل (اسمين على الأقل)');return;}
+        if(!validEmail(email)){authMsg('اكتب إيميل صحيح');return;}
+        if(password.length<6){authMsg('الباسورد ضعيف، اكتب 6 حروف أو أرقام على الأقل');return;}
+        if(!AGE_RANGES.includes(ageRange)){authMsg('اختار فئتك العمرية');return;}
+        setBusy(form,true);
+        lsSet('ff.pendingAge',ageRange);
+        authView='verify';
+        const cred=await fbAuth.createUserWithEmailAndPassword(email,password);
+        authUser=cred.user;
+        try{await cred.user.updateProfile({displayName:name.slice(0,60)});}catch(e){}
+        try{await cred.user.sendEmailVerification();}catch(e){}
+        try{fbDb.collection('users').doc(cred.user.uid).set({name:name.slice(0,60),email:cred.user.email,ageRange,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>lsSet('ff.pendingAge','')).catch(e=>console.warn(e));}catch(e){console.warn(e);}
+        setBusy(form,false);
+        setAuthView('verify');
+      }else if(kind==='auth-signin'){
+        const password=String(data.get('password')||'');
+        if(!validEmail(email)||!password){authMsg('اكتب الإيميل والباسورد');return;}
+        setBusy(form,true);
+        await fbAuth.signInWithEmailAndPassword(email,password);
+        setBusy(form,false);
+      }else if(kind==='auth-reset'){
+        if(!validEmail(email)){authMsg('اكتب إيميل صحيح');return;}
+        setBusy(form,true);
+        try{await fbAuth.sendPasswordResetEmail(email);}catch(e){if(e&&e.code!=='auth/user-not-found')throw e;}
+        setBusy(form,false);
+        authMsg('لو الإيميل متسجّل، بعتنالك لينك تغيّر بيه الباسورد',true);
+      }
+    }catch(e){
+      console.warn('auth',e&&e.code);
+      if(kind==='auth-signup'){setAuthView('signup');}
+      setBusy(root.querySelector('form'),false);
+      authMsg(authErrorText(e));
+    }
+  }
+  async function authClick(btn){
+    const a=btn.dataset.auth;
+    if(a==='go-signin')setAuthView('signin');
+    else if(a==='go-signup')setAuthView('signup');
+    else if(a==='go-reset')setAuthView('reset');
+    else if(a==='reload')location.reload();
+    else if(a==='signout'){
+      if(authBusy)return;
+      try{if(fbAuth)await fbAuth.signOut();}catch(e){}
+      authUser=null;lsSet('ff.verifiedUid','');setAuthView('signin');
+    }else if(a==='resend'){
+      if(!authUser){authMsg('سجّل دخول الأول');return;}
+      try{await authUser.sendEmailVerification();authMsg('بعتنالك الإيميل تاني',true);}catch(e){authMsg(authErrorText(e));}
+    }else if(a==='verified'){
+      if(!fbAuth||!fbAuth.currentUser){authMsg('سجّل دخول الأول');return;}
+      try{await fbAuth.currentUser.reload();}catch(e){authMsg(authErrorText(e));return;}
+      if(fbAuth.currentUser.emailVerified)enterApp(fbAuth.currentUser);
+      else authMsg('لسه ما أكدتش الإيميل، افتحه واضغط على اللينك');
+    }
+  }
   function welcomeModal() {
-    if (state.profile.welcomed && state.profile.name && state.profile.dob && validEmail(state.profile.email)) return '';
-    if (welcomeStep === 0) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button></form></section></div>`;
+    if (state.profile.welcomed) return '';
+    if (welcomeStep === 0) return '';
+    if (false) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button></form></section></div>`;
     const idx = Math.min(welcomeStep - 1, WELCOME_TOUR.length - 1), slide = WELCOME_TOUR[idx], last = idx === WELCOME_TOUR.length - 1;
     const dots = WELCOME_TOUR.map((_, i) => `<span class="welcome-dot ${i === idx ? 'active' : ''}"></span>`).join('');
     return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon(slide.glyph)}</div><h2>${t(slide.title)}</h2><p>${t(slide.desc)}</p><div class="welcome-dots" aria-hidden="true">${dots}</div><div class="welcome-actions">${last ? `<a class="solid-button welcome-subscribe" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer">${icon('link')}${t('subscribeChannels')}</a><button class="primary-control" type="button" data-action="welcome-finish">${t('tourDone')}</button>` : `<button class="solid-button" type="button" data-action="welcome-next">${t('tourNext')}</button><button class="text-button" type="button" data-action="welcome-finish">${t('tourSkip')}</button>`}</div></section></div>`;
@@ -1140,6 +1279,7 @@
   }
   function render() {
     applyTheme();
+    if(authGateActive()){const cur=root.firstElementChild;if(!(cur&&cur.dataset&&cur.dataset.gate===authView&&!authForce)){root.innerHTML=authGateHtml();}authForce=false;return;}
     root.classList.toggle('perf-mode',!!state.settings.perfMode);
     root.classList.toggle('is-running',!!state.timer.running);
     root.classList.toggle('ff-fullscreen',fullscreenTimer);
@@ -1331,8 +1471,10 @@
     else if(action==='export')exportData();
     else if(action==='clear-data')clearData();
   }
-  root.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
+  root.addEventListener('click',event=>{const ab=event.target.closest('[data-auth]');if(ab){authClick(ab);return;}const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
   root.addEventListener('submit',event=>{
+    const authForm=event.target.closest('[data-form^="auth-"]');
+    if(authForm){event.preventDefault();authSubmit(authForm);return;}
     const editProfileForm=event.target.closest('[data-form="edit-profile"]');
     if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;profileEditing=false;persist();render();toast(t('saved'));return;}
     const welcomeForm=event.target.closest('[data-form="welcome"]');
@@ -1442,5 +1584,6 @@
     navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'&&hadController&&!updateReloaded){updateReloaded=true;location.reload();}});
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
+  initAuth();
   render();startTicker();startPrayerMonitor();scheduleInspirationRotation();updateSalawatTimer();void loadSavedAudio();if(state.settings.autoPrayerLocation)requestPrayerLocation(true);
 })();
