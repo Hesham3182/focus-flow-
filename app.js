@@ -92,8 +92,42 @@
   });
   TEXT.ar.dataDesc='تُحفظ البيانات على هذا الجهاز. تقدر تحفظ نسخة في Google Drive يدويًا؛ المزامنة والاستعادة التلقائية غير مفعّلتين.';
   TEXT.en.dataDesc='Data stays on this device. You can save a backup to Google Drive manually; automatic sync and restore are not enabled.';
-  Object.assign(TEXT.ar, { allStudyTasks:'كل المهام', taskTotal:'مهام', markTaskDone:'تحديد كمكتملة', undoTask:'إلغاء الإكمال', dragTask:'امسك لتحريك المهمة', taskListEmpty:'لسه ما أضفتش مهام. أضف مهمة من صفحة المهام.', playlistTrack:'ملف صوتي', playingTrack:'يعمل الآن', playlistSaved:'تم حفظ قائمة الأجواء', playlistTrackRemoved:'تم حذف الملف من القائمة', noPlaylistTracks:'أضف ملفات صوتية لتكوين قائمتك.', ambiencePlaylist:'قائمة تشغيل الأجواء', ambiencePlaylistDesc:'أضف عدة ملفات ورتّب تشغيلها بالتتابع.', ambienceRepeat:'تكرار القائمة بعد آخر ملف', addAudioFiles:'أضف ملفات صوتية', clearPlaylist:'حذف القائمة' });
-  Object.assign(TEXT.en, { allStudyTasks:'All tasks', taskTotal:'tasks', markTaskDone:'Mark complete', undoTask:'Mark as not done', dragTask:'Drag to move task', taskListEmpty:'No tasks yet. Add one from the Tasks page.', playlistTrack:'audio file', playingTrack:'Playing now', ambiencePlaylist:'Ambient playlist', ambiencePlaylistDesc:'Add multiple files and arrange them to play in order.', ambienceRepeat:'Repeat after the last file', addAudioFiles:'Add audio files', clearPlaylist:'Clear playlist', playlistSaved:'Ambient playlist saved', playlistTrackRemoved:'Track removed from playlist', noPlaylistTracks:'Add audio files to build your playlist.', customAudioNote:'Files stay saved on this device only.', customAudio:'My ambience', trackCount:'audio files', invalidAudio:'Choose valid audio files.', audioSaveError:'Could not save the files. Device storage may be full.' });
+  Object.assign(TEXT.ar, { allStudyTasks:'كل المهام', taskTotal:'مهام', markTaskDone:'تحديد كمكتملة', undoTask:'إلغاء الإكمال', dragTask:'امسك لتحريك المهمة', taskListEmpty:'لسه ما أضفتش مهام. أضف مهمة من صفحة المهام.', playlistTrack:'ملف صوتي', playingTrack:'يعمل الآن', playlistSaved:'تم حفظ قائمة الأجواء', playlistTrackRemoved:'تم حذف الملف من القائمة', noPlaylistTracks:'أضف ملفات صوتية لتكوين قائمتك.', ambiencePlaylist:'قائمة تشغيل الأجواء', ambiencePlaylistDesc:'أضف عدة ملفات ورتّب تشغيلها بالتتابع.', ambienceRepeat:'تكرار القائمة بعد آخر ملف', addAudioFiles:'أضف ملفات صوتية', clearPlaylist:'حذف القائمة', perfMode:'وضع الأداء العالي', perfModeNote:'يوقف الحركات والأنيميشن عشان يخفف الحمل على الجهاز', playTrack:'تشغيل الملف', pauseTrack:'إيقاف مؤقت', dragTrack:'اسحب لتحريك الملف', welcomeTitle:'أهلاً بيك في FOCUS FLOW', welcomeDesc:'قبل ما نبدأ، سجّل بياناتك عشان نجهز التطبيق ليك', yourName:'اسمك', yourAge:'عمرك', yourEmail:'بريدك الإلكتروني', optionalField:'اختياري', startNow:'يلا نبدأ', skipWelcome:'تخطي', welcomeNameRequired:'اكتب اسمك الأول', tourNext:'التالي', tourSkip:'تخطي الجولة', tourDone:'ابدأ الاستخدام', subscribeChannels:'اشترك في القنوات', tourTitleFocus:'مؤقت التركيز', tourDescFocus:'جلسات تركيز بالمدة اللي تناسبك، مع استراحات قصيرة وطويلة بين الجلسات، وهدف يومي تقدر تحدده من الإعدادات.', tourTitleTasks:'مهامك وإنجازك', tourDescTasks:'سجّل مهامك وحدد أولوياتها، ورتّبها بالسحب، وتابع سلسلة إنجازك اليومي من صفحة الإحصائيات.', tourTitleMuslim:'الركن الإسلامي', tourDescMuslim:'مواقيت الصلاة على حسب مكانك، مع تنبيهات قبل الصلاة وصوت الأذان، وأذكار وتنبيهات للصلاة على النبي ﷺ.', tourTitleChannels:'آخر خطوة: القنوات', tourDescChannels:'اشترك في قنواتي عشان يوصلك كل جديد عن التطبيق والتحديثات. دوس الزرار وهيفتحلك صفحة القنوات.', fontSize:'حجم الخط', fontSmall:'صغير', fontNormal:'عادي', fontLarge:'كبير', fontPreviewDesc:'شد الشريط وشوف الحجم بيتغير قدامك على طول', fontPreviewTitle:'عنوان تجريبي', fontPreviewText:'ده نص تجريبي عشان تشوف حجم الخط الحالي بوضوح.', fontDone:'تم', pageTour:'شرح الصفحة',
+    tourF1t:'مؤقت التركيز', tourF1d:'من هنا تبدأ جلستك وتوقفها وتشوف الوقت الباقي بالشكل اللي يعجبك.',
+    tourF2t:'أنواع الجلسات', tourF2d:'بدّل بين جلسة تركيز واستراحة قصيرة واستراحة طويلة.',
+    tourF3t:'شكل الساعة', tourF3d:'اختار عرض الساعة: رقمية أو عقارب أو الشجرة اللي بتسقط أوراقها مع تقدمك.',
+    tourF4t:'الأجواء ومهامك', tourF4d:'غيّر أجواء الصفحة على مزاجك، وشوف مهامك وعلّم على اللي خلصته.',
+    tourF5t:'ملاحظات سريعة', tourF5d:'اكتب أي نقطة تحب تفتكرها وانت بتذاكر، وبتتحفظ لوحدها.',
+    tourT1t:'إضافة مهمة', tourT1d:'اكتب المهمة واختار المادة والأولوية ودوس إضافة مهمة.',
+    tourT2t:'قائمة مهامك', tourT2d:'علّم على المهمة لما تخلصها، اسحبها من المقبض لترتيبها، أو احذفها من سلة المهملات.',
+    tourI1t:'إحصائياتك', tourI1d:'إجمالي دقائق تركيزك وعدد جلساتك وسلسلة أيامك ومتوسطك اليومي.',
+    tourI2t:'أسبوعك بالأعمدة', tourI2d:'قارن تركيزك يوم بيوم خلال آخر 7 أيام.',
+    tourI3t:'سجل الجلسات', tourI3d:'كل جلسة خلصتها بوقتها ومدتها ومادتها.',
+    tourM1t:'مواقيت الصلاة', tourM1d:'المواقيت على حسب مدينتك أو موقعك، مع تحديد الصلاة الجاية.',
+    tourM2t:'تنبيه قبل الصلاة', tourM2d:'اختار يفكرك قبل كل صلاة بقد إيه، ومعاك صوت تنبيه لو حبيت.',
+    tourM3t:'الأذان والصلاة على النبي', tourM3d:'فعّل الأذان واختار تسجيلك، واضبط تذكير الصلاة على النبي ﷺ.',
+    tourS1t:'حسابك', tourS1d:'اسمك وبياناتك محفوظة على جهازك بس، وتقدر تعدلها من هنا.',
+    tourS2t:'الصوت والأجواء', tourS2d:'اكتم الأصوات، اختار خلفية سمعية، أو ارفع ملفاتك ورتّب قائمة تشغيلك.',
+    tourS3t:'المظهر', tourS3d:'اللغة وحجم الخط ووضع الأداء ولون الأجواء.',
+    tourS4t:'بياناتك', tourS4d:'صدّر نسخة احتياطية من بياناتك أو ابدأ من جديد.', myAccount:'حسابي', myAccountDesc:'بياناتك محفوظة على الجهاز ده بس', noProfileYet:'لسه ما سجلتش بياناتك.', editProfile:'تعديل البيانات', setupProfile:'سجّل بياناتك', saveProfile:'حفظ' });
+  Object.assign(TEXT.en, { allStudyTasks:'All tasks', taskTotal:'tasks', markTaskDone:'Mark complete', undoTask:'Mark as not done', dragTask:'Drag to move task', taskListEmpty:'No tasks yet. Add one from the Tasks page.', playlistTrack:'audio file', playingTrack:'Playing now', ambiencePlaylist:'Ambient playlist', ambiencePlaylistDesc:'Add multiple files and arrange them to play in order.', ambienceRepeat:'Repeat after the last file', addAudioFiles:'Add audio files', clearPlaylist:'Clear playlist', playlistSaved:'Ambient playlist saved', playlistTrackRemoved:'Track removed from playlist', noPlaylistTracks:'Add audio files to build your playlist.', customAudioNote:'Files stay saved on this device only.', customAudio:'My ambience', trackCount:'audio files', invalidAudio:'Choose valid audio files.', audioSaveError:'Could not save the files. Device storage may be full.', perfMode:'High performance mode', perfModeNote:'Turns off animations to keep the app light on your device', playTrack:'Play track', pauseTrack:'Pause', dragTrack:'Drag to move track', welcomeTitle:'Welcome to FOCUS FLOW', welcomeDesc:'Before we start, save your details so the app is set up for you', yourName:'Your name', yourAge:'Your age', yourEmail:'Your email', optionalField:'optional', startNow:"Let's start", skipWelcome:'Skip', welcomeNameRequired:'Add your name first', tourNext:'Next', tourSkip:'Skip tour', tourDone:'Start using it', subscribeChannels:'Subscribe to the channels', tourTitleFocus:'Focus timer', tourDescFocus:'Focus sessions at whatever length suits you, with short and long breaks in between, and a daily goal you can set in Settings.', tourTitleTasks:'Your tasks and progress', tourDescTasks:'Save your tasks, set priorities, reorder them by dragging, and track your daily streak on the Insights page.', tourTitleMuslim:'Muslim corner', tourDescMuslim:'Prayer times for your location, alerts before each prayer with the adhan, and reminders for salawat.', tourTitleChannels:'Last step: the channels', tourDescChannels:'Subscribe to my channels to get every app update. Tap the button and the channels page will open.', fontSize:'Font size', fontSmall:'Small', fontNormal:'Normal', fontLarge:'Large', fontPreviewDesc:'Drag the slider and watch the size change right in front of you', fontPreviewTitle:'Sample heading', fontPreviewText:'This is sample text so you can see the current font size clearly.', fontDone:'Done', pageTour:'Page guide',
+    tourF1t:'Focus timer', tourF1d:'Start, pause and watch your session time here, in the style you like.',
+    tourF2t:'Session types', tourF2d:'Switch between a focus session, a short break and a long break.',
+    tourF3t:'Timer display', tourF3d:'Pick the digital timer, the analog clock or the tree that sheds leaves as you progress.',
+    tourF4t:'Scenes and your tasks', tourF4d:'Change the page mood, see your tasks and check off what you finished.',
+    tourF5t:'Quick notes', tourF5d:'Write anything you want to remember while studying. It saves on its own.',
+    tourT1t:'Add a task', tourT1d:'Write the task, pick its subject and priority, then tap add.',
+    tourT2t:'Your task list', tourT2d:'Check a task off when done, drag it by the handle to reorder, or delete it.',
+    tourI1t:'Your stats', tourI1d:'Total focus minutes, sessions, your streak and daily average.',
+    tourI2t:'Your week in bars', tourI2d:'Compare your focus day by day over the last 7 days.',
+    tourI3t:'Session history', tourI3d:'Every finished session with its time, length and subject.',
+    tourM1t:'Prayer times', tourM1d:'Times follow your city or location, with the next prayer highlighted.',
+    tourM2t:'Pre-prayer reminder', tourM2d:'Choose how long before each prayer you get reminded, with an optional sound.',
+    tourM3t:'Adhan and salawat', tourM3d:'Enable the adhan with your own recording, and set salawat reminders.',
+    tourS1t:'Your account', tourS1d:'Your name and details stay on this device, and you can edit them here.',
+    tourS2t:'Sound and ambience', tourS2d:'Mute sounds, pick a background ambience, or upload and order your own playlist.',
+    tourS3t:'Appearance', tourS3d:'Language, font size, performance mode and scene colors.',
+    tourS4t:'Your data', tourS4d:'Export a backup of your data or start fresh.', myAccount:'My account', myAccountDesc:'Your details are saved on this device only', noProfileYet:'You have not added your details yet.', editProfile:'Edit details', setupProfile:'Add your details', saveProfile:'Save' });
   const $ = (selector, root = document) => root.querySelector(selector);
   const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -101,14 +135,14 @@
   const durationFor = (mode, settings) => settings[mode] * 60_000;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, scene: 'midnight', clockFace: 'digital' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
   }
   function readState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (!saved || typeof saved !== 'object') return defaultState();
       const base = defaultState();
-      const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '' };
+      const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: typeof saved.profile.age === 'string' ? saved.profile.age.slice(0,3) : '', email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', welcomed: false } };
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
@@ -116,6 +150,8 @@
       if (!['ar', 'en'].includes(value.settings.lang)) value.settings.lang = 'ar';
       if (!SCENES.includes(value.settings.scene)) value.settings.scene = 'midnight';
       if (!['digital', 'analog', 'tree'].includes(value.settings.clockFace)) value.settings.clockFace = 'digital';
+      if (!Number.isFinite(Number(value.settings.fontScale))) value.settings.fontScale = 100;
+      value.settings.fontScale = Math.min(200, Math.max(80, Number(value.settings.fontScale) || 100));
       if (!['focus', 'shortBreak', 'longBreak'].includes(value.timer.mode)) value.timer.mode = 'focus';
       if (![0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 99].includes(Number(value.settings.prayerMethod))) value.settings.prayerMethod = 5;
       if (!value.settings.prayerLocation || typeof value.settings.prayerLocation !== 'object') value.settings.prayerLocation = base.settings.prayerLocation;
@@ -127,8 +163,14 @@
   }
   let state = readState();
   let activeView = 'focus';
+  const VIEW_ORDER = ['focus','tasks','insights','muslim','settings'];
+  let navIndicatorState = null;
   let taskPointerDrag = null;
   let modalOpen = false;
+  let welcomeStep = 0;
+  let profileEditing = false;
+  let fontModalOpen = false;
+  let pageTour = null;
   let subjectsModalOpen = false;
   let modalKind = 'focus';
   let interval = null;
@@ -347,11 +389,21 @@
     else await deleteStoredAudio('ambience-playlist');
     try { await deleteStoredAudio('custom-audio'); } catch {}
   }
-  async function moveAmbienceTrack(id, direction) {
-    const from = customAudioPlaylist.findIndex(track => track.id === id), to = from + (direction === 'up' ? -1 : direction === 'down' ? 1 : 0);
-    if (from < 0 || to < 0 || to >= customAudioPlaylist.length || from === to) return;
-    const [track] = customAudioPlaylist.splice(from, 1); customAudioPlaylist.splice(to, 0, track);
+  async function movePlaylistTrackTo(id, targetId, after = false) {
+    if (id === targetId) return;
+    const from = customAudioPlaylist.findIndex(track => track.id === id); if (from < 0) return;
+    const [track] = customAudioPlaylist.splice(from, 1), targetIndex = customAudioPlaylist.findIndex(item => item.id === targetId);
+    if (targetIndex < 0) { customAudioPlaylist.splice(from, 0, track); return; }
+    customAudioPlaylist.splice(targetIndex + (after ? 1 : 0), 0, track);
     try { await saveAmbiencePlaylist(); persist(); render(); } catch { toast(t('audioSaveError')); }
+  }
+  async function playAmbienceTrack(id) {
+    const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
+    if (state.ambiencePlaying && state.settings.ambience === 'custom' && activeAmbienceTrackId === id) { stopAmbiencePlayback(); render(); return; }
+    stopAmbiencePlayback();
+    state.settings.ambience = 'custom';
+    persist();
+    await startAmbienceTrack(index);
   }
   async function removeAmbienceTrack(id) {
     const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
@@ -573,10 +625,10 @@
   }
   function header() {
     const links = [['focus','timer',t('focus')],['tasks','list',t('tasks')],['insights','chart',t('insights')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]];
-    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon.svg" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'التبديل إلى العربية'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}</div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
+    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon.svg" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">؟</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'التبديل إلى العربية'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
   }
   function pageHead(title, subtitle, showDate = true) {
-    const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+    const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
     const quote = currentInspiration();
     const quoteSource=isAr()?quote.arSource:quote.enSource;
     return `<div class="page-head"><div class="page-copy"><section class="daily-quote" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
@@ -587,7 +639,8 @@
     const taskRows = state.tasks.map(task=>`<div class="focus-task-row ${task.done?'done':''}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="focus-task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><small>${subjectName(task.subject)}</small></div></div>`).join('');
     const scenes = SCENES.map(scene=>`<button class="scene-choice ${state.settings.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}" aria-label="${SCENE_NAME[state.settings.lang][scene]}" title="${SCENE_NAME[state.settings.lang][scene]}"><span>${SCENE_NAME[state.settings.lang][scene]}</span></button>`).join('');
     const cycle = Number(state.settings.rounds)||4, dots = Array.from({length:cycle},(_,i)=>`<span class="${i<state.timer.cycle?'done':''}"></span>`).join('');
-    return `${pageHead(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.',isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
+    const greeting=state.profile.name?(isAr()?`أهلًا يا ${escapeHtml(state.profile.name)} 👋`:`Hey ${escapeHtml(state.profile.name)} 👋`):null;
+    return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
       <div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
         <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
@@ -598,7 +651,7 @@
         <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):t('taskTotal')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div><section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>`;
   }
   function renderTasks() {
-    const rows = state.tasks.map((task,index)=>`<div class="task-row ${task.done?'done':''}" data-task-id="${escapeHtml(task.id)}" style="--task-index:${Math.min(index,12)}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><div class="task-meta"><i class="priority ${escapeHtml(task.priority||'low')}"></i><span>${subjectName(task.subject)}</span><span>·</span><span>${task.done?t('completed'):t(task.priority||'low')}</span></div></div><div class="task-row-actions"><button class="task-drag-handle" type="button" data-task-drag="${escapeHtml(task.id)}" aria-label="${t('dragTask')}" title="${t('dragTask')}">${icon('grip')}</button><button class="task-reorder" type="button" data-action="move-task" data-direction="up" data-id="${escapeHtml(task.id)}" aria-label="${t('moveTaskUp')}" title="${t('moveTaskUp')}" ${index===0?'disabled':''}>${icon('chevron-up')}</button><button class="task-reorder" type="button" data-action="move-task" data-direction="down" data-id="${escapeHtml(task.id)}" aria-label="${t('moveTaskDown')}" title="${t('moveTaskDown')}" ${index===state.tasks.length-1?'disabled':''}>${icon('chevron-down')}</button><button class="delete-task" type="button" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
+    const rows = state.tasks.map((task,index)=>`<div class="task-row ${task.done?'done':''}" data-task-id="${escapeHtml(task.id)}" style="--task-index:${Math.min(index,12)}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><div class="task-meta"><i class="priority ${escapeHtml(task.priority||'low')}"></i><span>${subjectName(task.subject)}</span><span>·</span><span>${task.done?t('completed'):t(task.priority||'low')}</span></div></div><div class="task-row-actions"><button class="task-drag-handle" type="button" data-task-drag="${escapeHtml(task.id)}" aria-label="${t('dragTask')}" title="${t('dragTask')}">${icon('grip')}</button><button class="delete-task" type="button" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
     return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}<section class="panel content-panel"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':'tasks remaining'}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
   }
   function renderSubjectManager() {
@@ -623,10 +676,10 @@
     const duration=(key,label,max)=>`<div class="duration-control"><label for="setting-${key}">${label}</label><input id="setting-${key}" class="field" data-duration="${key}" type="number" min="1" max="${max}" value="${s[key]}" inputmode="numeric"/></div>`;
     const scenes=SCENES.map(scene=>`<button class="scene-option ${s.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
     const ambience=[['none',t('noAmbience')],['rain',t('rainSound')],['fire',t('fireSound')],['wind',t('windSound')],['noise',t('noiseSound')],...(customAudioPlaylist.length?[['custom',t('customAudio')]]:[])];
-    const playlistRows=customAudioPlaylist.map((track,index)=>`<div class="playlist-track ${activeAmbienceTrackId===track.id?'playing':''}"><span class="playlist-track-index">${index+1}</span><div class="playlist-track-copy"><strong>${escapeHtml(track.name||t('playlistTrack'))}</strong><small>${activeAmbienceTrackId===track.id?t('playingTrack'):t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-reorder" type="button" data-action="move-ambience-track" data-direction="up" data-id="${escapeHtml(track.id)}" aria-label="${t('moveTaskUp')}" title="${t('moveTaskUp')}" ${index===0?'disabled':''}>${icon('chevron-up')}</button><button class="task-reorder" type="button" data-action="move-ambience-track" data-direction="down" data-id="${escapeHtml(track.id)}" aria-label="${t('moveTaskDown')}" title="${t('moveTaskDown')}" ${index===customAudioPlaylist.length-1?'disabled':''}>${icon('chevron-down')}</button><button class="delete-task" type="button" data-action="remove-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${t('remove')}" title="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
-    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
+    const playlistRows=customAudioPlaylist.map((track,index)=>`<div class="playlist-track ${activeAmbienceTrackId===track.id?'playing':''}" data-playlist-track-id="${escapeHtml(track.id)}" style="--task-index:${Math.min(index,12)}"><span class="playlist-track-index">${index+1}</span><div class="playlist-track-copy"><strong>${escapeHtml(track.name||t('playlistTrack'))}</strong><small>${activeAmbienceTrackId===track.id?t('playingTrack'):t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-drag-handle playlist-drag-handle" type="button" data-playlist-drag="${escapeHtml(track.id)}" aria-label="${t('dragTrack')}" title="${t('dragTrack')}">${icon('grip')}</button><button class="playlist-play-button" type="button" data-action="play-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}" title="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}">${icon(activeAmbienceTrackId===track.id&&state.ambiencePlaying?'pause':'play')}</button><button class="delete-task" type="button" data-action="remove-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${t('remove')}" title="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
+    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>${state.profile.name?`<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name)}</strong></div><div class="account-row"><span>${t('yourAge')}</span><strong>${state.profile.age?escapeHtml(state.profile.age):'—'}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong>${state.profile.email?escapeHtml(state.profile.email):'—'}</strong></div>`:`<p class="account-empty">${t('noProfileYet')}</p>`}${profileEditing?`<form class="welcome-form account-edit-form" data-form="edit-profile"><input class="field" name="name" maxlength="60" required value="${escapeHtml(state.profile.name)}" placeholder="${t('yourName')}" aria-label="${t('yourName')}" autocomplete="name"/><input class="field" name="age" type="number" min="5" max="120" inputmode="numeric" value="${escapeHtml(state.profile.age)}" placeholder="${t('yourAge')} (${t('optionalField')})" aria-label="${t('yourAge')}"/><input class="field" name="email" type="email" maxlength="120" value="${escapeHtml(state.profile.email)}" placeholder="${t('yourEmail')} (${t('optionalField')})" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('saveProfile')}</button></form>`:`<button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${state.profile.name?t('editProfile'):t('setupProfile')}</button>`}</section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span></div>${settingRow(t('silentMode'),t('silentNote'),`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><select class="select-field compact-select" data-setting="ambience">${ambience.map(([key,label])=>`<option value="${key}" ${s.ambience===key?'selected':''}>${label}</option>`).join('')}</select></div><div class="ambience-playlist-head"><div><strong>${t('ambiencePlaylist')}</strong><p>${t('ambiencePlaylistDesc')}</p></div><button class="solid-button" type="button" data-action="choose-audio">${icon('plus')}${t('addAudioFiles')}</button><input class="audio-file-input" id="custom-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('addAudioFiles')}"/></div><div class="playlist-track-list">${playlistRows||`<div class="playlist-empty">${t('noPlaylistTracks')}</div>`}</div>${settingRow(t('ambienceRepeat'),' ',`<input class="switch" data-setting="ambienceRepeat" type="checkbox" ${s.ambienceRepeat?'checked':''} aria-label="${t('ambienceRepeat')}"/>`)}${customAudioPlaylist.length?`<div class="playlist-footer"><span>${customAudioPlaylist.length} ${t('trackCount')}</span><button class="text-button" type="button" data-action="clear-ambience-playlist">${t('clearPlaylist')}</button></div>`:''}<div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${s.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(s.volume*200)}%</span></div></div><div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying?'pause':'play')}${state.ambiencePlaying?t('stopAmbience'):t('playAmbience')}</button></div></section>
-      <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
+      <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>
       <section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section></div>`;
   }
@@ -719,12 +772,136 @@
     const focusJustEnded=modalKind==='focus';
     return `<div class="completion-overlay"><section class="completion-dialog" role="dialog" aria-modal="true" aria-labelledby="completion-title"><div class="completion-icon">${icon('spark')}</div><h2 id="completion-title">${t('sessionDone')}</h2><p>${focusJustEnded?t('focusDone'):t('breakDone')}</p><div class="completion-actions"><button class="solid-button" type="button" data-action="modal-close">${t('dismiss')}</button><button class="primary-control" type="button" data-action="modal-next">${t('nextSession')}</button></div></section></div>`;
   }
+  const WELCOME_TOUR = [
+    { glyph: 'timer', title: 'tourTitleFocus', desc: 'tourDescFocus' },
+    { glyph: 'list', title: 'tourTitleTasks', desc: 'tourDescTasks' },
+    { glyph: 'crescent', title: 'tourTitleMuslim', desc: 'tourDescMuslim' },
+    { glyph: 'link', title: 'tourTitleChannels', desc: 'tourDescChannels' },
+  ];
+  function welcomeModal() {
+    if (state.profile.welcomed) return '';
+    if (welcomeStep === 0) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${t('yourName')}" aria-label="${t('yourName')}" autocomplete="name"/><input class="field" name="age" type="number" min="5" max="120" inputmode="numeric" placeholder="${t('yourAge')} (${t('optionalField')})" aria-label="${t('yourAge')}"/><input class="field" name="email" type="email" maxlength="120" placeholder="${t('yourEmail')} (${t('optionalField')})" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button><button class="text-button" type="button" data-action="welcome-skip">${t('skipWelcome')}</button></form></section></div>`;
+    const idx = Math.min(welcomeStep - 1, WELCOME_TOUR.length - 1), slide = WELCOME_TOUR[idx], last = idx === WELCOME_TOUR.length - 1;
+    const dots = WELCOME_TOUR.map((_, i) => `<span class="welcome-dot ${i === idx ? 'active' : ''}"></span>`).join('');
+    return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon(slide.glyph)}</div><h2>${t(slide.title)}</h2><p>${t(slide.desc)}</p><div class="welcome-dots" aria-hidden="true">${dots}</div><div class="welcome-actions">${last ? `<a class="solid-button welcome-subscribe" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer">${icon('link')}${t('subscribeChannels')}</a><button class="primary-control" type="button" data-action="welcome-finish">${t('tourDone')}</button>` : `<button class="solid-button" type="button" data-action="welcome-next">${t('tourNext')}</button><button class="text-button" type="button" data-action="welcome-finish">${t('tourSkip')}</button>`}</div></section></div>`;
+  }
+  function fontModal() {
+    if (!fontModalOpen) return '';
+    return `<div class="completion-overlay"><section class="completion-dialog font-dialog" role="dialog" aria-modal="true"><h2>${t('fontSize')}</h2><p>${t('fontPreviewDesc')}</p><div class="font-preview"><strong>${t('fontPreviewTitle')}</strong><p>${t('fontPreviewText')}</p></div><div class="range-line"><input data-setting="fontScale" type="range" min="80" max="200" step="5" value="${state.settings.fontScale}" aria-label="${t('fontSize')}"/><span class="range-value" id="font-scale-value">${state.settings.fontScale}%</span></div><button class="solid-button" type="button" data-action="font-done">${t('fontDone')}</button></section></div>`;
+  }
+  function goToView(id, dir) {
+    if (!VIEW_ORDER.includes(id) || id === activeView) return;
+    endPageTour();
+    activeView = id;
+    render();
+    if (!state.settings.perfMode && dir) {
+      const main = document.querySelector('main');
+      if (!main) return;
+      const fromLeft = dir === 'next' ? isAr() : !isAr();
+      main.classList.add(fromLeft ? 'page-from-left' : 'page-from-right');
+    }
+  }
+  function positionNavIndicator() {
+    const activeBtn = document.querySelector('.nav-button.active[data-action="view"]');
+    const indicator = document.querySelector('.nav-indicator');
+    if (!activeBtn || !indicator) return;
+    const left = activeBtn.offsetLeft + activeBtn.offsetWidth * 0.15;
+    const width = Math.max(activeBtn.offsetWidth * 0.7, 8);
+    const prev = navIndicatorState;
+    if (prev && prev.view !== activeView && !state.settings.perfMode) {
+      indicator.classList.add('no-anim');
+      indicator.style.left = prev.left + 'px';
+      indicator.style.width = prev.width + 'px';
+      void indicator.offsetWidth;
+      indicator.classList.remove('no-anim');
+    }
+    indicator.style.left = left + 'px';
+    indicator.style.width = width + 'px';
+    navIndicatorState = { left, width, view: activeView };
+  }
+  const PAGE_TOURS = {
+    focus: [
+      { sel:'.timer-panel', title:'tourF1t', desc:'tourF1d' },
+      { sel:'.mode-switch', title:'tourF2t', desc:'tourF2d' },
+      { sel:'.clock-face-picker', title:'tourF3t', desc:'tourF3d' },
+      { sel:'.scenes-card', title:'tourF4t', desc:'tourF4d' },
+      { sel:'.study-notes-panel', title:'tourF5t', desc:'tourF5d' },
+    ],
+    tasks: [
+      { sel:'.task-form', title:'tourT1t', desc:'tourT1d' },
+      { sel:'.task-list', title:'tourT2t', desc:'tourT2d' },
+    ],
+    insights: [
+      { sel:'.summary-grid', title:'tourI1t', desc:'tourI1d' },
+      { sel:'.chart-card', title:'tourI2t', desc:'tourI2d' },
+      { sel:'.history-card', title:'tourI3t', desc:'tourI3d' },
+    ],
+    muslim: [
+      { sel:'.prayer-panel', title:'tourM1t', desc:'tourM1d' },
+      { sel:'.prayer-approach-panel', title:'tourM2t', desc:'tourM2d' },
+      { sel:'.muslim-settings-grid', title:'tourM3t', desc:'tourM3d' },
+    ],
+    settings: [
+      { sel:'.settings-layout > .settings-card:nth-child(1)', title:'tourS1t', desc:'tourS1d' },
+      { sel:'.settings-layout > .settings-card:nth-child(3)', title:'tourS2t', desc:'tourS2d' },
+      { sel:'.settings-layout > .settings-card:nth-child(4)', title:'tourS3t', desc:'tourS3d' },
+      { sel:'.settings-layout > .settings-card:nth-child(5)', title:'tourS4t', desc:'tourS4d' },
+    ],
+  };
+  function positionTourStep() {
+    if (!pageTour) return;
+    const step = pageTour.steps[pageTour.index];
+    const el = document.querySelector(step.sel);
+    if (!el) { advanceTour(); return; }
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    const spot = document.getElementById('tour-spotlight');
+    spot.style.top = (r.top - pad) + 'px';
+    spot.style.left = (r.left - pad) + 'px';
+    spot.style.width = (r.width + pad * 2) + 'px';
+    spot.style.height = (r.height + pad * 2) + 'px';
+    const tip = document.getElementById('tour-tip');
+    tip.querySelector('.tour-tip-title').textContent = t(step.title);
+    tip.querySelector('.tour-tip-desc').textContent = t(step.desc);
+    tip.querySelector('.tour-progress').textContent = (pageTour.index + 1) + ' / ' + pageTour.steps.length;
+    tip.querySelector('[data-tour-next]').textContent = pageTour.index === pageTour.steps.length - 1 ? t('tourDone') : t('tourNext');
+    const tipH = tip.offsetHeight, tipW = tip.offsetWidth;
+    let top = r.bottom + 14;
+    if (top + tipH > window.innerHeight - 12) top = Math.max(12, r.top - tipH - 14);
+    let left = Math.min(Math.max(12, r.left), Math.max(12, window.innerWidth - tipW - 12));
+    tip.style.top = top + 'px';
+    tip.style.left = left + 'px';
+  }
+  function advanceTour() {
+    if (!pageTour) return;
+    if (pageTour.index >= pageTour.steps.length - 1) { endPageTour(); return; }
+    pageTour.index++;
+    positionTourStep();
+  }
+  function endPageTour() {
+    pageTour = null;
+    document.getElementById('tour-overlay')?.remove();
+  }
+  function startPageTour() {
+    endPageTour();
+    const steps = (PAGE_TOURS[activeView] || []).filter(step => document.querySelector(step.sel));
+    if (!steps.length) return;
+    pageTour = { steps, index: 0 };
+    document.body.insertAdjacentHTML('beforeend', `<div class="tour-overlay" id="tour-overlay"><div class="tour-spotlight" id="tour-spotlight"></div><div class="tour-tip" id="tour-tip" role="dialog" aria-modal="true"><div class="tour-tip-head"><strong class="tour-tip-title"></strong><span class="tour-progress"></span></div><p class="tour-tip-desc"></p><div class="tour-tip-actions"><button class="text-button" type="button" data-tour-skip>${t('tourSkip')}</button><button class="solid-button" type="button" data-tour-next></button></div></div></div>`);
+    document.querySelector('[data-tour-next]').addEventListener('click', advanceTour);
+    document.querySelector('[data-tour-skip]').addEventListener('click', endPageTour);
+    positionTourStep();
+  }
   function render() {
+    root.classList.toggle('perf-mode',!!state.settings.perfMode);
+    root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=`${activeView==='focus'?'FOCUS FLOW':t(activeView==='muslim'?'muslimCorner':activeView)} — FOCUS FLOW`;
     const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
-    root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}`;
+    root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${welcomeModal()}${fontModal()}`;
     root.querySelector('.install-button')?.remove();
     updateClock();
+    positionNavIndicator();
   }
   function updateClock() {
     const remaining=currentRemaining(),display=$('#timer-time'),total=durationFor(state.timer.mode,state.settings),progress=clamp(100-remaining/total*100,0,100),ring=$('#timer-ring');
@@ -769,7 +946,6 @@
     state.timer.remainingMs=durationFor(state.timer.mode,state.settings);modalKind=finishedMode;modalOpen=!state.settings.autoStart;if(finishedMode==='focus')void playEventSound('focusEnd','complete');else if(!state.settings.silent)sound.playChime('complete');restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();if(state.settings.autoStart)setTimeout(()=>{if(!state.timer.running&&!modalOpen){beginTimer();toast(t('nextAutoStarted'));}},650);
   }
   function toggleTask(id){const task=state.tasks.find(item=>item.id===id);if(!task)return;task.done=!task.done;persist();render();}
-  function moveTask(id,direction){const from=state.tasks.findIndex(item=>item.id===id),to=from+(direction==='up'?-1:direction==='down'?1:0);if(from<0||to<0||to>=state.tasks.length||from===to)return;const [task]=state.tasks.splice(from,1);state.tasks.splice(to,0,task);persist();render();}
   function moveTaskTo(id,targetId,after=false){
     if(id===targetId)return;
     const from=state.tasks.findIndex(item=>item.id===id);if(from<0)return;
@@ -811,10 +987,14 @@
   }
 
   root.addEventListener('pointerdown',event=>{
-    const handle=event.target.closest('[data-task-drag]');
-    if(!handle||activeView!=='tasks'||(event.button!==undefined&&event.button!==0))return;
-    const row=handle.closest('.task-row');if(!row)return;
-    taskPointerDrag={id:handle.dataset.taskDrag,pointerId:event.pointerId,handle,row,startX:event.clientX,startY:event.clientY,moved:false,targetId:handle.dataset.taskDrag,after:false};
+    const taskHandle=event.target.closest('[data-task-drag]');
+    const trackHandle=taskHandle?null:event.target.closest('[data-playlist-drag]');
+    const handle=taskHandle||trackHandle;
+    if(!handle||(event.button!==undefined&&event.button!==0))return;
+    if(taskHandle&&activeView!=='tasks')return;
+    const row=handle.closest(taskHandle?'.task-row':'.playlist-track');if(!row)return;
+    const id=taskHandle?handle.dataset.taskDrag:handle.dataset.playlistDrag;
+    taskPointerDrag={kind:taskHandle?'task':'track',id,pointerId:event.pointerId,handle,row,startX:event.clientX,startY:event.clientY,moved:false,targetId:id,after:false};
     try{handle.setPointerCapture(event.pointerId);}catch{}
     event.preventDefault();
   });
@@ -822,17 +1002,23 @@
     const drag=taskPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
     if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<5)return;
     drag.moved=true;drag.row.classList.add('dragging');
-    const hit=document.elementFromPoint(event.clientX,event.clientY),target=hit?.closest?.('.task-row[data-task-id]');
-    root.querySelectorAll('.task-row.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
-    if(target&&target.dataset.taskId!==drag.id){const rect=target.getBoundingClientRect();drag.targetId=target.dataset.taskId;drag.after=event.clientY>rect.top+rect.height/2;target.classList.add('drop-target');if(drag.after)target.classList.add('drop-after');}
+    const selector=drag.kind==='task'?'.task-row[data-task-id]':'.playlist-track[data-playlist-track-id]';
+    const idKey=drag.kind==='task'?'taskId':'playlistTrackId';
+    const hit=document.elementFromPoint(event.clientX,event.clientY),target=hit?.closest?.(selector);
+    root.querySelectorAll('.task-row.drop-target, .playlist-track.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
+    if(target&&target.dataset[idKey]!==drag.id){const rect=target.getBoundingClientRect();drag.targetId=target.dataset[idKey];drag.after=event.clientY>rect.top+rect.height/2;target.classList.add('drop-target');if(drag.after)target.classList.add('drop-after');}
     else drag.targetId=drag.id;
   });
   const finishTaskDrag=(event,cancelled=false)=>{
     const drag=taskPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
     taskPointerDrag=null;
-    drag.row.classList.remove('dragging');root.querySelectorAll('.task-row.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
+    drag.row.classList.remove('dragging');
+    root.querySelectorAll('.task-row.drop-target, .playlist-track.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
     try{if(drag.handle.hasPointerCapture(event.pointerId))drag.handle.releasePointerCapture(event.pointerId);}catch{}
-    if(!cancelled&&drag.moved&&drag.targetId!==drag.id)moveTaskTo(drag.id,drag.targetId,drag.after);
+    if(!cancelled&&drag.moved&&drag.targetId!==drag.id){
+      if(drag.kind==='task')moveTaskTo(drag.id,drag.targetId,drag.after);
+      else void movePlaylistTrackTo(drag.id,drag.targetId,drag.after);
+    }
   };
   root.addEventListener('pointerup',event=>finishTaskDrag(event));
   root.addEventListener('pointercancel',event=>finishTaskDrag(event,true));
@@ -840,7 +1026,7 @@
 
   root.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
-    if(action==='view'){activeView=button.dataset.view;render();}
+    if(action==='view'){const to=VIEW_ORDER.indexOf(button.dataset.view),from=VIEW_ORDER.indexOf(activeView);goToView(button.dataset.view,to>from?'next':to<from?'prev':null);}
     else if(action==='toggle-language'){state.settings.lang=isAr()?'en':'ar';persist();render();}
     else if(action==='mode')setMode(button.dataset.mode);
     else if(action==='clock-face'){if(['digital','analog','tree'].includes(button.dataset.face)){state.settings.clockFace=button.dataset.face;persist();render();}}
@@ -851,8 +1037,7 @@
     else if(action==='scene')chooseScene(button.dataset.scene);
     else if(action==='random-scene')chooseScene(SCENES.filter(scene=>scene!==state.settings.scene)[Math.floor(Math.random()*(SCENES.length-1))]);
     else if(action==='toggle-task')toggleTask(button.dataset.id);
-    else if(action==='move-task')moveTask(button.dataset.id,button.dataset.direction);
-    else if(action==='move-ambience-track')void moveAmbienceTrack(button.dataset.id,button.dataset.direction);
+    else if(action==='play-ambience-track')void playAmbienceTrack(button.dataset.id);
     else if(action==='remove-ambience-track')void removeAmbienceTrack(button.dataset.id);
     else if(action==='clear-ambience-playlist')void clearAmbiencePlaylist();
     else if(action==='delete-task'){state.tasks=state.tasks.filter(item=>item.id!==button.dataset.id);persist();render();toast(t('taskDeleted'));}
@@ -869,6 +1054,13 @@
     else if(action==='salawat-preview'){if(salawatPlayer||salawatSpeaking)stopSalawatPlayback();else speakSalawat(true);}
     else if(action==='modal-close'){modalOpen=false;render();}
     else if(action==='modal-next'){modalOpen=false;beginTimer();}
+    else if(action==='start-tour')startPageTour();
+    else if(action==='open-font'){fontModalOpen=true;render();}
+    else if(action==='font-done'){fontModalOpen=false;persist();render();}
+    else if(action==='edit-profile'){profileEditing=!profileEditing;render();}
+    else if(action==='welcome-skip'){welcomeStep=1;render();}
+    else if(action==='welcome-next'){welcomeStep++;render();}
+    else if(action==='welcome-finish'){state.profile.welcomed=true;welcomeStep=0;persist();render();}
     else if(action==='choose-audio')$('#custom-audio-file')?.click();
     else if(action==='choose-effect')$(`#effect-${button.dataset.effect}-file`)?.click();
     else if(action==='remove-effect')void removeSelectedAudio(button.dataset.effect);
@@ -878,6 +1070,10 @@
     else if(action==='clear-data')clearData();
   });
   root.addEventListener('submit',event=>{
+    const editProfileForm=event.target.closest('[data-form="edit-profile"]');
+    if(editProfileForm){event.preventDefault();const data=new FormData(editProfileForm),name=String(data.get('name')||'').trim();if(!name){toast(t('welcomeNameRequired'));return;}state.profile.name=name.slice(0,60);state.profile.age=String(data.get('age')||'').trim().slice(0,3);state.profile.email=String(data.get('email')||'').trim().slice(0,120);profileEditing=false;persist();render();toast(t('saved'));return;}
+    const welcomeForm=event.target.closest('[data-form="welcome"]');
+    if(welcomeForm){event.preventDefault();const data=new FormData(welcomeForm),name=String(data.get('name')||'').trim();if(!name){toast(t('welcomeNameRequired'));return;}state.profile={name:name.slice(0,60),age:String(data.get('age')||'').trim().slice(0,3),email:String(data.get('email')||'').trim().slice(0,120),welcomed:false};welcomeStep=1;persist();render();toast(isAr()?`أهلاً بيك يا ${name}!`:`Welcome, ${name}!`);return;}
     const prayerForm=event.target.closest('[data-form="prayer-city"]');
     if(prayerForm){event.preventDefault();const data=new FormData(prayerForm),city=String(data.get('city')||'').trim(),country=String(data.get('country')||'').trim();if(city&&country){state.settings.autoPrayerLocation=false;void fetchPrayerTimes({type:'city',city,country,name:`${city}, ${country}`});}return;}
     const subjectForm=event.target.closest('[data-form="add-subject"]');
@@ -892,20 +1088,93 @@
     if(control.matches('[data-prayer-lead]')){const prayer=control.dataset.prayerLead;if(PRAYERS.some(([key])=>key===prayer)){state.settings.prayerApproach[prayer]=[0,5,10,15,20,30].includes(Number(control.value))?Number(control.value):15;persist();}return;}
     if(control.matches('[data-duration]')){const key=control.dataset.duration,max=key==='longBreak'?120:key==='shortBreak'?60:100;state.settings[key]=clamp(parseInt(control.value,10)||1,1,max);if(!state.timer.running&&state.timer.mode===key)state.timer.remainingMs=durationFor(key,state.settings);}
     else if(control.matches('[data-setting]')){const key=control.dataset.setting;
-      if(key==='autoStart'||key==='silent'||key==='salawatReminder'||key==='breakTicks'||key==='adhanEnabled'||key==='autoPrayerLocation'||key==='prayerApproachSound'||key==='ambienceRepeat'){state.settings[key]=control.checked;if(key==='silent'){if(customAudioElement)customAudioElement.muted=control.checked;customEffectPlayers.forEach(player=>player.muted=control.checked);}}
+      if(key==='autoStart'||key==='silent'||key==='salawatReminder'||key==='breakTicks'||key==='adhanEnabled'||key==='autoPrayerLocation'||key==='prayerApproachSound'||key==='ambienceRepeat'||key==='perfMode'){state.settings[key]=control.checked;if(key==='silent'){if(customAudioElement)customAudioElement.muted=control.checked;customEffectPlayers.forEach(player=>player.muted=control.checked);}}
       else if(key==='salawatInterval'){state.settings.salawatInterval=[1,2,3,5,10,15,30,60].includes(Number(control.value))?Number(control.value):5;updateSalawatTimer();}
       else if(key==='rounds'){state.settings.rounds=clamp(parseInt(control.value,10)||4,2,8);state.timer.cycle%=state.settings.rounds;}
       else if(key==='dailyTarget')state.settings.dailyTarget=clamp(parseInt(control.value,10)||4,1,16);
       else if(key==='volume'){state.settings.volume=clamp(Number(control.value),0,.5);setAmbienceVolume(state.settings.volume);}
       else if(key==='lang')state.settings.lang=control.value;
+      else if(key==='fontScale')state.settings.fontScale=clamp(Number(control.value)||100,80,200);
       else if(key==='prayerMethod')state.settings.prayerMethod=Number(control.value);
       else if(key==='ambience'){stopAmbiencePlayback();state.settings.ambience=control.value;}
       sound.setMuted(state.settings.silent);if(key==='silent'||key==='salawatReminder')updateSalawatTimer();
     }else return;if(control.matches('[data-duration="focus"]'))updateSalawatTimer();persist();render();if(control.matches('[data-setting="prayerMethod"]'))void fetchPrayerTimes();if(control.matches('[data-setting="autoPrayerLocation"]')&&state.settings.autoPrayerLocation)requestPrayerLocation(true);
   });
-  root.addEventListener('input',event=>{if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
+  root.addEventListener('input',event=>{if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
+  let swipeX = 0, swipeY = 0, swiping = false, swipeLocked = false, indDragStart = null;
+  function navIndicatorEl() { return document.querySelector('.nav-indicator'); }
+  function navTabMetrics() {
+    return [...document.querySelectorAll('.nav-button[data-action="view"]')].map(b => ({ view: b.dataset.view, left: b.offsetLeft, width: b.offsetWidth }));
+  }
+  function navIndicatorPos(metrics, index) {
+    const b = metrics[index];
+    return b ? { left: b.left + b.width * 0.15, width: b.width * 0.7 } : { left: 0, width: 40 };
+  }
+  function dragNavIndicator(dx) {
+    const indicator = navIndicatorEl();
+    if (!indicator || !indDragStart) return;
+    const { metrics, index, avg } = indDragStart;
+    const last = metrics.length - 1;
+    let f = index - dx / avg;
+    let overshoot = 0;
+    if (f < 0) { overshoot = f; f = 0; }
+    if (f > last) { overshoot = f - last; f = last; }
+    const lo = Math.floor(f), hi = Math.ceil(f), frac = f - lo;
+    const a = navIndicatorPos(metrics, lo), b = navIndicatorPos(metrics, hi);
+    const stretch = Math.min(Math.abs(dx) * 0.15, 45);
+    indicator.classList.add('no-anim');
+    indicator.style.left = (a.left + (b.left - a.left) * frac + overshoot * 12 - (dx < 0 ? stretch : 0)) + 'px';
+    indicator.style.width = (a.width + (b.width - a.width) * frac + stretch) + 'px';
+  }
+  document.addEventListener('touchstart', event => {
+    swipeLocked = false; indDragStart = null;
+    if (pageTour || state.settings.perfMode || document.querySelector('.completion-overlay')) { swiping = false; return; }
+    if (!event.target.closest('main, .main-nav')) { swiping = false; return; }
+    if (event.target.closest('input,textarea,select,[data-task-drag],[data-playlist-drag],.range-line')) { swiping = false; return; }
+    swiping = true; swipeX = event.touches[0].clientX; swipeY = event.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', event => {
+    if (!swiping) return;
+    const dx = event.touches[0].clientX - swipeX, dy = event.touches[0].clientY - swipeY;
+    if (!swipeLocked) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        swipeLocked = true;
+        const metrics = navTabMetrics();
+        const index = Math.max(0, VIEW_ORDER.indexOf(activeView));
+        indDragStart = { metrics, index, avg: metrics.reduce((s, b) => s + b.width, 0) / (metrics.length || 1) || 72, ...navIndicatorPos(metrics, index) };
+      } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { swiping = false; return; }
+    }
+    if (swipeLocked) dragNavIndicator(dx);
+  }, { passive: true });
+  document.addEventListener('touchend', event => {
+    if (!swiping) return; swiping = false;
+    const dx = event.changedTouches[0].clientX - swipeX;
+    const indicator = navIndicatorEl();
+    if (!swipeLocked) { swipeLocked = false; indDragStart = null; return; }
+    swipeLocked = false;
+    if (indicator && indDragStart) navIndicatorState = { left: parseFloat(indicator.style.left) || indDragStart.left, width: parseFloat(indicator.style.width) || indDragStart.width, view: activeView };
+    let target = null;
+    if (indDragStart && Math.abs(dx) >= 60) {
+      const steps = Math.max(1, Math.round(Math.abs(dx) / indDragStart.avg));
+      const targetIndex = Math.max(0, Math.min(indDragStart.metrics.length - 1, indDragStart.index + (dx < 0 ? steps : -steps)));
+      if (targetIndex !== indDragStart.index) target = indDragStart.metrics[targetIndex].view;
+    }
+    if (target) { if (indicator) indicator.classList.remove('no-anim'); goToView(target, dx < 0 ? 'next' : 'prev'); }
+    else if (indicator && indDragStart) {
+      indicator.classList.remove('no-anim');
+      indicator.style.left = indDragStart.left + 'px';
+      indicator.style.width = indDragStart.width + 'px';
+      navIndicatorState = { left: indDragStart.left, width: indDragStart.width, view: activeView };
+    }
+    indDragStart = null;
+  }, { passive: true });
   window.addEventListener('pagehide',()=>{if(state.timer.running){state.timer.remainingMs=currentRemaining();persist();}stopAmbiencePlayback();customEffectPlayers.forEach(player=>{player.pause();player.src='';});customEffectPlayers.clear();adhanPlayer=null;salawatPlayer=null;clearTimeout(salawatTimer);clearInterval(prayerInterval);cancelSalawatSpeech();});
   window.addEventListener('pageshow',()=>{updateSalawatTimer();startTicker();startPrayerMonitor();});
-  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
+    const hadController=Boolean(navigator.serviceWorker.controller);
+    let updateReloaded=false;
+    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'&&hadController&&!updateReloaded){updateReloaded=true;location.reload();}});
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
   render();startTicker();startPrayerMonitor();scheduleInspirationRotation();updateSalawatTimer();void loadSavedAudio();if(state.settings.autoPrayerLocation)requestPrayerLocation(true);
 })();
