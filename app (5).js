@@ -1,0 +1,1446 @@
+(() => {
+  const STORAGE_KEY = 'focus-flow-data-v1';
+  const SCENES = ['midnight', 'rain', 'library', 'dawn', 'forest', 'custom'];
+  const APPROACH_AUDIO = {Fajr:'./fajr.mp3',Dhuhr:'./dhuhr.mp3',Asr:'./asr.mp3',Maghrib:'./maghrib.mp3',Isha:'./isha.mp3'};
+  const PRAYERS = [['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
+  const PRAYER_METHODS = [[5,'egyptMethod'],[3,'mwlMethod'],[4,'makkahMethod']];
+  const SCENE_NAME = {
+    ar: { midnight: 'ليلة هادئة', rain: 'مطر على النافذة', library: 'المكتبة', dawn: 'ضوء الصباح', forest: 'كوخ الغابة', custom: 'صورتي' },
+    en: { midnight: 'Quiet midnight', rain: 'Rainy window', library: 'The library', dawn: 'Morning light', forest: 'Forest nook', custom: 'My picture' }
+  };
+  const SUBJECTS = {
+    ar: { general: 'دراسة عامة', math: 'رياضيات', science: 'علوم', language: 'لغات', history: 'تاريخ', other: 'أخرى' },
+    en: { general: 'General study', math: 'Mathematics', science: 'Science', language: 'Languages', history: 'History', other: 'Other' }
+  };
+  const CHANNELS_LINK = 'https://linktr.ee/Hesham0.0?utm_source=linktree_profile_share&ltsid=140e4a7a-8f1f-4f40-a54a-e08d9a53821b';
+  const AUDIO_DB_NAME = 'focus-flow-media-v1';
+  const AUDIO_STORE_NAME = 'media';
+  const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
+  const INSPIRATIONS = [
+    { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
+    { ar: 'نعمتان مغبون فيهما كثير من الناس: الصحة والفراغ.', en: 'There are two blessings many people lose: health and free time.', arSource: 'صحيح البخاري، حديث 6412', enSource: 'Sahih al-Bukhari 6412' },
+    { ar: 'أحب الأعمال إلى الله أدومها وإن قل.', en: 'The deeds most loved by Allah are those done consistently, even if few.', arSource: 'صحيح مسلم، حديث 783b', enSource: 'Sahih Muslim 783b' },
+    { ar: 'يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا.', en: 'Make things easy, do not make them difficult; give good news, do not drive people away.', arSource: 'صحيح البخاري، حديث 69', enSource: 'Sahih al-Bukhari 69' },
+    { ar: 'خيركم من تعلّم القرآن وعلّمه.', en: 'The best of you are those who learn the Qur’an and teach it.', arSource: 'صحيح البخاري، حديث 5027', enSource: 'Sahih al-Bukhari 5027' },
+    { ar: 'فليقل خيرًا أو ليصمت.', en: 'Let whoever believes in Allah and the Last Day speak good or remain silent.', arSource: 'صحيح البخاري، حديث 6018', enSource: 'Sahih al-Bukhari 6018' },
+    { ar: 'إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم.', en: 'Allah looks at your hearts and deeds, not your appearance or wealth.', arSource: 'صحيح مسلم، حديث 2564c', enSource: 'Sahih Muslim 2564c' },
+    { ar: 'من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة.', en: 'Whoever follows a path seeking knowledge, Allah makes a path to Paradise easy for them.', arSource: 'صحيح مسلم، حديث 2699a', enSource: 'Sahih Muslim 2699a' },
+    { ar: 'إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى.', en: 'Actions are judged by intentions, and each person will have what they intended.', arSource: 'صحيح البخاري، حديث 1؛ صحيح مسلم، حديث 1907', enSource: 'Sahih al-Bukhari 1; Sahih Muslim 1907' },
+    { ar: 'الكلمة الطيبة صدقة.', en: 'A good word is charity.', arSource: 'صحيح مسلم، حديث 1009', enSource: 'Sahih Muslim 1009' },
+    { ar: 'لا تحقرن من المعروف شيئًا، ولو أن تلقى أخاك بوجه طلق.', en: 'Do not belittle any good deed, even meeting someone with a cheerful face.', arSource: 'صحيح مسلم، حديث 2626', enSource: 'Sahih Muslim 2626' },
+    { ar: 'انظروا إلى من هو أسفل منكم، ولا تنظروا إلى من هو فوقكم؛ فهو أجدر ألا تزدروا نعمة الله.', en: 'Look at those with less than you, not those with more; this helps you value Allah’s blessings.', arSource: 'صحيح مسلم، حديث 2963c', enSource: 'Sahih Muslim 2963c' },
+    { ar: 'من دلّ على خير فله مثل أجر فاعله.', en: 'Whoever guides someone to good receives a reward like the one who does it.', arSource: 'صحيح مسلم، حديث 1893a', enSource: 'Sahih Muslim 1893a' }
+  ];
+  const INSPIRATION_INTERVAL = 15 * 60_000;
+  const TEXT = {
+    ar: {
+      tagline: 'مساحة هادئة لإنجاز ما يهمّك.', focus: 'تركيز', tasks: 'المهام', insights: 'الإحصاءات', channels: 'قنواتي', settings: 'الإعدادات',
+      today: 'اليوم', todayFocus: 'تركيز اليوم', focusMinutes: 'دقيقة تركيز', completedSessions: 'جلسات مكتملة', streak: 'أيام متتالية',
+      focusSession: 'جلسة تركيز', shortBreak: 'استراحة قصيرة', longBreak: 'استراحة طويلة', focusNow: 'وقت التركيز', breakNow: 'استرح قليلًا', studyNotes: 'ملاحظات المذاكرة', studyNotesDesc: 'اكتب أفكارك أو النقاط المهمة أثناء الجلسة؛ تُحفظ تلقائيًا على هذا الجهاز.', studyNotesPlaceholder: 'اكتب ملاحظاتك هنا…', studyNotesSaved: 'حُفظت ملاحظاتك على هذا الجهاز',
+      start: 'ابدأ التركيز', pause: 'إيقاف مؤقت', resume: 'متابعة الجلسة', reset: 'إعادة ضبط', skip: 'تخطّي الجلسة', rounds: 'الجلسة', of: 'من', dailyGoal: 'هدفك اليومي', sessions: 'جلسات', goalReached: 'أحسنت، حققت هدفك!',
+      scenes: 'غيّر الأجواء', nextUp: 'مهمتك التالية', noTasks: 'لا توجد مهام معلّقة', openTasks: 'عرض كل المهام', tasksTitle: 'قائمة المذاكرة', tasksDesc: 'قسّم مذاكرتك إلى خطوات صغيرة وواضحة.', addTask: 'أضف مهمة', taskPlaceholder: 'ما الذي تريد إنجازه؟', subject: 'المادة', priority: 'الأولوية', low: 'عادية', medium: 'متوسطة', high: 'مهمّة', add: 'إضافة', noTaskList: 'قائمتك فارغة. أضف أول مهمة وابدأ.', moveTaskUp: 'ارفع المهمة', moveTaskDown: 'أنزل المهمة', manageSubjects: 'إدارة المواد', subjectsTitle: 'موادك', subjectsDesc: 'أضف المواد التي تحتاجها واحذف ما لا تستخدمه.', subjectPlaceholder: 'اسم المادة الجديدة', addSubject: 'أضف مادة', subjectAdded: 'تمت إضافة المادة', subjectRemoved: 'تم حذف المادة', subjectRestored: 'تمت استعادة المادة', subjectExists: 'هذه المادة موجودة بالفعل', restoreSubject: 'استعادة', restoreDefaults: 'استعادة المواد الافتراضية',
+      insightsTitle: 'تقدّمك هذا الأسبوع', insightsDesc: 'كل جلسة صغيرة تقرّبك من هدفك.', thisWeek: 'وقت التركيز خلال ٧ أيام', totalFocus: 'إجمالي التركيز', bestDay: 'أفضل يوم', average: 'المتوسط اليومي', history: 'سجل الجلسات', noHistory: 'ستظهر جلسات التركيز المكتملة هنا.',
+      timerSettings: 'المؤقت', timerSettingsDesc: 'اختر الإيقاع الذي يناسبك.', focusDuration: 'مدة التركيز (دقيقة)', shortDuration: 'الاستراحة القصيرة', longDuration: 'الاستراحة الطويلة', roundsBeforeLong: 'جلسات قبل الاستراحة الطويلة', dailyTarget: 'هدف الجلسات اليومي', autoStart: 'بدء الجلسة التالية تلقائيًا', autoStartNote: 'ينتقل المؤقت تلقائيًا بعد انتهاء الجلسة.', autoFlow: 'تتابع تلقائي', autoFlowOn: 'التتابع التلقائي مفعّل', autoFlowOff: 'التتابع التلقائي متوقف', nextAutoStarted: 'بدأت الجلسة التالية تلقائيًا.',
+      soundTitle: 'الصوت', silentMode: 'الوضع الصامت', silentNote: 'يشمل نغمة انتهاء الجلسة والأجواء.', ambience: 'أجواء صوتية', noAmbience: 'بدون', rainSound: 'مطر هادئ', fireSound: 'مدفأة', windSound: 'هواء الغابة', noiseSound: 'ضوضاء ناعمة', volume: 'مستوى الصوت', playAmbience: 'تشغيل الأجواء', stopAmbience: 'إيقاف الأجواء', addAudio: 'أضف صوتًا من جهازك', addAudioFiles: 'أضف ملفات صوتية', changeAudio: 'تغيير الملف', removeAudio: 'إزالة الصوت', noAudioFile: 'لم تختر ملفًا صوتيًا بعد', customAudioNote: 'تبقى الملفات محفوظة على هذا الجهاز فقط.', customAudio: 'أجوائي الصوتية', ambiencePlaylist: 'قائمة تشغيل الأجواء', ambiencePlaylistDesc: 'أضف عدة ملفات ورتّب تشغيلها بالتتابع.', ambienceRepeat: 'تكرار القائمة بعد آخر ملف', trackCount: 'ملفات صوتية', clearPlaylist: 'حذف القائمة', playlistSaved: 'تم حفظ قائمة الأجواء', playlistTrackRemoved: 'تم حذف الملف من القائمة', noPlaylistTracks: 'أضف ملفات صوتية لتكوين قائمتك.', audioSaved: 'تم حفظ الصوت على هذا الجهاز', invalidAudio: 'اختر ملفًا صوتيًا صالحًا.', audioSaveError: 'تعذّر حفظ الملف. قد تكون مساحة التخزين غير كافية.', audioPlayError: 'لم يتمكن المتصفح من تشغيل هذا الملف الصوتي.', audioRemoved: 'تمت إزالة الصوت', alertSoundsTitle: 'أصوات التنبيه', focusStartSound: 'بداية التركيز', focusEndSound: 'انتهاء جلسة التركيز', longBreakSound: 'بداية الاستراحة الطويلة', salawatReminder: 'تذكير بالصلاة على النبي', salawatReminderNote: 'يعمل خارج جلسة التركيز فقط.', salawatPhrase: 'صلِّ على محمد صلى الله عليه وسلم', shareTitle: 'شارك عشان تعمل خير', shareNote: 'أرسل رابط التطبيق لشخص قد يستفيد منه.', shareAction: 'مشاركة الموقع', shareCopied: 'تم نسخ رابط التطبيق', shareError: 'تعذّرت مشاركة الرابط أو نسخه', quoteOfHour: 'اقتباس الساعة', digitalFace: 'رقمية', analogFace: 'عقارب', treeFace: 'شجرة',
+      appearance: 'المظهر واللغة', appearanceDesc: 'اختر لغة الواجهة ومشهد المذاكرة.', language: 'لغة التطبيق', scene: 'المشهد الافتراضي', dataTitle: 'بياناتك', dataDesc: 'بياناتك محفوظة على هذا الجهاز فقط.', exportData: 'تنزيل نسخة من بياناتي', resetData: 'مسح كل البيانات',
+      sessionDone: 'انتهت الجلسة!', focusDone: 'أنجزت جلسة تركيز رائعة. خذ استراحتك.', breakDone: 'انتهت الاستراحة. هل أنت مستعد للعودة؟', dismiss: 'إغلاق', nextSession: 'ابدأ الجلسة التالية',
+      silentOn: 'الوضع الصامت مفعّل', silentOff: 'تم تشغيل الصوت', saved: 'تم حفظ التغيير', dataReset: 'تم مسح بياناتك', exported: 'تم تنزيل النسخة الاحتياطية', taskAdded: 'أُضيفت المهمة', taskDeleted: 'حُذفت المهمة', install: 'تثبيت التطبيق', installHelp: 'استخدم قائمة المتصفح لاختيار «إضافة إلى الشاشة الرئيسية».', installDone: 'التطبيق جاهز للتثبيت من قائمة المتصفح.', min: 'د', mins: 'دقيقة', hour: 'س', noSubject: 'بدون مادة', remove: 'حذف', completed: 'مكتملة', appFooter: 'مصمّم لجلسات هادئة وواضحة — يعمل دون اتصال بعد التحميل الأول.'
+    },
+    en: {
+      tagline: 'A quiet space to make progress on what matters.', focus: 'Focus', tasks: 'Tasks', insights: 'Insights', channels: 'My channels', settings: 'Settings',
+      today: 'Today', todayFocus: "Today's focus", focusMinutes: 'focus minutes', completedSessions: 'sessions done', streak: 'day streak',
+      focusSession: 'Focus session', shortBreak: 'Short break', longBreak: 'Long break', focusNow: 'Time to focus', breakNow: 'Take a little break', studyNotes: 'Study notes', studyNotesDesc: 'Jot down ideas or key points during your session. Notes are saved on this device.', studyNotesPlaceholder: 'Write your notes here…', studyNotesSaved: 'Notes saved on this device',
+      start: 'Start focus', pause: 'Pause', resume: 'Resume session', reset: 'Reset', skip: 'Skip session', rounds: 'Round', of: 'of', dailyGoal: 'Daily goal', sessions: 'sessions', goalReached: 'Great work, goal reached!',
+      scenes: 'Change the mood', nextUp: 'Up next', noTasks: 'Nothing waiting', openTasks: 'View all tasks', tasksTitle: 'Study list', tasksDesc: 'Break your study time into small, clear steps.', addTask: 'Add a task', taskPlaceholder: 'What would you like to finish?', subject: 'Subject', priority: 'Priority', low: 'Normal', medium: 'Medium', high: 'Important', add: 'Add', noTaskList: 'Your list is empty. Add a task to get started.', moveTaskUp: 'Move task up', moveTaskDown: 'Move task down', manageSubjects: 'Manage subjects', subjectsTitle: 'Your subjects', subjectsDesc: 'Add what you need and remove what you no longer use.', subjectPlaceholder: 'New subject name', addSubject: 'Add subject', subjectAdded: 'Subject added', subjectRemoved: 'Subject removed', subjectRestored: 'Subject restored', subjectExists: 'That subject already exists', restoreSubject: 'Restore', restoreDefaults: 'Restore default subjects',
+      insightsTitle: 'Your progress this week', insightsDesc: 'Small sessions add up to meaningful progress.', thisWeek: 'Focus time over 7 days', totalFocus: 'Total focus', bestDay: 'Best day', average: 'Daily average', history: 'Session history', noHistory: 'Completed focus sessions will show up here.',
+      timerSettings: 'Timer', timerSettingsDesc: 'Set a rhythm that works for you.', focusDuration: 'Focus (minutes)', shortDuration: 'Short break', longDuration: 'Long break', roundsBeforeLong: 'Focus sessions before long break', dailyTarget: 'Daily session goal', autoStart: 'Auto-start the next session', autoStartNote: 'Move to the next session when this one ends.', autoFlow: 'Auto flow', autoFlowOn: 'Auto flow is on', autoFlowOff: 'Auto flow is off', nextAutoStarted: 'The next session started automatically.',
+      soundTitle: 'Sound', silentMode: 'Silent mode', silentNote: 'Mutes the completion chime and ambient sound.', ambience: 'Ambient sound', noAmbience: 'Off', rainSound: 'Soft rain', fireSound: 'Fireplace', windSound: 'Forest air', noiseSound: 'Soft noise', volume: 'Volume', playAmbience: 'Play ambience', stopAmbience: 'Stop ambience', addAudio: 'Choose audio from device', changeAudio: 'Change file', removeAudio: 'Remove sound', noAudioFile: 'No audio file selected', customAudioNote: 'The file stays saved on this device.', customAudio: 'My audio', audioSaved: 'Audio saved on this device', invalidAudio: 'Choose a valid audio file.', audioSaveError: 'Could not save this file. Device storage may be full.', audioPlayError: 'This audio format could not be played by the browser.', audioRemoved: 'Audio removed', alertSoundsTitle: 'Alert sounds', focusStartSound: 'Focus starts', focusEndSound: 'Focus session ends', longBreakSound: 'Long break starts', salawatReminder: 'Salawat reminder', salawatReminderNote: 'Only plays outside a focus session.', salawatPhrase: 'Send blessings upon Prophet Muhammad', shareTitle: 'Share to do some good', shareNote: 'Send the app link to someone who might find it useful.', shareAction: 'Share app', shareCopied: 'App link copied', shareError: 'Could not share or copy the link', quoteOfHour: 'Quote of the hour', digitalFace: 'Digital', analogFace: 'Analog', treeFace: 'Tree',
+      appearance: 'Language & scene', appearanceDesc: 'Choose your app language and study scene.', language: 'App language', scene: 'Default scene', dataTitle: 'Your data', dataDesc: 'Your data stays on this device.', exportData: 'Download a data backup', resetData: 'Clear all data',
+      sessionDone: 'Session complete!', focusDone: 'Great focus session. Take your well-earned break.', breakDone: 'Break is over. Ready to get back to it?', dismiss: 'Close', nextSession: 'Start next session',
+      silentOn: 'Silent mode on', silentOff: 'Sound is on', saved: 'Change saved', dataReset: 'Your data was cleared', exported: 'Backup downloaded', taskAdded: 'Task added', taskDeleted: 'Task removed', install: 'Install app', installHelp: 'Use your browser menu and choose “Add to Home Screen”.', installDone: 'The browser menu has the install option.', min: 'm', mins: 'min', hour: 'h', noSubject: 'No subject', remove: 'Delete', completed: 'Complete', appFooter: 'Made for calm, clear study sessions — works offline after the first visit.'
+    }
+  };
+  TEXT.ar.quoteOfHour = 'حديث جديد كل ربع ساعة';
+  TEXT.en.quoteOfHour = 'A new Hadith every 15 minutes';
+  TEXT.ar.silentNote = 'يكتم أصوات الجلسات والأجواء؛ ويظل تنبيه آخر ١٠ ثوانٍ من الاستراحة يعمل.';
+  TEXT.en.silentNote = 'Mutes session sounds and ambience. The final 10-second break alert still plays.';
+  Object.assign(TEXT.ar, {
+    muslimCorner:'ركن المسلم', muslimCornerDesc:'مواقيت الصلاة والأذان والتذكير بالصلاة على النبي.', gregorianDate:'التاريخ الميلادي', hijriDate:'التاريخ الهجري',
+    prayerTimes:'مواقيت الصلاة', prayerLocation:'المدينة', cityPlaceholder:'المدينة', countryPlaceholder:'الدولة', useLocation:'استخدم موقعي',
+    refreshPrayerTimes:'تحديث المواقيت', prayerMethod:'طريقة الحساب', egyptMethod:'الهيئة المصرية للمساحة', mwlMethod:'رابطة العالم الإسلامي', makkahMethod:'أم القرى',
+    prayerCalcNote:'قد تختلف المواقيت المحسوبة عن توقيت المسجد المحلي.', nextPrayer:'الصلاة القادمة', fajr:'الفجر', dhuhr:'الظهر', asr:'العصر', maghrib:'المغرب', isha:'العشاء',
+    loadingPrayerTimes:'جارٍ تحميل المواقيت…', prayerTimesUnavailable:'تعذر تحميل المواقيت. تحقق من الإنترنت ثم أعد المحاولة.', prayerOfflineNote:'تحتاج المواقيت اتصالًا بالإنترنت أول مرة، ثم تُحفظ على هذا الجهاز.',
+    adhanTitle:'الأذان', adhanEnabled:'شغّل الأذان عند دخول وقت الصلاة', adhanNote:'التسجيل المرفق جاهز. يعمل التنبيه أثناء فتح التطبيق، ويحترم الوضع الصامت.', stopAdhan:'إيقاف الأذان',
+    adhanAudio:'تسجيل الأذان', adhanPreview:'تجربة الصوت', adhanAudioMissing:'لا يتوفر تسجيل الأذان.', defaultAdhanName:'تسجيل الأذان المرفق', adhanDefaultNote:'التسجيل مرفق مع التطبيق، ويمكنك اختيار تسجيل آخر من جهازك.', replaceAdhan:'اختيار تسجيل آخر', prayerLocationSaved:'تم تحديث المدينة والمواقيت',
+    locationPermissionError:'تعذر تحديد الموقع. اسمح للموقع أو أدخل المدينة يدويًا.', autoPrayerLocation:'تحديث المواقيت حسب موقعي تلقائيًا', autoPrayerLocationNote:'يستخدم موقع الجهاز عند فتح التطبيق. يمكنك إيقافه واختيار مدينة يدويًا.', salawatInCorner:'تذكير بالصلاة على النبي', salawatReminderNote:'يظهر التذكير كل مدة تختارها خارج جلسة التركيز، ويعمل الصوت إذا لم يكن مكتومًا.', salawatToast:'صلّوا على النبي ﷺ', salawatAudioLabel:'تسجيل الصلاة على النبي', salawatDeviceVoice:'النطق الصوتي من الجهاز', salawatAudioNote:'اختر تسجيلًا من جهازك أو احذفه للعودة إلى النطق الصوتي.', salawatPreview:'تجربة الصوت', stopSalawatPreview:'إيقاف التجربة',
+    prayerApproachTitle:'تنبيه اقتراب الصلاة', prayerApproachDesc:'اختر وقت التنبيه لكل صلاة على حدة. يظهر إشعار جانبي داخل التطبيق.', prayerApproachOff:'بدون تنبيه', prayerApproachMinutes:'دقائق قبلها', prayerApproachToastTitle:'اقتربت الصلاة', prayerApproachToastBody:'اقتربت صلاة {prayer}، باقي {minutes} دقيقة', prayerApproachSound:'صوت تنبيه اقتراب الصلاة', prayerApproachTest:'تجربة صوت التنبيه',
+    breakTick:'تكة الساعة أثناء الاستراحة', breakTickNote:'تتوقف التكة العادية عند إيقافها. في آخر ١٠ ثوانٍ تعمل تكة تنبيه متدرجة حتى لو كان الوضع الصامت مفعّلًا.',
+    muslimCornerNotice:'يلزم إبقاء التطبيق مفتوحًا لسماع الأذان والتنبيه؛ لا تعمل تنبيهات الصوت بعد إغلاق التطبيق.'
+  });
+  Object.assign(TEXT.en, {
+    muslimCorner:'Muslim corner', muslimCornerDesc:'Prayer times, adhan, and a salawat reminder.', gregorianDate:'Gregorian date', hijriDate:'Hijri date',
+    prayerTimes:'Prayer times', prayerLocation:'City', cityPlaceholder:'City', countryPlaceholder:'Country', useLocation:'Use my location',
+    refreshPrayerTimes:'Refresh times', prayerMethod:'Calculation method', egyptMethod:'Egyptian General Authority of Survey', mwlMethod:'Muslim World League', makkahMethod:'Umm al-Qura',
+    prayerCalcNote:'Calculated times may differ from your local mosque.', nextPrayer:'Next prayer', fajr:'Fajr', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha',
+    loadingPrayerTimes:'Loading prayer times…', prayerTimesUnavailable:'Could not load prayer times. Check your connection and try again.', prayerOfflineNote:'Prayer times need an internet connection the first time, then are saved on this device.',
+    adhanTitle:'Adhan', adhanEnabled:'Play adhan when prayer time begins', adhanNote:'The included recording is ready. Alerts work while the app is open and respect silent mode.', stopAdhan:'Stop adhan',
+    adhanAudio:'Adhan recording', adhanPreview:'Preview sound', adhanAudioMissing:'No adhan recording is available.', defaultAdhanName:'Included adhan recording', adhanDefaultNote:'This recording comes with the app. You can choose another file from your device.', replaceAdhan:'Choose another recording', prayerLocationSaved:'City and prayer times updated',
+    locationPermissionError:'Could not get your location. Allow location access or enter a city manually.', autoPrayerLocation:'Update times for my location automatically', autoPrayerLocationNote:'Uses this device’s location when the app opens. Turn it off to choose a city manually.', salawatInCorner:'Salawat reminder', salawatReminderNote:'A reminder appears at the interval you choose outside a focus session. Voice follows the sound setting.', salawatToast:'Send blessings upon the Prophet ﷺ', salawatAudioLabel:'Salawat recording', salawatDeviceVoice:'Device spoken voice', salawatAudioNote:'Choose a recording from your device or remove it to return to spoken voice.', salawatPreview:'Test sound', stopSalawatPreview:'Stop test',
+    prayerApproachTitle:'Prayer alerts', prayerApproachDesc:'Choose a lead time for each prayer. An in-app side alert will appear.', prayerApproachOff:'No alert', prayerApproachMinutes:'minutes before', prayerApproachToastTitle:'Prayer is approaching', prayerApproachToastBody:'{prayer} prayer is approaching, {minutes} minutes left', prayerApproachSound:'Prayer alert sound', prayerApproachTest:'Test alert sound',
+    breakTick:'Clock ticks during breaks', breakTickNote:'Turn off regular ticking here. The final 10-second rising tick reminder still plays, even in silent mode.',
+    muslimCornerNotice:'Keep the app open to hear the adhan and alerts; sound alerts do not run after the app is closed.'
+  });
+  TEXT.ar.dataDesc='تُحفظ البيانات على هذا الجهاز. تقدر تحفظ نسخة في Google Drive يدويًا؛ المزامنة والاستعادة التلقائية غير مفعّلتين.';
+  TEXT.en.dataDesc='Data stays on this device. You can save a backup to Google Drive manually; automatic sync and restore are not enabled.';
+  Object.assign(TEXT.ar, { allStudyTasks:'كل المهام', taskTotal:'مهام', markTaskDone:'تحديد كمكتملة', undoTask:'إلغاء الإكمال', dragTask:'امسك لتحريك المهمة', taskListEmpty:'لسه ما أضفتش مهام. أضف مهمة من صفحة المهام.', playlistTrack:'ملف صوتي', playingTrack:'يعمل الآن', playlistSaved:'تم حفظ قائمة الأجواء', playlistTrackRemoved:'تم حذف الملف من القائمة', noPlaylistTracks:'أضف ملفات صوتية لتكوين قائمتك.', ambiencePlaylist:'قائمة تشغيل الأجواء', ambiencePlaylistDesc:'أضف عدة ملفات ورتّب تشغيلها بالتتابع.', ambienceRepeat:'تكرار القائمة بعد آخر ملف', addAudioFiles:'أضف ملفات صوتية', clearPlaylist:'حذف القائمة', perfMode:'وضع الأداء العالي', perfModeNote:'يوقف الحركات والأنيميشن عشان يخفف الحمل على الجهاز', playTrack:'تشغيل الملف', pauseTrack:'إيقاف مؤقت', dragTrack:'اسحب لتحريك الملف', welcomeTitle:'أهلاً بيك في FOCUS FLOW', welcomeDesc:'قبل ما نبدأ، سجّل بياناتك عشان نجهز التطبيق ليك', yourName:'اسمك', yourAge:'عمرك', yourEmail:'بريدك الإلكتروني', optionalField:'اختياري', startNow:'يلا نبدأ', skipWelcome:'تخطي', welcomeNameRequired:'اكتب اسمك الأول', tourNext:'التالي', tourSkip:'تخطي الجولة', tourDone:'ابدأ الاستخدام', subscribeChannels:'اشترك في القنوات', tourTitleFocus:'مؤقت التركيز', tourDescFocus:'جلسات تركيز بالمدة اللي تناسبك، مع استراحات قصيرة وطويلة بين الجلسات، وهدف يومي تقدر تحدده من الإعدادات.', tourTitleTasks:'مهامك وإنجازك', tourDescTasks:'سجّل مهامك وحدد أولوياتها، ورتّبها بالسحب، وتابع سلسلة إنجازك اليومي من صفحة الإحصائيات.', tourTitleMuslim:'الركن الإسلامي', tourDescMuslim:'مواقيت الصلاة على حسب مكانك، مع تنبيهات قبل الصلاة وصوت الأذان، وأذكار وتنبيهات للصلاة على النبي ﷺ.', tourTitleChannels:'آخر خطوة: القنوات', tourDescChannels:'اشترك في قنواتي عشان يوصلك كل جديد عن التطبيق والتحديثات. دوس الزرار وهيفتحلك صفحة القنوات.', fontSize:'حجم الخط', fontSmall:'صغير', fontNormal:'عادي', fontLarge:'كبير', fontPreviewDesc:'شد الشريط وشوف الحجم بيتغير قدامك على طول', fontPreviewTitle:'عنوان تجريبي', fontPreviewText:'ده نص تجريبي عشان تشوف حجم الخط الحالي بوضوح.', fontDone:'تم', pageTour:'شرح الصفحة',
+    tourF1t:'مؤقت التركيز', tourF1d:'من هنا تبدأ جلستك وتوقفها وتشوف الوقت الباقي بالشكل اللي يعجبك.',
+    tourF2t:'أنواع الجلسات', tourF2d:'بدّل بين جلسة تركيز واستراحة قصيرة واستراحة طويلة.',
+    tourF3t:'شكل الساعة', tourF3d:'اختار عرض الساعة: رقمية أو عقارب أو الشجرة اللي بتسقط أوراقها مع تقدمك.',
+    tourF4t:'الأجواء ومهامك', tourF4d:'غيّر أجواء الصفحة على مزاجك، وشوف مهامك وعلّم على اللي خلصته.',
+    tourF5t:'ملاحظات سريعة', tourF5d:'اكتب أي نقطة تحب تفتكرها وانت بتذاكر، وبتتحفظ لوحدها.',
+    tourT1t:'إضافة مهمة', tourT1d:'اكتب المهمة واختار المادة والأولوية ودوس إضافة مهمة.',
+    tourT2t:'قائمة مهامك', tourT2d:'علّم على المهمة لما تخلصها، اسحبها من المقبض لترتيبها، أو احذفها من سلة المهملات.',
+    tourI1t:'إحصائياتك', tourI1d:'إجمالي دقائق تركيزك وعدد جلساتك وسلسلة أيامك ومتوسطك اليومي.',
+    tourI2t:'أسبوعك بالأعمدة', tourI2d:'قارن تركيزك يوم بيوم خلال آخر 7 أيام.',
+    tourI3t:'سجل الجلسات', tourI3d:'كل جلسة خلصتها بوقتها ومدتها ومادتها.',
+    tourM1t:'مواقيت الصلاة', tourM1d:'المواقيت على حسب مدينتك أو موقعك، مع تحديد الصلاة الجاية.',
+    tourM2t:'تنبيه قبل الصلاة', tourM2d:'اختار يفكرك قبل كل صلاة بقد إيه، ومعاك صوت تنبيه لو حبيت.',
+    tourM3t:'الأذان والصلاة على النبي', tourM3d:'فعّل الأذان واختار تسجيلك، واضبط تذكير الصلاة على النبي ﷺ.',
+    tourS1t:'حسابك', tourS1d:'اسمك وبياناتك محفوظة على جهازك بس، وتقدر تعدلها من هنا.',
+    tourS2t:'الصوت والأجواء', tourS2d:'اكتم الأصوات، اختار خلفية سمعية، أو ارفع ملفاتك ورتّب قائمة تشغيلك.',
+    tourS3t:'المظهر', tourS3d:'اللغة وحجم الخط ووضع الأداء ولون الأجواء.',
+    tourS4t:'بياناتك', tourS4d:'صدّر نسخة احتياطية من بياناتك أو ابدأ من جديد.', myAccount:'حسابي', myAccountDesc:'بياناتك محفوظة على الجهاز ده بس', noProfileYet:'لسه ما سجلتش بياناتك.', editProfile:'تعديل البيانات', setupProfile:'سجّل بياناتك', saveProfile:'حفظ' });
+  Object.assign(TEXT.en, { allStudyTasks:'All tasks', taskTotal:'tasks', markTaskDone:'Mark complete', undoTask:'Mark as not done', dragTask:'Drag to move task', taskListEmpty:'No tasks yet. Add one from the Tasks page.', playlistTrack:'audio file', playingTrack:'Playing now', ambiencePlaylist:'Ambient playlist', ambiencePlaylistDesc:'Add multiple files and arrange them to play in order.', ambienceRepeat:'Repeat after the last file', addAudioFiles:'Add audio files', clearPlaylist:'Clear playlist', playlistSaved:'Ambient playlist saved', playlistTrackRemoved:'Track removed from playlist', noPlaylistTracks:'Add audio files to build your playlist.', customAudioNote:'Files stay saved on this device only.', customAudio:'My ambience', trackCount:'audio files', invalidAudio:'Choose valid audio files.', audioSaveError:'Could not save the files. Device storage may be full.', perfMode:'High performance mode', perfModeNote:'Turns off animations to keep the app light on your device', playTrack:'Play track', pauseTrack:'Pause', dragTrack:'Drag to move track', welcomeTitle:'Welcome to FOCUS FLOW', welcomeDesc:'Before we start, save your details so the app is set up for you', yourName:'Your name', yourAge:'Your age', yourEmail:'Your email', optionalField:'optional', startNow:"Let's start", skipWelcome:'Skip', welcomeNameRequired:'Add your name first', tourNext:'Next', tourSkip:'Skip tour', tourDone:'Start using it', subscribeChannels:'Subscribe to the channels', tourTitleFocus:'Focus timer', tourDescFocus:'Focus sessions at whatever length suits you, with short and long breaks in between, and a daily goal you can set in Settings.', tourTitleTasks:'Your tasks and progress', tourDescTasks:'Save your tasks, set priorities, reorder them by dragging, and track your daily streak on the Insights page.', tourTitleMuslim:'Muslim corner', tourDescMuslim:'Prayer times for your location, alerts before each prayer with the adhan, and reminders for salawat.', tourTitleChannels:'Last step: the channels', tourDescChannels:'Subscribe to my channels to get every app update. Tap the button and the channels page will open.', fontSize:'Font size', fontSmall:'Small', fontNormal:'Normal', fontLarge:'Large', fontPreviewDesc:'Drag the slider and watch the size change right in front of you', fontPreviewTitle:'Sample heading', fontPreviewText:'This is sample text so you can see the current font size clearly.', fontDone:'Done', pageTour:'Page guide',
+    tourF1t:'Focus timer', tourF1d:'Start, pause and watch your session time here, in the style you like.',
+    tourF2t:'Session types', tourF2d:'Switch between a focus session, a short break and a long break.',
+    tourF3t:'Timer display', tourF3d:'Pick the digital timer, the analog clock or the tree that sheds leaves as you progress.',
+    tourF4t:'Scenes and your tasks', tourF4d:'Change the page mood, see your tasks and check off what you finished.',
+    tourF5t:'Quick notes', tourF5d:'Write anything you want to remember while studying. It saves on its own.',
+    tourT1t:'Add a task', tourT1d:'Write the task, pick its subject and priority, then tap add.',
+    tourT2t:'Your task list', tourT2d:'Check a task off when done, drag it by the handle to reorder, or delete it.',
+    tourI1t:'Your stats', tourI1d:'Total focus minutes, sessions, your streak and daily average.',
+    tourI2t:'Your week in bars', tourI2d:'Compare your focus day by day over the last 7 days.',
+    tourI3t:'Session history', tourI3d:'Every finished session with its time, length and subject.',
+    tourM1t:'Prayer times', tourM1d:'Times follow your city or location, with the next prayer highlighted.',
+    tourM2t:'Pre-prayer reminder', tourM2d:'Choose how long before each prayer you get reminded, with an optional sound.',
+    tourM3t:'Adhan and salawat', tourM3d:'Enable the adhan with your own recording, and set salawat reminders.',
+    tourS1t:'Your account', tourS1d:'Your name and details stay on this device, and you can edit them here.',
+    tourS2t:'Sound and ambience', tourS2d:'Mute sounds, pick a background ambience, or upload and order your own playlist.',
+    tourS3t:'Appearance', tourS3d:'Language, font size, performance mode and scene colors.',
+    tourS4t:'Your data', tourS4d:'Export a backup of your data or start fresh.', myAccount:'My account', myAccountDesc:'Your details are saved on this device only', noProfileYet:'You have not added your details yet.', editProfile:'Edit details', setupProfile:'Add your details', saveProfile:'Save' });
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const localDateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const durationFor = (mode, settings) => settings[mode] * 60_000;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  function defaultState() {
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
+  }
+  function readState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved || typeof saved !== 'object') return defaultState();
+      const base = defaultState();
+      const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: typeof saved.profile.age === 'string' ? saved.profile.age.slice(0,3) : '', email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', dob: typeof saved.profile.dob === 'string' ? saved.profile.dob.slice(0,10) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', dob: '', welcomed: false } };
+      const savedApproach = saved.settings?.prayerApproach;
+      value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
+      for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
+      if (!saved.adhanDefaultApplied) { value.settings.adhanEnabled = true; value.adhanDefaultApplied = true; }
+      if (!['ar', 'en'].includes(value.settings.lang)) value.settings.lang = 'ar';
+      if (typeof value.settings.customScene !== 'string') value.settings.customScene = '';
+      if (!SCENES.includes(value.settings.scene)) value.settings.scene = 'midnight';
+      if (value.settings.scene === 'custom' && !value.settings.customScene) value.settings.scene = 'midnight';
+      if (!['digital', 'analog', 'tree'].includes(value.settings.clockFace)) value.settings.clockFace = 'digital';
+      if (!Number.isFinite(Number(value.settings.fontScale))) value.settings.fontScale = 100;
+      value.settings.fontScale = Math.min(200, Math.max(80, Number(value.settings.fontScale) || 100));
+      if (!value.settings.theme || typeof value.settings.theme !== 'object') value.settings.theme = { ...base.settings.theme };
+      for (const key of ['accent','accent2','bg','panel']) if (!/^#[0-9a-f]{6}$/i.test(String(value.settings.theme[key]||''))) value.settings.theme[key] = base.settings.theme[key];
+      value.settings.theme.radius = clamp(Number(value.settings.theme.radius) || 0, 0, 34);
+      if (!['focus', 'shortBreak', 'longBreak'].includes(value.timer.mode)) value.timer.mode = 'focus';
+      if (![0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 99].includes(Number(value.settings.prayerMethod))) value.settings.prayerMethod = 5;
+      if (!value.settings.prayerLocation || typeof value.settings.prayerLocation !== 'object') value.settings.prayerLocation = base.settings.prayerLocation;
+      for (const key of ['focus', 'shortBreak', 'longBreak']) value.settings[key] = clamp(Number(value.settings[key]) || base.settings[key], 1, key === 'longBreak' ? 120 : key === 'shortBreak' ? 60 : 100);
+      if (value.timer.running && Number(value.timer.deadline) > 0) value.timer.remainingMs = Math.max(0, Number(value.timer.deadline) - Date.now());
+      else { value.timer.running = false; value.timer.deadline = null; value.timer.remainingMs = Math.max(0, Number(value.timer.remainingMs) || durationFor(value.timer.mode, value.settings)); }
+      return value;
+    } catch { return defaultState(); }
+  }
+  let state = readState();
+  let activeView = 'focus';
+  const VIEW_ORDER = ['focus','tasks','insights','muslim','settings'];
+  let navIndicatorState = null;
+  let taskPointerDrag = null;
+  let modalOpen = false;
+  let welcomeStep = 0;
+  let profileEditing = false;
+  let fontModalOpen = false;
+  let studioOpen = false;
+  let fullscreenTimer = false;
+  let bgModeOn = false;
+  let bgAudio = null;
+  let bgNotifTimer = null;
+  let miniScrollHandler = null;
+  let miniInterval = null;
+  let miniIdleTimer = null;
+  let pageTour = null;
+  let subjectsModalOpen = false;
+  let modalKind = 'focus';
+  let interval = null;
+  let toastTimer = null;
+  let prayerToastTimer = null;
+  let inspirationTimer = null;
+  let salawatTimer = null;
+  let salawatSpeechTimer = null;
+  let salawatPlayer = null;
+  let salawatSpeaking = false;
+  let lastRestTickSecond = null;
+  let restWarningPlayed = false;
+  let prayerInterval = null;
+  let prayerFetchBusy = false;
+  let prayerFetchQueuedLocation = null;
+  let prayerLoadError = false;
+  let prayerFetchAttemptDate = '';
+  let restAudioMode = null;
+  let audioDbPromise = null;
+  let customAudioPlaylist = [];
+  let customAudioUrls = new Map();
+  let customAudioElement = null;
+  let activeAmbienceTrackId = null;
+  let adhanPlayer = null;
+  let customEffectRecords = { focusStart: null, focusEnd: null, longBreak: null, adhan: null, salawat: null };
+  let customEffectUrls = {};
+  let customEffectPlayers = new Set();
+  const root = $('#app');
+  const toastEl = $('#toast');
+  const t = key => TEXT[state.settings.lang][key] || TEXT.en[key] || key;
+  const isAr = () => state.settings.lang === 'ar';
+  const currentRemaining = () => state.timer.running ? Math.max(0, state.timer.deadline - Date.now()) : state.timer.remainingMs;
+  const subjectName = value => {
+    if (!value || value === 'none') return t('noSubject');
+    const custom = state.userSubjects.find(subject => subject.id === value);
+    return (custom && escapeHtml(custom.name)) || SUBJECTS[state.settings.lang][value] || SUBJECTS.en[value] || t('noSubject');
+  };
+  function availableSubjects() {
+    return [
+      ...Object.entries(SUBJECTS[state.settings.lang]).filter(([id]) => !state.hiddenSubjects.includes(id)),
+      ...state.userSubjects.map(subject => [subject.id, subject.name]),
+      ['none', t('noSubject')]
+    ];
+  }
+  function subjectOptions() { return availableSubjects().map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join(''); }
+  function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function openAudioDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
+    if (!audioDbPromise) audioDbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(AUDIO_DB_NAME, 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(AUDIO_STORE_NAME)) request.result.createObjectStore(AUDIO_STORE_NAME); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => { audioDbPromise = null; reject(request.error || new Error('Could not open audio storage')); };
+      request.onblocked = () => reject(new Error('Audio storage is blocked'));
+    });
+    return audioDbPromise;
+  }
+  async function readSavedAudio(key = 'custom-audio') {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction(AUDIO_STORE_NAME, 'readonly').objectStore(AUDIO_STORE_NAME).get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Could not read audio file'));
+    });
+  }
+  async function storeAudioFile(file, key = 'custom-audio') {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+      transaction.objectStore(AUDIO_STORE_NAME).put({ blob: file, name: file.name, type: file.type || 'audio', size: file.size }, key);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not save audio file'));
+      transaction.onabort = () => reject(transaction.error || new Error('Could not save audio file'));
+    });
+  }
+  async function storeAudioValue(value, key) {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+      transaction.objectStore(AUDIO_STORE_NAME).put(value, key);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not save audio data'));
+      transaction.onabort = () => reject(transaction.error || new Error('Could not save audio data'));
+    });
+  }
+  async function deleteStoredAudio(key = 'custom-audio') {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+      transaction.objectStore(AUDIO_STORE_NAME).delete(key);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not remove audio file'));
+      transaction.onabort = () => reject(transaction.error || new Error('Could not remove audio file'));
+    });
+  }
+  async function clearStoredAudio() {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+      transaction.objectStore(AUDIO_STORE_NAME).clear();
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not clear audio files'));
+      transaction.onabort = () => reject(transaction.error || new Error('Could not clear audio files'));
+    });
+  }
+  function fileIsAudio(file) { return Boolean(file && (file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|oga|opus|aac|flac|webm)$/i.test(file.name))); }
+  let dailyInspirationCache = null;
+  function dailyInspirationState() {
+    const today = localDateKey();
+    if (dailyInspirationCache?.date === today) return dailyInspirationCache;
+    try {
+      const saved = JSON.parse(localStorage.getItem(INSPIRATION_STORAGE_KEY) || 'null');
+      if (saved?.date === today && Array.isArray(saved.order) && saved.order.length === INSPIRATIONS.length && saved.order.every(index => Number.isInteger(index) && index >= 0 && index < INSPIRATIONS.length) && new Set(saved.order).size === INSPIRATIONS.length) {
+        dailyInspirationCache = { date: today, order: saved.order, index: clamp(Number(saved.index) || 0, 0, INSPIRATIONS.length) };
+        return dailyInspirationCache;
+      }
+    } catch {}
+    const order = INSPIRATIONS.map((_, index) => index);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    dailyInspirationCache = { date: today, order, index: 0 };
+    try { localStorage.setItem(INSPIRATION_STORAGE_KEY, JSON.stringify(dailyInspirationCache)); } catch {}
+    return dailyInspirationCache;
+  }
+  function currentInspiration() {
+    const daily = dailyInspirationState();
+    return daily.index < daily.order.length ? INSPIRATIONS[daily.order[daily.index]] : { ar:'اكتملت رسائل اليوم؛ خذ نفسًا وواصل بخطوة هادئة.', en:'Today’s messages are complete. Take a breath and continue one calm step at a time.', arSource:'', enSource:'' };
+  }
+  function advanceDailyInspiration() {
+    const daily = dailyInspirationState();
+    if (daily.index < daily.order.length) { daily.index++; try { localStorage.setItem(INSPIRATION_STORAGE_KEY, JSON.stringify(daily)); } catch {} }
+    updateInspiration();
+  }
+  function updateInspiration() {
+    const quote = currentInspiration();
+    document.querySelectorAll('[data-inspiration-text]').forEach(node => { node.textContent = isAr() ? quote.ar : quote.en; node.lang = state.settings.lang; });
+    document.querySelectorAll('[data-inspiration-source]').forEach(node => { const source=isAr()?quote.arSource:quote.enSource;node.textContent=source?`(${source})`:'';node.hidden=!source; });
+  }
+  function scheduleInspirationRotation() {
+    clearTimeout(inspirationTimer);
+    const now = Date.now(), nextChange = (Math.floor(now / INSPIRATION_INTERVAL) + 1) * INSPIRATION_INTERVAL;
+    inspirationTimer = setTimeout(() => { advanceDailyInspiration(); scheduleInspirationRotation(); }, nextChange - now + 50);
+  }
+  async function loadSavedAudio() {
+    try {
+      const [playlist, legacyAmbience, focusStart, focusEnd, longBreak, adhan, salawat] = await Promise.all([readSavedAudio('ambience-playlist'), readSavedAudio('custom-audio'), readSavedAudio('effect-focusStart'), readSavedAudio('effect-focusEnd'), readSavedAudio('effect-longBreak'), readSavedAudio('effect-adhan'), readSavedAudio('effect-salawat')]);
+      customAudioPlaylist = Array.isArray(playlist) ? playlist.filter(track => track?.blob instanceof Blob).map((track,index) => ({ ...track, id: typeof track.id === 'string' ? track.id : `ambience-${Date.now()}-${index}` })) : [];
+      if (!customAudioPlaylist.length && legacyAmbience?.blob instanceof Blob) {
+        customAudioPlaylist = [{ ...legacyAmbience, id: `ambience-legacy-${Date.now()}` }];
+        try { await storeAudioValue(customAudioPlaylist, 'ambience-playlist'); await deleteStoredAudio('custom-audio'); } catch {}
+      }
+      if (!customAudioPlaylist.length && state.settings.ambience === 'custom') { state.settings.ambience = 'none'; persist(); }
+      customEffectRecords = { focusStart: focusStart?.blob instanceof Blob ? focusStart : null, focusEnd: focusEnd?.blob instanceof Blob ? focusEnd : null, longBreak: longBreak?.blob instanceof Blob ? longBreak : null, adhan: adhan?.blob instanceof Blob ? adhan : null, salawat: salawat?.blob instanceof Blob ? salawat : null };
+      if (customAudioPlaylist.length || Object.values(customEffectRecords).some(Boolean) || !state.settings.adhanEnabled) render();
+    } catch { customAudioPlaylist = []; customEffectRecords = { focusStart: null, focusEnd: null, longBreak: null, adhan: null, salawat: null }; render(); }
+  }
+  function customAudioObjectUrl(record) {
+    if (!record?.blob) return null;
+    if (!customAudioUrls.has(record.id)) customAudioUrls.set(record.id, URL.createObjectURL(record.blob));
+    return customAudioUrls.get(record.id);
+  }
+  function customEffectObjectUrl(kind) {
+    const record = customEffectRecords[kind];
+    if (!record?.blob) return null;
+    if (!customEffectUrls[kind]) customEffectUrls[kind] = URL.createObjectURL(record.blob);
+    return customEffectUrls[kind];
+  }
+  function setAmbienceVolume(value) {
+    sound.setVolume(value);
+    if (customAudioElement) customAudioElement.volume = clamp(value * 2, 0, 1);
+    customEffectPlayers.forEach(player => { player.volume = clamp(value * 2, 0, 1); });
+  }
+  function stopAmbiencePlayback() {
+    sound.stopAmbience();
+    if (customAudioElement) { customAudioElement.onended = null; customAudioElement.onerror = null; customAudioElement.pause(); try { customAudioElement.currentTime = 0; } catch {} customAudioElement.removeAttribute('src'); customAudioElement.load(); customAudioElement = null; }
+    activeAmbienceTrackId = null;
+    state.ambiencePlaying = false;
+  }
+  async function saveSelectedAudio(file, kind = 'custom-audio') {
+    if (!fileIsAudio(file)) { toast(t('invalidAudio')); return; }
+    try {
+      const storageKey = `effect-${kind}`;
+      await storeAudioFile(file, storageKey);
+      const record = { blob: file, name: file.name, type: file.type || 'audio', size: file.size };
+      if (customEffectUrls[kind]) URL.revokeObjectURL(customEffectUrls[kind]);
+      delete customEffectUrls[kind]; customEffectRecords[kind] = record;
+      persist(); render(); toast(t('audioSaved'));
+    } catch { toast(t('audioSaveError')); }
+  }
+  async function removeSelectedAudio(kind = 'custom-audio') {
+    try {
+      const storageKey = `effect-${kind}`;
+      customEffectPlayers.forEach(player => { if (player.dataset.effect === kind) { player.pause(); player.src = ''; customEffectPlayers.delete(player); } });
+      if (kind === 'adhan') adhanPlayer = null;
+      if (kind === 'salawat') salawatPlayer = null;
+      if (customEffectUrls[kind]) URL.revokeObjectURL(customEffectUrls[kind]);
+      delete customEffectUrls[kind]; customEffectRecords[kind] = null;
+      await deleteStoredAudio(storageKey);
+      persist(); render(); toast(t('audioRemoved'));
+    } catch { toast(t('audioSaveError')); }
+  }
+  async function saveAmbienceFiles(files) {
+    const validFiles = [...(files || [])].filter(fileIsAudio);
+    if (!validFiles.length) { toast(t('invalidAudio')); return; }
+    try {
+      const newTracks = validFiles.map(file => ({ id: `ambience-${Date.now()}-${Math.random().toString(36).slice(2,9)}`, blob: file, name: file.name, type: file.type || 'audio', size: file.size }));
+      const nextPlaylist = [...customAudioPlaylist, ...newTracks];
+      await storeAudioValue(nextPlaylist, 'ambience-playlist');
+      try { await deleteStoredAudio('custom-audio'); } catch {}
+      customAudioPlaylist = nextPlaylist;
+      state.settings.ambience = 'custom';
+      persist(); render(); toast(t('playlistSaved'));
+    } catch { toast(t('audioSaveError')); }
+  }
+  async function saveAmbiencePlaylist() {
+    if (customAudioPlaylist.length) await storeAudioValue(customAudioPlaylist, 'ambience-playlist');
+    else await deleteStoredAudio('ambience-playlist');
+    try { await deleteStoredAudio('custom-audio'); } catch {}
+  }
+  async function movePlaylistTrackTo(id, targetId, after = false) {
+    if (id === targetId) return;
+    const from = customAudioPlaylist.findIndex(track => track.id === id); if (from < 0) return;
+    const [track] = customAudioPlaylist.splice(from, 1), targetIndex = customAudioPlaylist.findIndex(item => item.id === targetId);
+    if (targetIndex < 0) { customAudioPlaylist.splice(from, 0, track); return; }
+    customAudioPlaylist.splice(targetIndex + (after ? 1 : 0), 0, track);
+    try { await saveAmbiencePlaylist(); persist(); render(); } catch { toast(t('audioSaveError')); }
+  }
+  async function playAmbienceTrack(id) {
+    const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
+    if (state.ambiencePlaying && state.settings.ambience === 'custom' && activeAmbienceTrackId === id) { stopAmbiencePlayback(); render(); return; }
+    stopAmbiencePlayback();
+    state.settings.ambience = 'custom';
+    persist();
+    await startAmbienceTrack(index);
+  }
+  async function removeAmbienceTrack(id) {
+    const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
+    const wasPlaying = state.ambiencePlaying, activeWasRemoved = activeAmbienceTrackId === id;
+    const [removed] = customAudioPlaylist.splice(index, 1);
+    const oldUrl = customAudioUrls.get(id); if (oldUrl) URL.revokeObjectURL(oldUrl); customAudioUrls.delete(id);
+    if (activeWasRemoved) stopAmbiencePlayback();
+    if (!customAudioPlaylist.length && state.settings.ambience === 'custom') state.settings.ambience = 'none';
+    try {
+      await saveAmbiencePlaylist(); persist(); render();
+      if (activeWasRemoved && wasPlaying && customAudioPlaylist.length && state.settings.ambience === 'custom') await startAmbienceTrack(Math.min(index, customAudioPlaylist.length - 1));
+      toast(t('playlistTrackRemoved'));
+    } catch { customAudioPlaylist.splice(index, 0, removed); toast(t('audioSaveError')); }
+  }
+  async function clearAmbiencePlaylist() {
+    const wasPlaying = state.ambiencePlaying && state.settings.ambience === 'custom';
+    if (wasPlaying) stopAmbiencePlayback();
+    for (const url of customAudioUrls.values()) URL.revokeObjectURL(url);
+    customAudioUrls.clear(); customAudioPlaylist = [];
+    if (state.settings.ambience === 'custom') state.settings.ambience = 'none';
+    try { await saveAmbiencePlaylist(); persist(); render(); toast(t('audioRemoved')); } catch { toast(t('audioSaveError')); }
+  }
+  async function startAmbienceTrack(index) {
+    if (!customAudioPlaylist.length || index < 0 || index >= customAudioPlaylist.length) { stopAmbiencePlayback(); render(); return; }
+    if (state.settings.silent) { stopAmbiencePlayback(); render(); toast(t('silentOn')); return; }
+    const track = customAudioPlaylist[index], url = customAudioObjectUrl(track);
+    if (!url) { toast(t('noAudioFile')); return; }
+    const player = customAudioElement || new Audio(); customAudioElement = player;
+    player.pause(); player.onended = null; player.onerror = null; player.src = url; player.loop = false; player.volume = clamp(state.settings.volume * 2, 0, 1); player.muted = state.settings.silent; activeAmbienceTrackId = track.id;
+    player.onended = () => {
+      if (customAudioElement !== player || activeAmbienceTrackId !== track.id) return;
+      const nextIndex = nextAmbienceTrackIndex(track.id, customAudioPlaylist, state.settings.ambienceRepeat);
+      if (nextIndex >= 0) void startAmbienceTrack(nextIndex);
+      else { stopAmbiencePlayback(); render(); }
+    };
+    player.onerror = () => { if (customAudioElement === player) { stopAmbiencePlayback(); toast(t('audioPlayError')); render(); } };
+    try { await player.play(); state.ambiencePlaying = true; render(); }
+    catch { if (customAudioElement === player) stopAmbiencePlayback(); toast(t('audioPlayError')); render(); }
+  }
+  function nextAmbienceTrackIndex(currentId, playlist = customAudioPlaylist, repeat = state.settings.ambienceRepeat) {
+    const currentIndex = playlist.findIndex(item => item.id === currentId);
+    if (currentIndex < 0 || !playlist.length) return -1;
+    if (currentIndex < playlist.length - 1) return currentIndex + 1;
+    return repeat ? 0 : -1;
+  }
+  async function toggleAmbience() {
+    if (state.ambiencePlaying) { stopAmbiencePlayback(); render(); return; }
+    if (state.settings.silent) { toast(t('silentOn')); return; }
+    if (state.settings.ambience === 'none') { toast(t('noAmbience')); return; }
+    if (state.settings.ambience !== 'custom') { state.ambiencePlaying = sound.startAmbience(state.settings.ambience); render(); return; }
+    if (!customAudioPlaylist.length) { toast(t('noAudioFile')); return; }
+    await startAmbienceTrack(0);
+  }
+  async function playEventSound(kind, fallback) {
+    if (state.settings.silent) return;
+    if (kind === 'adhan' && adhanPlayer) stopAdhanPlayback();
+    if (kind === 'salawat' && salawatPlayer) stopSalawatPlayback();
+    const url = customEffectObjectUrl(kind) || (kind==='adhan' ? new URL('./adhan.mp3',window.location.href).href : kind==='salawat' ? new URL('./salawat.mp3',window.location.href).href : null);
+    if (url) {
+      const player = new Audio(url); player.dataset.effect = kind; player.volume = clamp(state.settings.volume * 2, 0, 1); player.muted = state.settings.silent; customEffectPlayers.add(player);
+      player.addEventListener('ended', () => { customEffectPlayers.delete(player); if(kind==='adhan'&&adhanPlayer===player){adhanPlayer=null;if(activeView==='muslim')render();} if(kind==='salawat'&&salawatPlayer===player){salawatPlayer=null;if(activeView==='muslim')render();} }, { once: true });
+      if(kind==='adhan'){adhanPlayer=player;if(activeView==='muslim')render();}
+      if(kind==='salawat'){salawatPlayer=player;if(activeView==='muslim')render();}
+      try { await player.play(); return; } catch { customEffectPlayers.delete(player); player.pause(); if(kind==='adhan'){if(adhanPlayer===player)adhanPlayer=null;toast(t('audioPlayError'));if(activeView==='muslim')render();return;} if(kind==='salawat'){if(salawatPlayer===player)salawatPlayer=null;toast(t('audioPlayError'));if(activeView==='muslim')render();} player.src = ''; }
+    }
+    if(kind==='adhan'){toast(t('audioPlayError'));return;}
+    sound.playChime(fallback);
+  }
+  function stopAdhanPlayback() {
+    if(!adhanPlayer)return;
+    const player=adhanPlayer;adhanPlayer=null;player.pause();try{player.currentTime=0;}catch{}customEffectPlayers.delete(player);
+    if(activeView==='muslim')render();
+  }
+  function stopSalawatPlayback() {
+    if(salawatPlayer){const player=salawatPlayer;salawatPlayer=null;player.pause();try{player.currentTime=0;}catch{}customEffectPlayers.delete(player);}
+    cancelSalawatSpeech();
+    if(activeView==='muslim')render();
+  }
+  function focusSessionInProgress() { return state.timer.mode==='focus'&&(state.timer.running||state.timer.remainingMs<durationFor('focus',state.settings)); }
+  function salawatReminderAllowed() { return Boolean(state.settings.salawatReminder && !focusSessionInProgress()); }
+  function salawatAllowed() { return Boolean(salawatReminderAllowed() && !state.settings.silent); }
+  function finishSalawatSpeech() { clearTimeout(salawatSpeechTimer);salawatSpeechTimer=null;salawatSpeaking=false;if(activeView==='muslim')render(); }
+  function cancelSalawatSpeech() { clearTimeout(salawatSpeechTimer);salawatSpeechTimer=null;if('speechSynthesis' in window)window.speechSynthesis.cancel();salawatSpeaking=false; }
+  function speakSalawat(preview=false) {
+    if(!preview&&!salawatReminderAllowed())return;
+    toast(t('salawatToast'));
+    if(state.settings.silent){if(preview)toast(t('silentOn'));return;}
+    if(!state.settings.silent){void playEventSound('salawat','complete');return;}
+    if('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
+      cancelSalawatSpeech();
+      const synth=window.speechSynthesis, utterance=new SpeechSynthesisUtterance('صلِّ على محمد صلى الله عليه وسلم');
+      utterance.lang='ar-SA';utterance.rate=.88;utterance.volume=clamp(state.settings.volume*2,0,1);
+      const arabicVoice=(synth.getVoices?.()||[]).find(voice=>/^ar([_-]|$)/i.test(voice.lang));if(arabicVoice)utterance.voice=arabicVoice;
+      salawatSpeaking=true;utterance.onend=finishSalawatSpeech;utterance.onerror=event=>{finishSalawatSpeech();if(event.error!=='canceled'&&!state.settings.silent)sound.playChime('complete');};
+      if(activeView==='muslim')render();
+      synth.resume();synth.speak(utterance);salawatSpeechTimer=setTimeout(finishSalawatSpeech,12_000);
+    } else sound.playChime('complete');
+  }
+  function updateSalawatTimer() {
+    clearTimeout(salawatTimer);salawatTimer=null;
+    if(!salawatReminderAllowed()){cancelSalawatSpeech();return;}
+    if(state.settings.silent)cancelSalawatSpeech();
+    salawatTimer=setTimeout(()=>{salawatTimer=null;speakSalawat();updateSalawatTimer();},Math.max(1,Number(state.settings.salawatInterval)||5)*60_000);
+  }
+  async function shareApp() {
+    const url = new URL('.', window.location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ title: 'FOCUS FLOW', text: t('shareNote'), url });
+      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); toast(t('shareCopied')); }
+      else { const field = document.createElement('textarea'); field.value = url; field.setAttribute('readonly', ''); field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field); field.select(); const copied = document.execCommand('copy'); field.remove(); if (!copied) throw new Error('Copy failed'); toast(t('shareCopied')); }
+    } catch (error) { if (error?.name !== 'AbortError') toast(t('shareError')); }
+  }
+  function apiPrayerDate(date=new Date()) { return `${String(date.getDate()).padStart(2,'0')}-${String(date.getMonth()+1).padStart(2,'0')}-${date.getFullYear()}`; }
+  async function fetchPrayerTimes(location=state.settings.prayerLocation) {
+    if(prayerFetchBusy){if(arguments.length>0)prayerFetchQueuedLocation=location;return;}
+    const day=localDateKey();
+    prayerFetchBusy=true; prayerLoadError=false; prayerFetchAttemptDate=day;
+    if(location){state.settings.prayerLocation=location;persist();}
+    if(activeView==='muslim')render();
+    try {
+      const method=Number(state.settings.prayerMethod);
+      const params=new URLSearchParams({method:String(Number.isFinite(method)?method:5)});
+      let endpoint;
+      if(location?.type==='coords'&&Number.isFinite(Number(location.latitude))&&Number.isFinite(Number(location.longitude))){
+        params.set('latitude',String(location.latitude)); params.set('longitude',String(location.longitude));
+        endpoint=`https://api.aladhan.com/v1/timings/${apiPrayerDate()}?${params}`;
+      }else{
+        const city=String(location?.city||'Cairo').trim(), country=String(location?.country||'Egypt').trim();
+        params.set('city',city); params.set('country',country);
+        endpoint=`https://api.aladhan.com/v1/timingsByCity/${apiPrayerDate()}?${params}`;
+      }
+      const response=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('Prayer times request failed');
+      const payload=await response.json();
+      if(payload.code!==200||!payload.data?.timings)throw new Error('Prayer times unavailable');
+      const timings={};
+      for(const [key] of PRAYERS){const match=String(payload.data.timings[key]||'').match(/\d{1,2}:\d{2}/);if(match)timings[key]=match[0].padStart(5,'0');}
+      if(Object.keys(timings).length!==PRAYERS.length)throw new Error('Incomplete prayer times');
+      state.prayerData={date:day,timings,hijri:payload.data.date?.hijri||null,locationName:location?.name||location?.city||'Cairo'};
+      state.settings.prayerLocation=location; prayerLoadError=false; persist();
+    }catch{
+      prayerLoadError=true;
+      if(!state.prayerData)toast(t('prayerTimesUnavailable'));
+    }finally{
+      prayerFetchBusy=false;
+      if(activeView==='muslim')render();
+      const queuedLocation=prayerFetchQueuedLocation;prayerFetchQueuedLocation=null;
+      if(queuedLocation)setTimeout(()=>void fetchPrayerTimes(queuedLocation),0);
+    }
+  }
+  function requestPrayerLocation(quiet=false) {
+    if(!navigator.geolocation){if(!quiet)toast(t('locationPermissionError'));return;}
+    navigator.geolocation.getCurrentPosition(position=>{
+      const location={type:'coords',latitude:position.coords.latitude,longitude:position.coords.longitude,name:t('useLocation')};
+      void fetchPrayerTimes(location);
+    },()=>{if(!quiet)toast(t('locationPermissionError'));},{enableHighAccuracy:false,timeout:12000,maximumAge:3600000});
+  }
+  function hasPrayerApproachReminders() { return PRAYERS.some(([key])=>Number(state.settings.prayerApproach?.[key])>0); }
+  function showPrayerApproach(prayerKey,minutes) {
+    const notice=$('#prayer-toast');if(!notice)return;
+    const title=$('#prayer-toast-title'),message=$('#prayer-toast-message');
+    if(title)title.textContent=t('prayerApproachToastTitle');
+    if(message){const localizedMinutes=new Intl.NumberFormat(isAr()?'ar-EG':'en-US').format(minutes);message.textContent=t('prayerApproachToastBody').replace('{minutes}',localizedMinutes).replace('{prayer}',t(PRAYERS.find(([key])=>key===prayerKey)?.[1]||'prayerTimes'));}
+    clearTimeout(prayerToastTimer);notice.classList.remove('show');void notice.offsetWidth;notice.classList.add('show');
+    if(state.settings.prayerApproachSound&&!state.settings.silent){sound.playChime('complete');
+      const au=APPROACH_AUDIO[prayerKey];let played=false;if(au){try{const a=new Audio(au);a.volume=clamp(state.settings.volume*2,0.3,1);setTimeout(()=>{a.play().catch(()=>{});},900);played=true;}catch{}}
+      try{if(!played&&'speechSynthesis' in window&&message){const synth=window.speechSynthesis,u=new SpeechSynthesisUtterance(message.textContent);u.lang=isAr()?'ar-SA':'en-US';u.rate=.9;u.volume=clamp(state.settings.volume*2,0,1);const v=(synth.getVoices?.()||[]).find(x=>new RegExp('^'+(isAr()?'ar':'en')+'([_-]|$)','i').test(x.lang));if(v)u.voice=v;setTimeout(()=>{synth.resume();synth.speak(u);},900);}}catch{}
+    }
+    prayerToastTimer=setTimeout(()=>notice.classList.remove('show'),8500);
+  }
+  function checkPrayerApproach(now=new Date()) {
+    if(!hasPrayerApproachReminders()||!state.prayerData?.timings)return;
+    for(const [key] of PRAYERS){
+      const lead=Number(state.settings.prayerApproach?.[key]);if(!lead)continue;
+      const [hours,minutes]=String(state.prayerData.timings[key]||'').split(':').map(Number);if(!Number.isFinite(hours)||!Number.isFinite(minutes))continue;
+      const prayerAt=new Date(now);prayerAt.setHours(hours,minutes,0,0);
+      const remainingMs=prayerAt.getTime()-now.getTime();if(remainingMs<=0||remainingMs>lead*60_000)continue;
+      const alertKey=`${localDateKey(now)}-${key}`;if(state.prayerApproachLastAlert===alertKey)return;
+      state.prayerApproachLastAlert=alertKey;persist();showPrayerApproach(key,lead);return;
+    }
+  }
+  function checkPrayerAdhan() {
+    if(state.prayerData?.date!==localDateKey()){
+      if((state.settings.adhanEnabled||hasPrayerApproachReminders()||activeView==='muslim')&&prayerFetchAttemptDate!==localDateKey()&&!prayerFetchBusy)void fetchPrayerTimes();
+      return;
+    }
+    checkPrayerApproach();
+    if(!state.settings.adhanEnabled||!state.prayerData?.timings)return;
+    const now=new Date(), minute=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    for(const [key] of PRAYERS){
+      if(state.prayerData.timings[key]!==minute)continue;
+      const alertKey=`${localDateKey()}-${key}`;
+      if(state.prayerLastAlert===alertKey)return;
+      state.prayerLastAlert=alertKey; persist();
+      if(!state.settings.silent)void playEventSound('adhan','complete');
+      return;
+    }
+  }
+  function startPrayerMonitor() {
+    clearInterval(prayerInterval); checkPrayerAdhan();
+    prayerInterval=setInterval(checkPrayerAdhan,10000);
+  }
+  function toast(message) { toastEl.textContent = message; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300); }
+  function fmtTime(ms) { const seconds = Math.ceil(Math.max(0, ms) / 1000); return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; }
+  function fmtMinutes(total) { const minutes = Math.max(0, Math.round(total)); return minutes >= 60 ? `${Math.floor(minutes / 60)}${t('hour')} ${minutes % 60}${t('min')}` : `${minutes} ${t('mins')}`; }
+  function fmtDate(key, options = { month: 'short', day: 'numeric' }) { const [y,m,d] = key.split('-').map(Number); return new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', options).format(new Date(y,m-1,d)); }
+  function fmtClock(value) { return new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', { hour: 'numeric', minute: '2-digit' }).format(new Date(value)); }
+  function modeLabel(mode) { return mode === 'focus' ? t('focusSession') : mode === 'shortBreak' ? t('shortBreak') : t('longBreak'); }
+  function todaySessions() { const key = localDateKey(); return state.sessions.filter(item => item.date === key); }
+  function todayMinutes() { return todaySessions().reduce((sum, item) => sum + (Number(item.minutes) || 0), 0); }
+  function streakDays() {
+    const days = new Set(state.sessions.map(item => item.date)); let cursor = new Date(); cursor.setHours(12,0,0,0);
+    if (!days.has(localDateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let count = 0; while (days.has(localDateKey(cursor))) { count++; cursor.setDate(cursor.getDate() - 1); } return count;
+  }
+  function lastSevenDays() {
+    const out = []; const labels = isAr() ? ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; const today = new Date(); today.setHours(12,0,0,0);
+    for (let ago = 6; ago >= 0; ago--) { const date = new Date(today); date.setDate(today.getDate() - ago); const key = localDateKey(date); out.push({ key, day: labels[date.getDay()], minutes: state.sessions.filter(item => item.date === key).reduce((sum,item) => sum + (Number(item.minutes)||0),0), today: ago === 0 }); } return out;
+  }
+  function header() {
+    const links = [['focus','timer',t('focus')],['tasks','list',t('tasks')],['insights','chart',t('insights')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]];
+    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon.svg" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">؟</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'التبديل إلى العربية'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
+  }
+  function pageHead(title, subtitle, showDate = true) {
+    const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
+    const quote = currentInspiration();
+    const quoteSource=isAr()?quote.arSource:quote.enSource;
+    return `<div class="page-head"><div class="page-copy"><section class="daily-quote" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
+  }
+  function renderFocus() {
+    const remaining = currentRemaining(), total = durationFor(state.timer.mode,state.settings), progress = clamp(100-remaining/total*100,0,100), count = todaySessions().length, goal = Number(state.settings.dailyTarget)||4, goalPct = clamp(count/goal*100,0,100);
+    const next = state.tasks.find(task=>!task.done);
+    const taskRows = state.tasks.map(task=>`<div class="focus-task-row ${task.done?'done':''}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="focus-task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><small>${subjectName(task.subject)}</small></div></div>`).join('');
+    const scenes = SCENES.filter(scene=>scene!=='custom'||state.settings.customScene).map(scene=>`<button class="scene-choice ${state.settings.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}" aria-label="${SCENE_NAME[state.settings.lang][scene]}" title="${SCENE_NAME[state.settings.lang][scene]}"><span>${SCENE_NAME[state.settings.lang][scene]}</span></button>`).join('');
+    const cycle = Number(state.settings.rounds)||4, dots = Array.from({length:cycle},(_,i)=>`<span class="${i<state.timer.cycle?'done':''}"></span>`).join('');
+    const greeting=state.profile.name?(isAr()?`أهلًا يا ${escapeHtml(state.profile.name)} 👋`:`Hey ${escapeHtml(state.profile.name)} 👋`):null;
+    return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
+      <div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
+        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
+        <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
+        ${renderClockFaceSwitch()}${renderBreakTickControl()}<div class="timer-body">${renderClockVisual(remaining,progress)}
+          <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
+      </section><aside class="right-column"><section class="panel today-card"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
+        <div class="quick-stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section></div>
+        <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):t('taskTotal')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div><section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>`;
+  }
+  function renderTasks() {
+    const rows = state.tasks.map((task,index)=>`<div class="task-row ${task.done?'done':''}" data-task-id="${escapeHtml(task.id)}" style="--task-index:${Math.min(index,12)}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><div class="task-meta"><i class="priority ${escapeHtml(task.priority||'low')}"></i><span>${subjectName(task.subject)}</span><span>·</span><span>${task.done?t('completed'):t(task.priority||'low')}</span></div></div><div class="task-row-actions"><button class="task-drag-handle" type="button" data-task-drag="${escapeHtml(task.id)}" aria-label="${t('dragTask')}" title="${t('dragTask')}">${icon('grip')}</button><button class="delete-task" type="button" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
+    return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}<section class="panel content-panel"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':'tasks remaining'}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
+  }
+  function renderSubjectManager() {
+    if (!subjectsModalOpen) return '';
+    const defaults = Object.entries(SUBJECTS[state.settings.lang]).map(([id, name]) => {
+      const hidden = state.hiddenSubjects.includes(id);
+      return `<div class="subject-manage-row ${hidden?'is-hidden':''}"><span>${name}</span><button class="subject-list-action" type="button" data-action="toggle-subject" data-subject-type="default" data-subject-id="${id}">${hidden?t('restoreSubject'):t('remove')}</button></div>`;
+    }).join('');
+    const custom = state.userSubjects.map(subject => `<div class="subject-manage-row"><span>${escapeHtml(subject.name)}</span><button class="subject-list-action remove-subject-action" type="button" data-action="toggle-subject" data-subject-type="custom" data-subject-id="${escapeHtml(subject.id)}">${t('remove')}</button></div>`).join('');
+    return `<div class="subject-manager-overlay"><section class="subject-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="subjects-dialog-title"><div class="subject-manager-header"><div><h2 id="subjects-dialog-title">${t('subjectsTitle')}</h2><p>${t('subjectsDesc')}</p></div><button class="secondary-control subject-manager-close" type="button" data-action="close-subjects" aria-label="${t('dismiss')}">${icon('close')}</button></div><form class="subject-add-form" data-form="add-subject"><input class="field" name="subjectName" maxlength="40" required placeholder="${t('subjectPlaceholder')}" aria-label="${t('subjectPlaceholder')}"/><button class="solid-button" type="submit">${icon('plus')}${t('addSubject')}</button></form><div class="subject-manage-list">${defaults}${custom||(!defaults?`<div class="empty-state">${t('noSubject')}</div>`:'')}</div><button class="text-button restore-subjects-button" type="button" data-action="restore-subjects">${t('restoreDefaults')}</button></section></div>`;
+  }
+  function renderInsights() {
+    const week=lastSevenDays(), max=Math.max(25,...week.map(day=>day.minutes)), total=state.sessions.reduce((sum,item)=>sum+(Number(item.minutes)||0),0), uniqueDays=new Set(state.sessions.map(item=>item.date)).size, average=uniqueDays?Math.round(total/uniqueDays):0;
+    const grouped={}; for(const item of state.sessions) grouped[item.weekday]=(grouped[item.weekday]||0)+item.minutes;
+    const best=Object.entries(grouped).sort((a,b)=>b[1]-a[1])[0], weekdayNames=isAr()?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const rows=state.sessions.slice(0,12).map(item=>`<div class="history-row"><div class="history-left"><div class="history-symbol">${icon('timer')}</div><div class="history-copy"><strong>${subjectName(item.subject)} · ${t('focusSession')}</strong><span>${fmtMinutes(item.minutes)} · ${fmtDate(item.date,{month:'short',day:'numeric',year:'numeric'})}</span></div></div><span class="history-time">${fmtClock(item.completedAt)}</span></div>`).join('');
+    return `${pageHead(t('insightsTitle'),t('insightsDesc'),false)}<div class="summary-grid"><section class="panel summary-card"><div class="stat-top">${t('totalFocus')}${icon('timer')}</div><div class="stat-value">${fmtMinutes(total)}</div></section><section class="panel summary-card"><div class="stat-top">${t('completedSessions')}${icon('check')}</div><div class="stat-value">${state.sessions.length}</div></section><section class="panel summary-card"><div class="stat-top">${t('streak')}${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section><section class="panel summary-card"><div class="stat-top">${t('average')}${icon('chart')}</div><div class="stat-value">${fmtMinutes(average)}</div></section></div><div class="insights-grid"><section class="panel chart-card"><div class="card-title">${t('thisWeek')}</div><div class="card-subtitle">${isAr()?'إجمالي الوقت: ':'Total: '}${fmtMinutes(week.reduce((sum,day)=>sum+day.minutes,0))}</div><div class="chart">${week.map(day=>`<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar ${day.today?'today':''}" style="height:${Math.max(day.minutes?7:3,day.minutes/max*100)}%" title="${fmtMinutes(day.minutes)}"></div></div><span>${day.day}</span></div>`).join('')}</div></section><section class="panel streak-card"><div class="card-title">${t('bestDay')}</div><div class="streak-number">${best?escapeHtml(weekdayNames[best[0]]):'—'}</div><div class="streak-note">${best?fmtMinutes(best[1]):t('noHistory')}</div></section></div><section class="panel history-card"><div class="section-title-row"><div><h2>${t('history')}</h2><p>${state.sessions.length} ${t('completedSessions')}</p></div></div>${rows||`<div class="empty-state">${t('noHistory')}</div>`}</section>`;
+  }
+  function settingRow(label,note,control) { return `<div class="setting-row"><div><div class="setting-name">${label}</div>${note?`<div class="setting-note">${note}</div>`:''}</div>${control}</div>`; }
+  function renderSettings() {
+    const s=state.settings;
+    const duration=(key,label,max)=>`<div class="duration-control"><label for="setting-${key}">${label}</label><input id="setting-${key}" class="field" data-duration="${key}" type="number" min="1" max="${max}" value="${s[key]}" inputmode="numeric"/></div>`;
+    const scenes=SCENES.filter(scene=>scene!=='custom'||state.settings.customScene).map(scene=>`<button class="scene-option ${s.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
+    const ambience=[['none',t('noAmbience')],['rain',t('rainSound')],['fire',t('fireSound')],['wind',t('windSound')],['noise',t('noiseSound')],...(customAudioPlaylist.length?[['custom',t('customAudio')]]:[])];
+    const playlistRows=customAudioPlaylist.map((track,index)=>`<div class="playlist-track ${activeAmbienceTrackId===track.id?'playing':''}" data-playlist-track-id="${escapeHtml(track.id)}" style="--task-index:${Math.min(index,12)}"><span class="playlist-track-index">${index+1}</span><div class="playlist-track-copy"><strong>${escapeHtml(track.name||t('playlistTrack'))}</strong><small>${activeAmbienceTrackId===track.id?t('playingTrack'):t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-drag-handle playlist-drag-handle" type="button" data-playlist-drag="${escapeHtml(track.id)}" aria-label="${t('dragTrack')}" title="${t('dragTrack')}">${icon('grip')}</button><button class="playlist-play-button" type="button" data-action="play-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}" title="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}">${icon(activeAmbienceTrackId===track.id&&state.ambiencePlaying?'pause':'play')}</button><button class="delete-task" type="button" data-action="remove-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${t('remove')}" title="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
+    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>${state.profile.name?`<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name)}</strong></div><div class="account-row"><span>${isAr()?'تاريخ الميلاد':'Date of birth'}</span><strong>${state.profile.dob?escapeHtml(fmtDob(state.profile.dob)):'—'}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong>${state.profile.email?escapeHtml(state.profile.email):'—'}</strong></div>`:`<p class="account-empty">${t('noProfileYet')}</p>`}${profileEditing?`<form class="welcome-form account-edit-form" data-form="edit-profile"><input class="field" name="name" maxlength="60" required value="${escapeHtml(state.profile.name)}" placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required value="${escapeHtml(state.profile.dob||'')}" aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required value="${escapeHtml(state.profile.email)}" placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('saveProfile')}</button></form>`:`<button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${state.profile.name?t('editProfile'):t('setupProfile')}</button>`}</section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
+      <section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span></div>${settingRow(t('silentMode'),t('silentNote'),`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><select class="select-field compact-select" data-setting="ambience">${ambience.map(([key,label])=>`<option value="${key}" ${s.ambience===key?'selected':''}>${label}</option>`).join('')}</select></div><div class="ambience-playlist-head"><div><strong>${t('ambiencePlaylist')}</strong><p>${t('ambiencePlaylistDesc')}</p></div><button class="solid-button" type="button" data-action="choose-audio">${icon('plus')}${t('addAudioFiles')}</button><input class="audio-file-input" id="custom-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('addAudioFiles')}"/></div><div class="playlist-track-list">${playlistRows||`<div class="playlist-empty">${t('noPlaylistTracks')}</div>`}</div>${settingRow(t('ambienceRepeat'),' ',`<input class="switch" data-setting="ambienceRepeat" type="checkbox" ${s.ambienceRepeat?'checked':''} aria-label="${t('ambienceRepeat')}"/>`)}${customAudioPlaylist.length?`<div class="playlist-footer"><span>${customAudioPlaylist.length} ${t('trackCount')}</span><button class="text-button" type="button" data-action="clear-ambience-playlist">${t('clearPlaylist')}</button></div>`:''}<div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${s.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(s.volume*200)}%</span></div></div><div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying?'pause':'play')}${state.ambiencePlaying?t('stopAmbience'):t('playAmbience')}</button></div></section>
+      <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
+      <section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>
+      <section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section></div>`;
+  }
+  function renderAlertSettings() {
+    const effects=[['focusStart',t('focusStartSound')],['focusEnd',t('focusEndSound')],['longBreak',t('longBreakSound')]];
+    const rows=effects.map(([kind,label])=>{const record=customEffectRecords[kind];return `<div class="custom-audio-row effect-audio-row"><input class="audio-file-input" id="effect-${kind}-file" data-effect-audio="${kind}" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${label}"/><div class="custom-audio-copy"><strong>${label}</strong><span>${record?escapeHtml(record.name):t('noAudioFile')}</span></div><div class="custom-audio-actions"><button class="solid-button" type="button" data-action="choose-effect" data-effect="${kind}">${icon('plus')}${record?t('changeAudio'):t('addAudio')}</button>${record?`<button class="delete-task" type="button" data-action="remove-effect" data-effect="${kind}" aria-label="${t('removeAudio')}" title="${t('removeAudio')}">${icon('trash')}</button>`:''}</div></div>`;}).join('');
+    return `<div class="extra-settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('alertSoundsTitle')}</span><div class="card-subtitle">${t('customAudioNote')}</div></div>${settingRow(t('salawatReminder'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatReminder')}"/>`)}${rows}</section></div>`;
+  }
+  function formatHijriDate() {
+    try { return new Intl.DateTimeFormat(isAr()?'ar-SA-u-ca-islamic-umalqura':'en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()); }
+    catch { const h=state.prayerData?.hijri; return h?`${h.day||''} ${h.month?.ar||h.month?.en||''} ${h.year||''}`.trim():'—'; }
+  }
+  function formatPrayerTime(value) {
+    const match=String(value||'').match(/^(\d{1,2}):(\d{2})$/);
+    if(!match)return '—';
+    const hour24=Number(match[1]), hour12=hour24%12||12, period=isAr()?(hour24<12?'صباحًا':'مساءً'):(hour24<12?'AM':'PM');
+    return `${hour12}:${match[2]} ${period}`;
+  }
+  function upcomingPrayer() {
+    if(!state.prayerData?.timings||state.prayerData.date!==localDateKey())return null;
+    const now=new Date();
+    for(const [key,label] of PRAYERS){
+      const [hours,minutes]=String(state.prayerData.timings[key]||'').split(':').map(Number);
+      if(!Number.isFinite(hours)||!Number.isFinite(minutes))continue;
+      const prayerAt=new Date(now); prayerAt.setHours(hours,minutes,0,0);
+      if(prayerAt>now)return {key,label,time:state.prayerData.timings[key],tomorrow:false};
+    }
+    return {key:'Fajr',label:'fajr',time:state.prayerData.timings.Fajr,tomorrow:true};
+  }
+  function renderMuslimCorner() {
+    const loc=state.settings.prayerLocation||{type:'city',city:'Cairo',country:'Egypt',name:'Cairo, Egypt'};
+    const data=state.prayerData?.timings&&state.prayerData.date===localDateKey()?state.prayerData:null;
+    const gregorian=new Intl.DateTimeFormat(isAr()?'ar':'en',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+    const hijri=formatHijriDate();
+    const upcoming=upcomingPrayer();
+    const methodOptions=PRAYER_METHODS.map(([id,label])=>`<option value="${id}" ${Number(state.settings.prayerMethod)===id?'selected':''}>${t(label)}</option>`).join('');
+    const approachChoices=[30,20,15,10,5];
+    const approachRows=PRAYERS.map(([key,label])=>{const value=Number(state.settings.prayerApproach?.[key]??15),options=`<option value="0" ${value===0?'selected':''}>${t('prayerApproachOff')}</option>`+approachChoices.map(minutes=>`<option value="${minutes}" ${value===minutes?'selected':''}>${new Intl.NumberFormat(isAr()?'ar-EG':'en-US').format(minutes)} ${t('prayerApproachMinutes')}</option>`).join('');return `<label class="prayer-approach-row"><span>${t(label)}</span><select class="select-field compact-select" data-prayer-lead="${key}" aria-label="${t(label)}">${options}</select></label>`;}).join('');
+    const prayerRows=PRAYERS.map(([key,label])=>`<div class="prayer-time-row ${upcoming?.key===key?'upcoming':''}"><span>${t(label)}${upcoming?.key===key?`<small>${t('nextPrayer')}</small>`:''}</span><time>${data?formatPrayerTime(data.timings?.[key]):'—'}</time></div>`).join('');
+    if((!data||state.prayerData?.date!==localDateKey())&&!prayerFetchBusy&&!prayerLoadError&&prayerFetchAttemptDate!==localDateKey())setTimeout(()=>{if(activeView==='muslim')void fetchPrayerTimes();},0);
+    const audioRecord=customEffectRecords.adhan, adhanIsPlaying=Boolean(adhanPlayer&&!adhanPlayer.ended);
+    const salawatRecord=customEffectRecords.salawat, salawatIsPlaying=Boolean((salawatPlayer&&!salawatPlayer.ended)||salawatSpeaking);
+    const audioName=audioRecord?escapeHtml(audioRecord.name):t('defaultAdhanName');
+    const audioNote=audioRecord?t('customAudioNote'):t('adhanDefaultNote');
+    return `${pageHead(t('muslimCorner'),t('muslimCornerDesc'),false)}
+      <div class="prayer-date-grid"><section class="panel prayer-date-card"><span>${t('gregorianDate')}</span><strong>${gregorian}</strong></section><section class="panel prayer-date-card"><span>${t('hijriDate')}</span><strong>${hijri}</strong></section></div>
+      <section class="panel prayer-panel"><div class="section-title-row"><div><h2>${t('prayerTimes')}</h2><p>${t('prayerLocation')}: ${escapeHtml(loc.name||loc.city||t('useLocation'))}</p></div><button class="solid-button prayer-refresh" type="button" data-action="prayer-refresh">${icon('reset')}${t('refreshPrayerTimes')}</button></div>
+        <form class="prayer-location-form" data-form="prayer-city"><input class="field" name="city" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.city:'')}" placeholder="${t('cityPlaceholder')}" aria-label="${t('cityPlaceholder')}" required/><input class="field" name="country" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.country:'')}" placeholder="${t('countryPlaceholder')}" aria-label="${t('countryPlaceholder')}" required/><button class="solid-button" type="submit">${t('refreshPrayerTimes')}</button><button class="secondary-control location-button" type="button" data-action="use-location" title="${t('useLocation')}" aria-label="${t('useLocation')}">${icon('focus')}</button></form>
+        ${settingRow(t('autoPrayerLocation'),t('autoPrayerLocationNote'),`<input class="switch" data-setting="autoPrayerLocation" type="checkbox" ${state.settings.autoPrayerLocation?'checked':''} aria-label="${t('autoPrayerLocation')}"/>`)}
+        <div class="prayer-method-row"><span class="setting-name">${t('prayerMethod')}</span><select class="select-field compact-select" data-setting="prayerMethod">${methodOptions}</select></div>
+        <div class="prayer-list">${prayerRows}</div>
+        <div class="prayer-next">${upcoming?`${t('nextPrayer')}: <strong>${t(upcoming.label)} · ${formatPrayerTime(upcoming.time)}${upcoming.tomorrow?(isAr()?' غدًا':' tomorrow'):''}</strong>`:''}</div>
+        <p class="prayer-note">${prayerFetchBusy?t('loadingPrayerTimes'):prayerLoadError?t('prayerTimesUnavailable'):t('prayerCalcNote')} ${t('prayerOfflineNote')}</p>
+      </section>
+      <section class="panel prayer-approach-panel"><div class="settings-heading"><span>${icon('timer')}${t('prayerApproachTitle')}</span><div class="card-subtitle">${t('prayerApproachDesc')}</div></div><div class="prayer-approach-grid">${approachRows}</div>${settingRow(t('prayerApproachSound'),' ',`<input class="switch" data-setting="prayerApproachSound" type="checkbox" ${state.settings.prayerApproachSound?'checked':''} aria-label="${t('prayerApproachSound')}"/>`)}<button class="secondary-control prayer-preview" type="button" data-action="prayer-approach-test">${icon('play')}${t('prayerApproachTest')}</button></section>
+      <div class="muslim-settings-grid"><section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('adhanTitle')}</span><div class="card-subtitle">${t('adhanNote')}</div></div>
+        ${settingRow(t('adhanEnabled'),t('adhanNote'),`<input class="switch" data-setting="adhanEnabled" type="checkbox" ${state.settings.adhanEnabled?'checked':''} aria-label="${t('adhanEnabled')}"/>`)}
+        <div class="custom-audio-row effect-audio-row"><input class="audio-file-input" id="effect-adhan-file" data-effect-audio="adhan" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('adhanAudio')}"/><div class="custom-audio-copy"><strong>${audioName}</strong><span>${audioNote}</span></div><div class="custom-audio-actions"><button class="solid-button" type="button" data-action="choose-effect" data-effect="adhan">${icon('plus')}${t('replaceAdhan')}</button>${audioRecord?`<button class="delete-task" type="button" data-action="remove-effect" data-effect="adhan" aria-label="${t('removeAudio')}" title="${t('removeAudio')}">${icon('trash')}</button>`:''}</div></div>
+        <button class="secondary-control prayer-preview" type="button" data-action="adhan-preview">${icon(adhanIsPlaying?'pause':'play')}${adhanIsPlaying?t('stopAdhan'):t('adhanPreview')}</button>
+      </section><section class="panel settings-card"><div class="settings-heading"><span>${icon('spark')}${t('salawatReminder')}</span><div class="card-subtitle">${t('salawatReminderNote')}</div></div>
+        ${settingRow(t('salawatInCorner'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatInCorner')}"/>`)}
+        ${settingRow(isAr()?'التذكير كل':'Remind every',' ',`<select class="select-field compact-select" data-setting="salawatInterval">${[1,2,3,5,10,15,30,60].map(m=>`<option value="${m}" ${Number(state.settings.salawatInterval||5)===m?'selected':''}>${new Intl.NumberFormat(isAr()?'ar-EG':'en-US').format(m)} ${isAr()?'دقيقة':'min'}</option>`).join('')}</select>`)}<div class="custom-audio-row effect-audio-row"><input class="audio-file-input" id="effect-salawat-file" data-effect-audio="salawat" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('salawatAudioLabel')}"/><div class="custom-audio-copy"><strong>${salawatRecord?escapeHtml(salawatRecord.name):'اللهم صل على نبينا محمد'}</strong><span>${t('salawatAudioNote')}</span></div><div class="custom-audio-actions"><button class="solid-button" type="button" data-action="choose-effect" data-effect="salawat">${icon('plus')}${salawatRecord?t('changeAudio'):t('addAudio')}</button>${salawatRecord?`<button class="delete-task" type="button" data-action="remove-effect" data-effect="salawat" aria-label="${t('removeAudio')}" title="${t('removeAudio')}">${icon('trash')}</button>`:''}</div></div>
+        <button class="secondary-control prayer-preview" type="button" data-action="salawat-preview">${icon(salawatIsPlaying?'pause':'play')}${salawatIsPlaying?t('stopSalawatPreview'):t('salawatPreview')}</button>
+        <p class="prayer-note">${t('muslimCornerNotice')}</p>
+      </section></div>`;
+  }
+  function renderClockFaceSwitch() {
+    const options=[['digital','chart'],['analog','timer'],['tree','spark']];
+    return `<div class="clock-face-picker" role="group" aria-label="${isAr()?'شكل الساعة':'Timer display'}">${options.map(([face,glyph])=>`<button class="clock-face-option ${state.settings.clockFace===face?'active':''}" type="button" data-action="clock-face" data-face="${face}" aria-pressed="${state.settings.clockFace===face}">${icon(glyph)}<span>${t(`${face}Face`)}</span></button>`).join('')}</div>`;
+  }
+  function renderBreakTickControl() {
+    if(state.timer.mode==='focus')return '';
+    return `<button type="button" class="break-tick-control ${state.settings.breakTicks?'active':''}" data-action="toggle-break-ticks" aria-pressed="${state.settings.breakTicks}">${icon(state.settings.breakTicks?'sound':'mute')}<span>${t('breakTick')}</span></button>`;
+  }
+  function renderClockVisual(remaining,progress) {
+    const face=state.settings.clockFace;
+    if(face==='analog'){
+      const ticks=Array.from({length:12},(_,i)=>`<span class="clock-tick" style="--tick:${i}"></span>`).join('');
+      return `<div class="timer-ring analog-timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="analog-clock" id="analog-clock" role="img" aria-label="${fmtTime(remaining)}">${ticks}<i class="clock-hand hour-hand" id="hour-hand"></i><i class="clock-hand minute-hand" id="minute-hand"></i><i class="clock-hand second-hand" id="second-hand"></i><b class="clock-pin"></b></div><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
+    }
+    if(face==='tree'){
+      const leaves=[[48,44,-30],[68,31,25],[87,43,-10],[108,28,35],[128,39,-35],[148,47,15],[56,70,20],[77,61,-40],[99,53,15],[122,65,-20],[143,71,40],[68,89,-25],[91,80,35],[116,90,-35],[135,94,15]];
+      const leafMarkup=leaves.map(([x,y,r],i)=>`<ellipse class="tree-leaf" data-tree-leaf="${i}" cx="${x}" cy="${y}" rx="7" ry="4" transform="rotate(${r} ${x} ${y})"/>`).join('');
+      return `<div class="timer-ring tree-timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><svg class="tree-visual" viewBox="0 0 200 180" role="img" aria-label="${isAr()?'شجرة تساقط أوراقها تدريجيًا مع تقدم الجلسة':'A tree shedding leaves as the session progresses'}"><path class="tree-ground" d="M28 157 Q100 146 172 157"/><path class="tree-trunk" d="M100 155 C98 126 99 106 100 83 M100 119 C83 104 72 90 61 70 M100 109 C116 92 127 77 137 57 M99 137 C82 127 68 119 53 105 M100 131 C119 119 134 109 149 94"/>${leafMarkup}</svg><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
+    }
+    return `<div class="timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="timer-time" id="timer-time">${fmtTime(remaining)}</div><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
+  }
+  function completionModal() {
+    if(!modalOpen)return '';
+    const focusJustEnded=modalKind==='focus';
+    return `<div class="completion-overlay"><section class="completion-dialog" role="dialog" aria-modal="true" aria-labelledby="completion-title"><div class="completion-icon">${icon('spark')}</div><h2 id="completion-title">${t('sessionDone')}</h2><p>${focusJustEnded?t('focusDone'):t('breakDone')}</p><div class="completion-actions"><button class="solid-button" type="button" data-action="modal-close">${t('dismiss')}</button><button class="primary-control" type="button" data-action="modal-next">${t('nextSession')}</button></div></section></div>`;
+  }
+  const WELCOME_TOUR = [
+    { glyph: 'timer', title: 'tourTitleFocus', desc: 'tourDescFocus' },
+    { glyph: 'list', title: 'tourTitleTasks', desc: 'tourDescTasks' },
+    { glyph: 'crescent', title: 'tourTitleMuslim', desc: 'tourDescMuslim' },
+    { glyph: 'link', title: 'tourTitleChannels', desc: 'tourDescChannels' },
+  ];
+  const SIGNUP_WEBHOOK='';
+  function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
+  function validFullName(v){
+    const t=String(v||'').trim().replace(/\s+/g,' ');
+    if(t.length<5)return false;
+    const parts=t.split(' ');
+    if(parts.length<2)return false;
+    try{return parts.every(w=>/^\p{L}{2,}$/u.test(w));}catch(e){return parts.every(w=>/^[A-Za-z\u0600-\u06FF]{2,}$/.test(w));}
+  }
+  function ageFromDob(dob){
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');
+    if(!m)return '';
+    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+    if(Number.isNaN(d.getTime()))return '';
+    if(d.getFullYear()!==Number(m[1])||d.getMonth()!==Number(m[2])-1||d.getDate()!==Number(m[3]))return '';
+    const now=new Date();
+    let a=now.getFullYear()-d.getFullYear();
+    const mo=now.getMonth()-d.getMonth();
+    if(mo<0||(mo===0&&now.getDate()<d.getDate()))a--;
+    return a>=0&&a<=130?String(a):'';
+  }
+  function fmtDob(dob){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');return m?`${m[3]}/${m[2]}/${m[1]}`:'';}
+  function readProfileForm(data){
+    const name=String(data.get('name')||'').trim();
+    const dob=String(data.get('dob')||'').trim();
+    const email=String(data.get('email')||'').trim();
+    if(!name){toast(t('welcomeNameRequired'));return null;}
+    if(!validFullName(name)){toast(isAr()?'اكتب اسمك الكامل (اسمين على الأقل)':'Add your full name (at least two words)');return null;}
+    const age=ageFromDob(dob);
+    if(!age||Number(age)<5||Number(age)>120){toast(isAr()?'اكتب تاريخ ميلادك':'Add your date of birth');return null;}
+    if(!validEmail(email)){toast(isAr()?'اكتب بريد إلكتروني صحيح':'Add a valid email');return null;}
+    return {name:name.slice(0,60),dob:dob.slice(0,10),age:age,email:email.slice(0,120)};
+  }
+  function reportSignup(profile){
+    if(!SIGNUP_WEBHOOK)return;
+    let sent=false;
+    try{sent=localStorage.getItem('ff.signupSent')===profile.email;}catch(e){}
+    if(sent)return;
+    try{
+      fetch(SIGNUP_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({app:'FOCUS FLOW',name:profile.name,dob:profile.dob,age:profile.age,email:profile.email,device:(navigator.userAgent||'').slice(0,120),at:new Date().toISOString()})}).then(()=>{try{localStorage.setItem('ff.signupSent',profile.email);}catch(e){}}).catch(()=>{});
+    }catch(e){}
+  }
+  function welcomeModal() {
+    if (state.profile.welcomed && state.profile.name && state.profile.dob && validEmail(state.profile.email)) return '';
+    if (welcomeStep === 0) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button></form></section></div>`;
+    const idx = Math.min(welcomeStep - 1, WELCOME_TOUR.length - 1), slide = WELCOME_TOUR[idx], last = idx === WELCOME_TOUR.length - 1;
+    const dots = WELCOME_TOUR.map((_, i) => `<span class="welcome-dot ${i === idx ? 'active' : ''}"></span>`).join('');
+    return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon(slide.glyph)}</div><h2>${t(slide.title)}</h2><p>${t(slide.desc)}</p><div class="welcome-dots" aria-hidden="true">${dots}</div><div class="welcome-actions">${last ? `<a class="solid-button welcome-subscribe" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer">${icon('link')}${t('subscribeChannels')}</a><button class="primary-control" type="button" data-action="welcome-finish">${t('tourDone')}</button>` : `<button class="solid-button" type="button" data-action="welcome-next">${t('tourNext')}</button><button class="text-button" type="button" data-action="welcome-finish">${t('tourSkip')}</button>`}</div></section></div>`;
+  }
+  function fontModal() {
+    if (!fontModalOpen) return '';
+    return `<div class="completion-overlay"><section class="completion-dialog font-dialog" role="dialog" aria-modal="true"><h2>${t('fontSize')}</h2><p>${t('fontPreviewDesc')}</p><div class="font-preview"><strong>${t('fontPreviewTitle')}</strong><p>${t('fontPreviewText')}</p></div><div class="range-line"><input data-setting="fontScale" type="range" min="80" max="200" step="5" value="${state.settings.fontScale}" aria-label="${t('fontSize')}"/><span class="range-value" id="font-scale-value">${state.settings.fontScale}%</span></div><button class="solid-button" type="button" data-action="font-done">${t('fontDone')}</button></section></div>`;
+  }
+  function goToView(id, dir) {
+    if (!VIEW_ORDER.includes(id) || id === activeView) return;
+    endPageTour();
+    activeView = id;
+    render();
+    if (!state.settings.perfMode && dir) {
+      const main = document.querySelector('main');
+      if (!main) return;
+      const fromLeft = dir === 'next' ? isAr() : !isAr();
+      main.classList.add(fromLeft ? 'page-from-left' : 'page-from-right');
+    }
+  }
+  function positionNavIndicator() {
+    const activeBtn = document.querySelector('.nav-button.active[data-action="view"]');
+    const indicator = document.querySelector('.nav-indicator');
+    if (!activeBtn || !indicator) return;
+    const left = activeBtn.offsetLeft + activeBtn.offsetWidth * 0.15;
+    const width = Math.max(activeBtn.offsetWidth * 0.7, 8);
+    const prev = navIndicatorState;
+    if (prev && prev.view !== activeView && !state.settings.perfMode) {
+      indicator.classList.add('no-anim');
+      indicator.style.left = prev.left + 'px';
+      indicator.style.width = prev.width + 'px';
+      void indicator.offsetWidth;
+      indicator.classList.remove('no-anim');
+    }
+    indicator.style.left = left + 'px';
+    indicator.style.width = width + 'px';
+    navIndicatorState = { left, width, view: activeView };
+  }
+  const PAGE_TOURS = {
+    focus: [
+      { sel:'.timer-panel', title:'tourF1t', desc:'tourF1d' },
+      { sel:'.mode-switch', title:'tourF2t', desc:'tourF2d' },
+      { sel:'.clock-face-picker', title:'tourF3t', desc:'tourF3d' },
+      { sel:'.scenes-card', title:'tourF4t', desc:'tourF4d' },
+      { sel:'.study-notes-panel', title:'tourF5t', desc:'tourF5d' },
+    ],
+    tasks: [
+      { sel:'.task-form', title:'tourT1t', desc:'tourT1d' },
+      { sel:'.task-list', title:'tourT2t', desc:'tourT2d' },
+    ],
+    insights: [
+      { sel:'.summary-grid', title:'tourI1t', desc:'tourI1d' },
+      { sel:'.chart-card', title:'tourI2t', desc:'tourI2d' },
+      { sel:'.history-card', title:'tourI3t', desc:'tourI3d' },
+    ],
+    muslim: [
+      { sel:'.prayer-panel', title:'tourM1t', desc:'tourM1d' },
+      { sel:'.prayer-approach-panel', title:'tourM2t', desc:'tourM2d' },
+      { sel:'.muslim-settings-grid', title:'tourM3t', desc:'tourM3d' },
+    ],
+    settings: [
+      { sel:'.settings-layout > .settings-card:nth-child(1)', title:'tourS1t', desc:'tourS1d' },
+      { sel:'.settings-layout > .settings-card:nth-child(3)', title:'tourS2t', desc:'tourS2d' },
+      { sel:'.settings-layout > .settings-card:nth-child(4)', title:'tourS3t', desc:'tourS3d' },
+      { sel:'.settings-layout > .settings-card:nth-child(5)', title:'tourS4t', desc:'tourS4d' },
+    ],
+  };
+  function positionTourStep() {
+    if (!pageTour) return;
+    const step = pageTour.steps[pageTour.index];
+    const el = document.querySelector(step.sel);
+    if (!el) { advanceTour(); return; }
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    const spot = document.getElementById('tour-spotlight');
+    spot.style.top = (r.top - pad) + 'px';
+    spot.style.left = (r.left - pad) + 'px';
+    spot.style.width = (r.width + pad * 2) + 'px';
+    spot.style.height = (r.height + pad * 2) + 'px';
+    const tip = document.getElementById('tour-tip');
+    tip.querySelector('.tour-tip-title').textContent = t(step.title);
+    tip.querySelector('.tour-tip-desc').textContent = t(step.desc);
+    tip.querySelector('.tour-progress').textContent = (pageTour.index + 1) + ' / ' + pageTour.steps.length;
+    tip.querySelector('[data-tour-next]').textContent = pageTour.index === pageTour.steps.length - 1 ? t('tourDone') : t('tourNext');
+    const tipH = tip.offsetHeight, tipW = tip.offsetWidth;
+    let top = r.bottom + 14;
+    if (top + tipH > window.innerHeight - 12) top = Math.max(12, r.top - tipH - 14);
+    let left = Math.min(Math.max(12, r.left), Math.max(12, window.innerWidth - tipW - 12));
+    tip.style.top = top + 'px';
+    tip.style.left = left + 'px';
+  }
+  function advanceTour() {
+    if (!pageTour) return;
+    if (pageTour.index >= pageTour.steps.length - 1) { endPageTour(); return; }
+    pageTour.index++;
+    positionTourStep();
+  }
+  function endPageTour() {
+    pageTour = null;
+    document.getElementById('tour-overlay')?.remove();
+  }
+  function startPageTour() {
+    endPageTour();
+    const steps = (PAGE_TOURS[activeView] || []).filter(step => document.querySelector(step.sel));
+    if (!steps.length) return;
+    pageTour = { steps, index: 0 };
+    document.body.insertAdjacentHTML('beforeend', `<div class="tour-overlay" id="tour-overlay"><div class="tour-spotlight" id="tour-spotlight"></div><div class="tour-tip" id="tour-tip" role="dialog" aria-modal="true"><div class="tour-tip-head"><strong class="tour-tip-title"></strong><span class="tour-progress"></span></div><p class="tour-tip-desc"></p><div class="tour-tip-actions"><button class="text-button" type="button" data-tour-skip>${t('tourSkip')}</button><button class="solid-button" type="button" data-tour-next></button></div></div></div>`);
+    document.querySelector('[data-tour-next]').addEventListener('click', advanceTour);
+    document.querySelector('[data-tour-skip]').addEventListener('click', endPageTour);
+    positionTourStep();
+  }
+
+  function hexToRgb(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return null;const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255];}
+  function mixRgb(rgb,to,amt){return rgb.map(v=>Math.round(v+(to-v)*amt)).join(',');}
+  function applyTheme(){
+    const th=state.settings.theme||{};
+    const bg=hexToRgb(th.bg)||[11,16,14], panel=hexToRgb(th.panel)||[17,24,21];
+    const rs=document.documentElement.style;
+    rs.setProperty('--gold',th.accent||'#dfb85b');
+    rs.setProperty('--green',th.accent2||'#65c98e');
+    rs.setProperty('--bg',th.bg||'#0b100e');
+    rs.setProperty('--panel',th.panel||'#111815');
+    rs.setProperty('--panel-hi',`rgba(${mixRgb(panel,255,.07)},.96)`);
+    rs.setProperty('--panel-lo',`rgba(${mixRgb(panel,0,.18)},.97)`);
+    rs.setProperty('--body-glow',`rgba(${mixRgb(bg,255,.30)},.18)`);
+    rs.setProperty('--radius',`${clamp(Number(th.radius)||0,0,34)}px`);
+    if(state.settings.customScene) rs.setProperty('--custom-scene',`url("${state.settings.customScene}")`); else rs.removeProperty('--custom-scene');
+  }
+  const THEME_PRESETS=[
+    ['ذهبي','#dfb85b','#65c98e','#0b100e','#111815'],
+    ['ليلي أزرق','#7fb6ff','#6fe3c0','#070d14','#0e1721'],
+    ['بنفسجي','#c8a2ff','#7ee0c8','#0d0a14','#161122'],
+    ['وردي','#ff9ec4','#ffd08a','#140b10','#1f141a'],
+    ['فحمي','#e8e8e8','#9fe3b5','#0a0a0a','#141414']
+  ];
+  function studioPanel(){
+    if(!studioOpen)return '';
+    const th=state.settings.theme;
+    const presets=THEME_PRESETS.map(([name,accent,accent2,bg,panel])=>`<button class="studio-preset" type="button" data-action="studio-preset" data-accent="${accent}" data-accent2="${accent2}" data-bg="${bg}" data-panel="${panel}" style="background:linear-gradient(150deg,${panel},${bg});border-color:${accent}" title="${name}"><span style="color:${accent};font-weight:800">Aa</span></button>`).join('');
+    return `<div class="completion-overlay studio-overlay"><section class="completion-dialog studio-dialog" role="dialog" aria-modal="true"><h2>🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</h2><p>${isAr()?'عدّل شكل التطبيق كله من هنا، وأي تغيير بيتحفظ على طول.':'Change how the whole app looks. Every change saves automatically.'}</p><div class="studio-presets">${presets}</div><div class="studio-row"><span>${isAr()?'اللون الأساسي':'Accent'}</span><input type="color" data-theme-color="accent" value="${th.accent}" aria-label="${isAr()?'اللون الأساسي':'Accent'}"/></div><div class="studio-row"><span>${isAr()?'اللون الثاني':'Secondary'}</span><input type="color" data-theme-color="accent2" value="${th.accent2}" aria-label="${isAr()?'اللون الثاني':'Secondary'}"/></div><div class="studio-row"><span>${isAr()?'خلفية الصفحة':'Page background'}</span><input type="color" data-theme-color="bg" value="${th.bg}" aria-label="${isAr()?'خلفية الصفحة':'Page background'}"/></div><div class="studio-row"><span>${isAr()?'خلفية الكروت':'Card background'}</span><input type="color" data-theme-color="panel" value="${th.panel}" aria-label="${isAr()?'خلفية الكروت':'Card background'}"/></div><div class="studio-row"><span>${isAr()?'الاستدارة':'Corners'}</span><input type="range" min="0" max="34" step="1" data-theme-range="radius" value="${th.radius}" aria-label="${isAr()?'الاستدارة':'Corners'}"/><span class="range-value" data-theme-range-value>${th.radius}px</span></div><div class="studio-row"><span>${isAr()?'حجم الخط':'Font size'}</span><input type="range" min="80" max="200" step="5" data-setting="fontScale" value="${state.settings.fontScale}" aria-label="${isAr()?'حجم الخط':'Font size'}"/><span class="range-value" id="font-scale-value">${state.settings.fontScale}%</span></div><div class="studio-row"><span>${isAr()?'جو من صورتك':'Your own backdrop'}</span><span class="studio-scene-actions"><button class="solid-button" type="button" data-action="studio-scene-upload">${isAr()?'أضف صورة':'Add picture'}</button>${state.settings.customScene?`<button class="delete-task" type="button" data-action="studio-scene-clear" aria-label="${isAr()?'مسح':'Remove'}">${icon('trash')}</button>`:''}</span></div><input class="audio-file-input" id="studio-scene-file" type="file" accept="image/*" aria-label="${isAr()?'أضف صورة':'Add picture'}"/><div class="studio-actions"><button class="solid-button" type="button" data-action="studio-copy">${isAr()?'نسخ كود الثيم':'Copy theme CSS'}</button><button class="solid-button" type="button" data-action="studio-reset">${isAr()?'إعادة ضبط':'Reset'}</button><button class="solid-button" type="button" data-action="studio-mini-reset">${isAr()?'رجّع النافذة العائمة':'Reset floating timer'}</button><button class="solid-button" type="button" data-action="studio-close">${isAr()?'تم':'Done'}</button></div></section></div>`;
+  }
+
+
+  function bgSilentSource(){
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      gain.gain.value=0.00001;osc.connect(gain);gain.connect(ctx.destination);osc.start();
+      return ctx;
+    }catch{return null;}
+  }
+  async function showTimerNotification(title,body){
+    try{
+      if(!('Notification' in window)||Notification.permission!=='granted')return;
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        const reg=await navigator.serviceWorker.ready;
+        if(reg&&reg.showNotification)return reg.showNotification(title,{body,tag:'focus-flow-timer',renotify:false,silent:true,badge:'./icon-192.png',icon:'./icon-192.png'});
+      }
+      new Notification(title,{body,tag:'focus-flow-timer',silent:true,icon:'./icon-192.png'});
+    }catch{}
+  }
+  function bgTick(){
+    if(!bgModeOn)return;
+    if(state.timer.running)showTimerNotification('FOCUS FLOW — جلسة شغالة','فاضل '+fmtTime(currentRemaining()));
+    else showTimerNotification('FOCUS FLOW — التايمر واقف','فاضل '+fmtTime(currentRemaining()));
+  }
+  async function toggleBackgroundMode(){
+    if(bgModeOn){
+      bgModeOn=false;
+      if(bgNotifTimer){clearInterval(bgNotifTimer);bgNotifTimer=null;}
+      if(bgAudio){try{bgAudio.close();}catch{} bgAudio=null;}
+      toast(isAr()?'الخلفية اتقفلت':'Background off');render();return;
+    }
+    bgModeOn=true;
+    try{
+      if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+    }catch{}
+    try{
+      if(!bgAudio)bgAudio=bgSilentSource();
+      if(bgAudio&&bgAudio.state==='suspended')await bgAudio.resume();
+    }catch{}
+    try{
+      if('mediaSession' in navigator){
+        navigator.mediaSession.metadata=new MediaMetadata({title:'FOCUS FLOW — جلسة تركيز',artist:'Focus Flow',album:'Focus Flow'});
+        navigator.mediaSession.setActionHandler('play',()=>{if(!state.timer.running)beginTimer();});
+        navigator.mediaSession.setActionHandler('pause',()=>{if(state.timer.running)pauseTimer();});
+      }
+    }catch{}
+    bgTick();
+    if(bgNotifTimer)clearInterval(bgNotifTimer);
+    bgNotifTimer=setInterval(bgTick,60000);
+    toast(isAr()?'الخلفية شغالة — التايمر هيفضل ماشي بره التطبيق':'Background mode on');
+    render();
+  }
+  const MINI_POS_KEY='ff.miniPos';
+  function miniClamp(bar,x,y){
+    const w=bar.offsetWidth||170,h=bar.offsetHeight||48;
+    const maxX=Math.max(6,window.innerWidth-w-6),maxY=Math.max(6,window.innerHeight-h-6);
+    return {x:Math.min(Math.max(6,x),maxX),y:Math.min(Math.max(6,y),maxY)};
+  }
+  function miniApplyPos(bar,x,y){
+    const p=miniClamp(bar,x,y);
+    bar.classList.add('is-dragged');
+    bar.style.left=p.x+'px';
+    bar.style.top=p.y+'px';
+    return p;
+  }
+  function miniResetPos(bar){
+    try{localStorage.removeItem(MINI_POS_KEY);}catch(e){}
+    bar.classList.remove('is-dragged');
+    bar.style.left='';bar.style.top='';
+  }
+  function setupMiniDrag(bar){
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem(MINI_POS_KEY)||'null');}catch(e){}
+    if(saved&&typeof saved.x==='number'&&typeof saved.y==='number')miniApplyPos(bar,saved.x,saved.y);
+    let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+    bar.addEventListener('pointerdown',e=>{
+      if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+      if(e.target.closest('button')){dragging=false;moved=false;return;}
+      const r=bar.getBoundingClientRect();
+      const p=miniApplyPos(bar,r.left,r.top);
+      dragging=true;moved=false;sx=e.clientX;sy=e.clientY;ox=p.x;oy=p.y;
+      bar.classList.add('is-dragging');
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    bar.addEventListener('pointermove',e=>{
+      if(!dragging)return;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)+Math.abs(dy)>6)moved=true;
+      if(!moved)return;
+      miniApplyPos(bar,ox+dx,oy+dy);
+      e.preventDefault();
+    });
+    const endDrag=()=>{
+      if(!dragging)return;
+      dragging=false;
+      bar.classList.remove('is-dragging');
+      if(!moved&&bar.classList.contains('is-collapsed')){expandMini(bar);return;}
+      armMiniIdle(bar);
+      if(moved){try{localStorage.setItem(MINI_POS_KEY,JSON.stringify({x:parseFloat(bar.style.left)||0,y:parseFloat(bar.style.top)||0}));}catch(e){}}
+    };
+    bar.addEventListener('pointerup',endDrag);
+    bar.addEventListener('pointercancel',endDrag);
+    bar.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+    bar.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)runAction(b);});
+    if(!window.__ffMiniReclamp){
+      window.__ffMiniReclamp=()=>{const b=document.getElementById('mini-timer');if(b&&b.classList.contains('is-dragged'))miniApplyPos(b,parseFloat(b.style.left)||0,parseFloat(b.style.top)||0);};
+      window.addEventListener('resize',window.__ffMiniReclamp);
+      window.addEventListener('orientationchange',window.__ffMiniReclamp);
+    }
+  }
+  function armMiniIdle(bar){
+    if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+    if(!bar)return;
+    miniIdleTimer=setTimeout(()=>{
+      if(bar.classList.contains('is-visible')&&!bar.classList.contains('is-dragging'))bar.classList.add('is-collapsed');
+    },5000);
+  }
+  function expandMini(bar){
+    if(!bar)return;
+    bar.classList.remove('is-collapsed');
+    armMiniIdle(bar);
+  }
+  function setupMiniTimer(){
+    if(miniScrollHandler){window.removeEventListener('scroll',miniScrollHandler);miniScrollHandler=null;}
+    if(miniInterval){clearInterval(miniInterval);miniInterval=null;}
+    if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+    const bar=$('#mini-timer'), panel=$('.timer-panel');
+    document.querySelectorAll('body > .mini-timer').forEach(node=>{if(node!==bar)node.remove();});
+    if(!bar)return;
+    if(bar.parentElement!==document.body)document.body.appendChild(bar);
+    setupMiniDrag(bar);
+    if(!panel){
+      const sessionLive=state.timer.running||state.timer.remainingMs<durationFor(state.timer.mode,state.settings);
+      bar.classList.toggle('is-visible',sessionLive);
+      if(sessionLive)armMiniIdle(bar);
+      return;
+    }
+    let wasVisible=false;
+    const check=()=>{const r=panel.getBoundingClientRect();const out=(r.bottom<140)||(r.top>window.innerHeight-60);bar.classList.toggle('is-visible',out);if(out&&!wasVisible){bar.classList.remove('is-collapsed');armMiniIdle(bar);}wasVisible=out;};
+    miniScrollHandler=check;
+    window.addEventListener('scroll',miniScrollHandler,{passive:true});
+    miniInterval=setInterval(check,400);
+    check();
+  }
+  async function saveCustomScene(file){
+    try{
+      const url=URL.createObjectURL(file);
+      const img=new Image();
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+      const build=(max,q)=>{const scale=Math.min(1,max/img.width);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',q);};
+      let data=build(1400,.72);
+      state.settings.customScene=data; state.settings.scene='custom';
+      try{persist();}catch{ data=build(900,.6); state.settings.customScene=data; persist(); }
+      URL.revokeObjectURL(url);
+      render();
+      toast(isAr()?'تمت إضافة الصورة':'Picture added');
+    }catch{ toast(isAr()?'مش عارف أقرا الصورة دي':'Could not read that image'); }
+  }
+  function render() {
+    applyTheme();
+    root.classList.toggle('perf-mode',!!state.settings.perfMode);
+    root.classList.toggle('is-running',!!state.timer.running);
+    root.classList.toggle('ff-fullscreen',fullscreenTimer);
+    root.style.zoom=(Number(state.settings.fontScale)||100)/100;
+    document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=`${activeView==='focus'?'FOCUS FLOW':t(activeView==='muslim'?'muslimCorner':activeView)} — FOCUS FLOW`;
+    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
+    root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${welcomeModal()}${fontModal()}${studioPanel()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
+    root.querySelector('.install-button')?.remove();
+    updateClock();
+    positionNavIndicator();
+    setupMiniTimer();
+  }
+  function updateClock() {
+    const remaining=currentRemaining(),display=$('#timer-time'),total=durationFor(state.timer.mode,state.settings),progress=clamp(100-remaining/total*100,0,100),ring=$('#timer-ring');
+    if(display)display.textContent=fmtTime(remaining);
+    const miniTime=$('#mini-time');if(miniTime)miniTime.textContent=fmtTime(remaining);
+    if(ring)ring.style.setProperty('--progress',`${progress}%`);
+    const seconds=Math.ceil(remaining/1000),hour=$('#hour-hand'),minute=$('#minute-hand'),second=$('#second-hand');
+    if(hour&&minute&&second){const remainingMinutes=remaining/60_000;hour.style.transform=`rotate(${(remainingMinutes/60%12)*30}deg)`;minute.style.transform=`rotate(${(remainingMinutes%60)*6}deg)`;second.style.transform=`rotate(${(seconds%60)*6}deg)`;}
+    const fallen=Math.floor(progress/100*15);document.querySelectorAll('[data-tree-leaf]').forEach((leaf,index)=>leaf.classList.toggle('is-fallen',index<fallen));
+  }
+
+  class AmbientAudio {
+    constructor(){this.context=null;this.master=null;this.source=null;this.muted=state.settings.silent;this.tickIndex=0;}
+    init(){if(this.context)return true;const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return false;this.context=new AudioContext();this.master=this.context.createGain();this.master.gain.value=this.muted?0:state.settings.volume;this.master.connect(this.context.destination);return true;}
+    setMuted(value){this.muted=value;if(this.master&&this.context)this.master.gain.setTargetAtTime(value?0:state.settings.volume,this.context.currentTime,.035);}
+    setVolume(value){if(this.master&&this.context&&!this.muted)this.master.gain.setTargetAtTime(value,this.context.currentTime,.035);}
+    startAmbience(kind){if(kind==='none'||!this.init())return false;this.stopAmbience();if(this.context.state==='suspended')this.context.resume();const length=this.context.sampleRate*2,buffer=this.context.createBuffer(1,length,this.context.sampleRate),data=buffer.getChannelData(0);let brown=0;for(let i=0;i<length;i++){const white=Math.random()*2-1;if(kind==='fire'){brown=(brown+.018*white)/1.018;data[i]=brown*3.5;}else data[i]=white*(kind==='noise'?.2:.38);}this.source=this.context.createBufferSource();this.source.buffer=buffer;this.source.loop=true;const filter=this.context.createBiquadFilter();filter.type=kind==='wind'?'bandpass':'lowpass';filter.frequency.value=kind==='fire'?450:kind==='wind'?540:kind==='rain'?1800:900;const gain=this.context.createGain();gain.gain.value=kind==='rain'?.3:.4;this.source.connect(filter);filter.connect(gain);gain.connect(this.master);this.source.start();return true;}
+    stopAmbience(){if(this.source){try{this.source.stop();this.source.disconnect();}catch{}this.source=null;}}
+    playChime(type,force=false){if((this.muted&&!force)||!this.init())return;if(this.context.state==='suspended')this.context.resume();const now=this.context.currentTime,osc=this.context.createOscillator(),gain=this.context.createGain();osc.connect(gain);gain.connect(force?this.context.destination:this.master);osc.type=type==='start'?'triangle':'sine';osc.frequency.setValueAtTime(type==='start'?440:523.25,now);if(type==='complete'){osc.frequency.exponentialRampToValueAtTime(659.25,now+.18);osc.frequency.exponentialRampToValueAtTime(783.99,now+.36);}gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(force?.42:type==='complete'?.28:.16,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+(type==='complete'?1:.45));osc.start(now);osc.stop(now+(type==='complete'?1:.45));}
+    playTick(force=false,intensity=1){if((this.muted&&!force)||!this.init())return;if(this.context.state==='suspended')this.context.resume();const now=this.context.currentTime,osc=this.context.createOscillator(),gain=this.context.createGain();osc.connect(gain);gain.connect(force?this.context.destination:this.master);osc.type='sine';osc.frequency.setValueAtTime(this.tickIndex++%2?920:680,now);gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(force?.05+intensity*.34:.12,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);osc.start(now);osc.stop(now+.1);}
+    playRestWarning(){if(this.muted||!this.init())return;if(this.context.state==='suspended')this.context.resume();const now=this.context.currentTime;[880,1108,880].forEach((frequency,index)=>{const osc=this.context.createOscillator(),gain=this.context.createGain(),start=now+index*.24;osc.connect(gain);gain.connect(this.master);osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.42,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.2);osc.start(start);osc.stop(start+.22);});}
+  }
+  const sound = new AmbientAudio();
+  function updateRestSounds(){
+    if(!state.timer.running||state.timer.mode==='focus'){if(state.timer.mode==='focus'){lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;}return;}
+    if(restAudioMode!==state.timer.mode){restAudioMode=state.timer.mode;lastRestTickSecond=null;restWarningPlayed=false;}
+    const seconds=Math.ceil(currentRemaining()/1000);
+    if(seconds!==lastRestTickSecond){
+      if(seconds<=10)sound.playTick(true,clamp(.1+(10-seconds)*.09,.1,1));
+      else if(state.settings.breakTicks&&!state.settings.silent)sound.playTick();
+      lastRestTickSecond=seconds;
+    }
+  }
+  function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},200);}
+  function setMode(mode){if(!['focus','shortBreak','longBreak'].includes(mode))return;state.timer.running=false;state.timer.deadline=null;state.timer.mode=mode;state.timer.remainingMs=durationFor(mode,state.settings);lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();}
+  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus')void playEventSound('focusStart','start');else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
+  function pauseTimer(){state.timer.remainingMs=currentRemaining();state.timer.deadline=null;state.timer.running=false;updateSalawatTimer();persist();render();startTicker();}
+  function resetTimer(){state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=durationFor(state.timer.mode,state.settings);restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;if(!state.settings.silent)sound.playChime('click');updateSalawatTimer();persist();render();startTicker();}
+  function skipTimer(){if(!state.settings.silent)sound.playChime('click');setMode(state.timer.mode==='focus'?'shortBreak':'focus');}
+  function completeSession(){
+    if(!state.timer.running)return;const finishedMode=state.timer.mode;state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=0;
+    if(finishedMode==='focus'){const now=new Date();state.sessions.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,date:localDateKey(now),completedAt:now.toISOString(),minutes:state.settings.focus,subject:'general',weekday:now.getDay()});state.timer.cycle=(Number(state.timer.cycle)+1)%Number(state.settings.rounds||4);state.timer.mode=state.timer.cycle===0?'longBreak':'shortBreak';}else state.timer.mode='focus';
+    state.timer.remainingMs=durationFor(state.timer.mode,state.settings);modalKind=finishedMode;modalOpen=!state.settings.autoStart;if(finishedMode==='focus')void playEventSound('focusEnd','complete');else if(!state.settings.silent)sound.playChime('complete');restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();if(state.settings.autoStart)setTimeout(()=>{if(!state.timer.running&&!modalOpen){beginTimer();toast(t('nextAutoStarted'));}},650);
+  }
+  function toggleTask(id){const task=state.tasks.find(item=>item.id===id);if(!task)return;task.done=!task.done;persist();render();}
+  function moveTaskTo(id,targetId,after=false){
+    if(id===targetId)return;
+    const from=state.tasks.findIndex(item=>item.id===id);if(from<0)return;
+    const [task]=state.tasks.splice(from,1),targetIndex=state.tasks.findIndex(item=>item.id===targetId);
+    if(targetIndex<0){state.tasks.splice(from,0,task);return;}
+    state.tasks.splice(targetIndex+(after?1:0),0,task);persist();render();
+  }
+  function addUserSubject(rawName){
+    const name=String(rawName||'').trim();if(!name)return;
+    const existing=availableSubjects().some(([,label])=>label.toLocaleLowerCase()===name.toLocaleLowerCase());
+    if(existing){toast(t('subjectExists'));return;}
+    const id=`custom-subject-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
+    state.userSubjects.push({id,name});persist();render();toast(t('subjectAdded'));
+  }
+  function toggleSubject(type,id){
+    let restored=false;
+    if(type==='default'){
+      if(state.hiddenSubjects.includes(id)){state.hiddenSubjects=state.hiddenSubjects.filter(item=>item!==id);restored=true;}
+      else {state.hiddenSubjects.push(id);state.tasks=state.tasks.map(task=>task.subject===id?{...task,subject:'none'}:task);}
+    }else{
+      state.userSubjects=state.userSubjects.filter(subject=>subject.id!==id);
+      state.tasks=state.tasks.map(task=>task.subject===id?{...task,subject:'none'}:task);
+    }
+    persist();render();toast(t(restored?'subjectRestored':'subjectRemoved'));
+  }
+  function restoreDefaultSubjects(){state.hiddenSubjects=[];persist();render();toast(t('saved'));}
+  function chooseScene(scene){if(!SCENES.includes(scene))return;state.settings.scene=scene;persist();render();}
+  function exportData(){const blob=new Blob([JSON.stringify({app:'FOCUS FLOW',exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`focus-flow-backup-${localDateKey()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('exported'));}
+  function clearData(){
+    if(!window.confirm(isAr()?'هل تريد مسح المهام والجلسات والإعدادات المحفوظة؟':'Clear your saved tasks, sessions, and settings?'))return;
+    state=defaultState();activeView='focus';modalOpen=false;persist();stopAmbiencePlayback();
+    customEffectPlayers.forEach(player=>{player.pause();player.src='';});customEffectPlayers.clear();
+    Object.values(customEffectUrls).forEach(url=>URL.revokeObjectURL(url));customEffectUrls={};
+    customEffectRecords={focusStart:null,focusEnd:null,longBreak:null,adhan:null,salawat:null};
+    sound.setMuted(false);cancelSalawatSpeech();
+    for(const url of customAudioUrls.values())URL.revokeObjectURL(url);customAudioUrls.clear();customAudioPlaylist=[];
+    dailyInspirationCache=null;try{localStorage.removeItem(INSPIRATION_STORAGE_KEY);}catch{}
+    clearStoredAudio().catch(()=>{});updateSalawatTimer();render();startTicker();toast(t('dataReset'));
+  }
+
+  root.addEventListener('pointerdown',event=>{
+    const taskHandle=event.target.closest('[data-task-drag]');
+    const trackHandle=taskHandle?null:event.target.closest('[data-playlist-drag]');
+    const handle=taskHandle||trackHandle;
+    if(!handle||(event.button!==undefined&&event.button!==0))return;
+    if(taskHandle&&activeView!=='tasks')return;
+    const row=handle.closest(taskHandle?'.task-row':'.playlist-track');if(!row)return;
+    const id=taskHandle?handle.dataset.taskDrag:handle.dataset.playlistDrag;
+    taskPointerDrag={kind:taskHandle?'task':'track',id,pointerId:event.pointerId,handle,row,startX:event.clientX,startY:event.clientY,moved:false,targetId:id,after:false};
+    try{handle.setPointerCapture(event.pointerId);}catch{}
+    event.preventDefault();
+  });
+  root.addEventListener('pointermove',event=>{
+    const drag=taskPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
+    if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<5)return;
+    drag.moved=true;drag.row.classList.add('dragging');
+    const selector=drag.kind==='task'?'.task-row[data-task-id]':'.playlist-track[data-playlist-track-id]';
+    const idKey=drag.kind==='task'?'taskId':'playlistTrackId';
+    const hit=document.elementFromPoint(event.clientX,event.clientY),target=hit?.closest?.(selector);
+    root.querySelectorAll('.task-row.drop-target, .playlist-track.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
+    if(target&&target.dataset[idKey]!==drag.id){const rect=target.getBoundingClientRect();drag.targetId=target.dataset[idKey];drag.after=event.clientY>rect.top+rect.height/2;target.classList.add('drop-target');if(drag.after)target.classList.add('drop-after');}
+    else drag.targetId=drag.id;
+  });
+  const finishTaskDrag=(event,cancelled=false)=>{
+    const drag=taskPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
+    taskPointerDrag=null;
+    drag.row.classList.remove('dragging');
+    root.querySelectorAll('.task-row.drop-target, .playlist-track.drop-target').forEach(row=>row.classList.remove('drop-target','drop-after'));
+    try{if(drag.handle.hasPointerCapture(event.pointerId))drag.handle.releasePointerCapture(event.pointerId);}catch{}
+    if(!cancelled&&drag.moved&&drag.targetId!==drag.id){
+      if(drag.kind==='task')moveTaskTo(drag.id,drag.targetId,drag.after);
+      else void movePlaylistTrackTo(drag.id,drag.targetId,drag.after);
+    }
+  };
+  root.addEventListener('pointerup',event=>finishTaskDrag(event));
+  root.addEventListener('pointercancel',event=>finishTaskDrag(event,true));
+  root.addEventListener('lostpointercapture',event=>finishTaskDrag(event,true));
+
+  function runAction(button){
+    const action=button.dataset.action;
+    if(action==='view'){const to=VIEW_ORDER.indexOf(button.dataset.view),from=VIEW_ORDER.indexOf(activeView);goToView(button.dataset.view,to>from?'next':to<from?'prev':null);}
+    else if(action==='toggle-language'){state.settings.lang=isAr()?'en':'ar';persist();render();}
+    else if(action==='mode')setMode(button.dataset.mode);
+    else if(action==='clock-face'){if(['digital','analog','tree'].includes(button.dataset.face)){state.settings.clockFace=button.dataset.face;persist();render();}}
+    else if(action==='timer-toggle')state.timer.running?pauseTimer():beginTimer();
+    else if(action==='timer-reset')resetTimer();
+    else if(action==='timer-skip')skipTimer();
+    else if(action==='auto-flow'){state.settings.autoStart=!state.settings.autoStart;persist();render();toast(state.settings.autoStart?t('autoFlowOn'):t('autoFlowOff'));}
+    else if(action==='scene')chooseScene(button.dataset.scene);
+    else if(action==='random-scene')chooseScene(SCENES.filter(scene=>scene!==state.settings.scene)[Math.floor(Math.random()*(SCENES.length-1))]);
+    else if(action==='toggle-task')toggleTask(button.dataset.id);
+    else if(action==='play-ambience-track')void playAmbienceTrack(button.dataset.id);
+    else if(action==='remove-ambience-track')void removeAmbienceTrack(button.dataset.id);
+    else if(action==='clear-ambience-playlist')void clearAmbiencePlaylist();
+    else if(action==='delete-task'){state.tasks=state.tasks.filter(item=>item.id!==button.dataset.id);persist();render();toast(t('taskDeleted'));}
+    else if(action==='manage-subjects'){subjectsModalOpen=true;render();}
+    else if(action==='close-subjects'){subjectsModalOpen=false;render();}
+    else if(action==='toggle-subject')toggleSubject(button.dataset.subjectType,button.dataset.subjectId);
+    else if(action==='restore-subjects')restoreDefaultSubjects();
+    else if(action==='toggle-sound'){state.settings.silent=!state.settings.silent;sound.setMuted(state.settings.silent);if(customAudioElement)customAudioElement.muted=state.settings.silent;customEffectPlayers.forEach(player=>player.muted=state.settings.silent);updateSalawatTimer();persist();render();toast(state.settings.silent?t('silentOn'):t('silentOff'));}
+    else if(action==='toggle-break-ticks'){state.settings.breakTicks=!state.settings.breakTicks;persist();render();}
+    else if(action==='prayer-refresh')void fetchPrayerTimes();
+    else if(action==='use-location')requestPrayerLocation();
+    else if(action==='prayer-approach-test'){if(state.settings.silent)toast(t('silentOn'));else showPrayerApproach('Fajr',Number(state.settings.prayerApproach?.Fajr)||15);}
+    else if(action==='adhan-preview'){if(adhanPlayer&&!adhanPlayer.ended)stopAdhanPlayback();else void playEventSound('adhan','complete');}
+    else if(action==='salawat-preview'){if(salawatPlayer||salawatSpeaking)stopSalawatPlayback();else speakSalawat(true);}
+    else if(action==='modal-close'){modalOpen=false;render();}
+    else if(action==='modal-next'){modalOpen=false;beginTimer();}
+    else if(action==='start-tour')startPageTour();
+    else if(action==='bg-mode'){void toggleBackgroundMode();}
+    else if(action==='timer-fullscreen'){fullscreenTimer=!fullscreenTimer;render();}
+    else if(action==='mini-top'){window.scrollTo({top:0,behavior:'smooth'});}
+    else if(action==='mini-notes'){document.querySelector('.study-notes-field')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.querySelector('.study-notes-field')?.focus({preventScroll:true}),420);}
+    else if(action==='studio-scene-upload')$('#studio-scene-file')?.click();
+    else if(action==='studio-scene-clear'){state.settings.customScene='';if(state.settings.scene==='custom')state.settings.scene='midnight';persist();render();}
+    else if(action==='open-studio'){studioOpen=true;render();}
+    else if(action==='studio-close'){studioOpen=false;persist();render();}
+    else if(action==='studio-mini-reset'){const mbar=$('#mini-timer');if(mbar){miniResetPos(mbar);setupMiniDrag(mbar);}toast(isAr()?'النافذة رجعت لمكانها':'Floating timer back in place');}
+    else if(action==='studio-reset'){state.settings.theme={accent:'#dfb85b',accent2:'#65c98e',bg:'#0b100e',panel:'#111815',radius:22};persist();render();toast(isAr()?'رجعت التصميم الأصلي':'Theme reset');}
+    else if(action==='studio-copy'){const th=state.settings.theme;const css=`:root{--gold:${th.accent};--green:${th.accent2};--bg:${th.bg};--panel:${th.panel};--radius:${th.radius}px;}`;try{navigator.clipboard.writeText(css);toast(isAr()?'اتنسخ كود الثيم':'Theme CSS copied');}catch{toast(css);}}
+    else if(action==='studio-preset'){state.settings.theme={accent:button.dataset.accent,accent2:button.dataset.accent2,bg:button.dataset.bg,panel:button.dataset.panel,radius:Number(state.settings.theme.radius)||22};persist();render();}
+    else if(action==='open-font'){fontModalOpen=true;render();}
+    else if(action==='font-done'){fontModalOpen=false;persist();render();}
+    else if(action==='edit-profile'){profileEditing=!profileEditing;render();}
+    else if(action==='welcome-skip'){welcomeStep=1;render();}
+    else if(action==='welcome-next'){welcomeStep++;render();}
+    else if(action==='welcome-finish'){state.profile.welcomed=true;welcomeStep=0;persist();render();}
+    else if(action==='choose-audio')$('#custom-audio-file')?.click();
+    else if(action==='choose-effect')$(`#effect-${button.dataset.effect}-file`)?.click();
+    else if(action==='remove-effect')void removeSelectedAudio(button.dataset.effect);
+    else if(action==='ambience-toggle')void toggleAmbience();
+    else if(action==='share-app')void shareApp();
+    else if(action==='export')exportData();
+    else if(action==='clear-data')clearData();
+  }
+  root.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
+  root.addEventListener('submit',event=>{
+    const editProfileForm=event.target.closest('[data-form="edit-profile"]');
+    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;profileEditing=false;persist();render();toast(t('saved'));return;}
+    const welcomeForm=event.target.closest('[data-form="welcome"]');
+    if(welcomeForm){event.preventDefault();const p=readProfileForm(new FormData(welcomeForm));if(!p)return;state.profile={name:p.name,age:p.age,dob:p.dob,email:p.email,welcomed:false};welcomeStep=1;persist();render();reportSignup(p);toast(isAr()?`أهلاً بيك يا ${p.name}!`:`Welcome, ${p.name}!`);return;}
+    const prayerForm=event.target.closest('[data-form="prayer-city"]');
+    if(prayerForm){event.preventDefault();const data=new FormData(prayerForm),city=String(data.get('city')||'').trim(),country=String(data.get('country')||'').trim();if(city&&country){state.settings.autoPrayerLocation=false;void fetchPrayerTimes({type:'city',city,country,name:`${city}, ${country}`});}return;}
+    const subjectForm=event.target.closest('[data-form="add-subject"]');
+    if(subjectForm){event.preventDefault();addUserSubject(new FormData(subjectForm).get('subjectName'));return;}
+    const form=event.target.closest('[data-form="add-task"]');if(!form)return;event.preventDefault();const data=new FormData(form),title=String(data.get('title')||'').trim();if(!title)return;
+    state.tasks.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,6)}`,title,subject:String(data.get('subject')||'none'),priority:String(data.get('priority')||'low'),done:false,createdAt:new Date().toISOString()});persist();render();toast(t('taskAdded'));
+  });
+  root.addEventListener('change',event=>{
+    const control=event.target;
+    if(control.matches('#studio-scene-file')){const file=control.files?.[0];control.value='';if(file)void saveCustomScene(file);return;}
+    if(control.matches('[data-theme-color]')){const key=control.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=control.value;persist();}return;}
+    if(control.matches('[data-theme-range]')){const key=control.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(control.value)||0,0,34);persist();}return;}
+    if(control.matches('#custom-audio-file')){const files=[...(control.files||[])];control.value='';if(files.length)void saveAmbienceFiles(files);return;}
+    if(control.matches('[data-effect-audio]')){const file=control.files?.[0],kind=control.dataset.effectAudio;control.value='';if(file)void saveSelectedAudio(file,kind);return;}
+    if(control.matches('[data-prayer-lead]')){const prayer=control.dataset.prayerLead;if(PRAYERS.some(([key])=>key===prayer)){state.settings.prayerApproach[prayer]=[0,5,10,15,20,30].includes(Number(control.value))?Number(control.value):15;persist();}return;}
+    if(control.matches('[data-duration]')){const key=control.dataset.duration,max=key==='longBreak'?120:key==='shortBreak'?60:100;state.settings[key]=clamp(parseInt(control.value,10)||1,1,max);if(!state.timer.running&&state.timer.mode===key)state.timer.remainingMs=durationFor(key,state.settings);}
+    else if(control.matches('[data-setting]')){const key=control.dataset.setting;
+      if(key==='autoStart'||key==='silent'||key==='salawatReminder'||key==='breakTicks'||key==='adhanEnabled'||key==='autoPrayerLocation'||key==='prayerApproachSound'||key==='ambienceRepeat'||key==='perfMode'){state.settings[key]=control.checked;if(key==='silent'){if(customAudioElement)customAudioElement.muted=control.checked;customEffectPlayers.forEach(player=>player.muted=control.checked);}}
+      else if(key==='salawatInterval'){state.settings.salawatInterval=[1,2,3,5,10,15,30,60].includes(Number(control.value))?Number(control.value):5;updateSalawatTimer();}
+      else if(key==='rounds'){state.settings.rounds=clamp(parseInt(control.value,10)||4,2,8);state.timer.cycle%=state.settings.rounds;}
+      else if(key==='dailyTarget')state.settings.dailyTarget=clamp(parseInt(control.value,10)||4,1,16);
+      else if(key==='volume'){state.settings.volume=clamp(Number(control.value),0,.5);setAmbienceVolume(state.settings.volume);}
+      else if(key==='lang')state.settings.lang=control.value;
+      else if(key==='fontScale')state.settings.fontScale=clamp(Number(control.value)||100,80,200);
+      else if(key==='prayerMethod')state.settings.prayerMethod=Number(control.value);
+      else if(key==='ambience'){stopAmbiencePlayback();state.settings.ambience=control.value;}
+      sound.setMuted(state.settings.silent);if(key==='silent'||key==='salawatReminder')updateSalawatTimer();
+    }else return;if(control.matches('[data-duration="focus"]'))updateSalawatTimer();persist();render();if(control.matches('[data-setting="prayerMethod"]'))void fetchPrayerTimes();if(control.matches('[data-setting="autoPrayerLocation"]')&&state.settings.autoPrayerLocation)requestPrayerLocation(true);
+  });
+  root.addEventListener('input',event=>{if(event.target.matches('[data-theme-color]')){const key=event.target.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=event.target.value;applyTheme();}return;}else if(event.target.matches('[data-theme-range]')){const key=event.target.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(event.target.value)||0,0,34);applyTheme();document.querySelectorAll('[data-theme-range-value]').forEach(node=>{node.textContent=state.settings.theme.radius+'px';});}return;}else if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
+  let swipeX = 0, swipeY = 0, swiping = false, swipeLocked = false, indDragStart = null;
+  function navIndicatorEl() { return document.querySelector('.nav-indicator'); }
+  function navTabMetrics() {
+    return [...document.querySelectorAll('.nav-button[data-action="view"]')].map(b => ({ view: b.dataset.view, left: b.offsetLeft, width: b.offsetWidth }));
+  }
+  function navIndicatorPos(metrics, index) {
+    const b = metrics[index];
+    return b ? { left: b.left + b.width * 0.15, width: b.width * 0.7 } : { left: 0, width: 40 };
+  }
+  function dragNavIndicator(dx) {
+    const indicator = navIndicatorEl();
+    if (!indicator || !indDragStart) return;
+    const { metrics, index, avg } = indDragStart;
+    const last = metrics.length - 1;
+    let f = index - dx / avg;
+    let overshoot = 0;
+    if (f < 0) { overshoot = f; f = 0; }
+    if (f > last) { overshoot = f - last; f = last; }
+    const lo = Math.floor(f), hi = Math.ceil(f), frac = f - lo;
+    const a = navIndicatorPos(metrics, lo), b = navIndicatorPos(metrics, hi);
+    const stretch = Math.min(Math.abs(dx) * 0.15, 45);
+    indicator.classList.add('no-anim');
+    indicator.style.left = (a.left + (b.left - a.left) * frac + overshoot * 12 - (dx < 0 ? stretch : 0)) + 'px';
+    indicator.style.width = (a.width + (b.width - a.width) * frac + stretch) + 'px';
+  }
+  document.addEventListener('touchstart', event => {
+    swipeLocked = false; indDragStart = null;
+    if (pageTour || state.settings.perfMode || document.querySelector('.completion-overlay')) { swiping = false; return; }
+    if (!event.target.closest('main, .main-nav')) { swiping = false; return; }
+    if (event.target.closest('input,textarea,select,[data-task-drag],[data-playlist-drag],.range-line')) { swiping = false; return; }
+    swiping = true; swipeX = event.touches[0].clientX; swipeY = event.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', event => {
+    if (!swiping) return;
+    const dx = event.touches[0].clientX - swipeX, dy = event.touches[0].clientY - swipeY;
+    if (!swipeLocked) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        swipeLocked = true;
+        const metrics = navTabMetrics();
+        const index = Math.max(0, VIEW_ORDER.indexOf(activeView));
+        indDragStart = { metrics, index, avg: metrics.reduce((s, b) => s + b.width, 0) / (metrics.length || 1) || 72, ...navIndicatorPos(metrics, index) };
+      } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { swiping = false; return; }
+    }
+    if (swipeLocked) dragNavIndicator(dx);
+  }, { passive: true });
+  document.addEventListener('touchend', event => {
+    if (!swiping) return; swiping = false;
+    const dx = event.changedTouches[0].clientX - swipeX;
+    const indicator = navIndicatorEl();
+    if (!swipeLocked) { swipeLocked = false; indDragStart = null; return; }
+    swipeLocked = false;
+    if (indicator && indDragStart) navIndicatorState = { left: parseFloat(indicator.style.left) || indDragStart.left, width: parseFloat(indicator.style.width) || indDragStart.width, view: activeView };
+    let target = null;
+    if (indDragStart && Math.abs(dx) >= 60) {
+      const steps = Math.max(1, Math.round(Math.abs(dx) / indDragStart.avg));
+      const targetIndex = Math.max(0, Math.min(indDragStart.metrics.length - 1, indDragStart.index + (dx < 0 ? steps : -steps)));
+      if (targetIndex !== indDragStart.index) target = indDragStart.metrics[targetIndex].view;
+    }
+    if (target) { if (indicator) indicator.classList.remove('no-anim'); goToView(target, dx < 0 ? 'next' : 'prev'); }
+    else if (indicator && indDragStart) {
+      indicator.classList.remove('no-anim');
+      indicator.style.left = indDragStart.left + 'px';
+      indicator.style.width = indDragStart.width + 'px';
+      navIndicatorState = { left: indDragStart.left, width: indDragStart.width, view: activeView };
+    }
+    indDragStart = null;
+  }, { passive: true });
+  window.addEventListener('pagehide',()=>{if(state.timer.running){state.timer.remainingMs=currentRemaining();persist();}stopAmbiencePlayback();customEffectPlayers.forEach(player=>{player.pause();player.src='';});customEffectPlayers.clear();adhanPlayer=null;salawatPlayer=null;clearTimeout(salawatTimer);clearInterval(prayerInterval);cancelSalawatSpeech();});
+  window.addEventListener('pageshow',()=>{updateSalawatTimer();startTicker();startPrayerMonitor();});
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
+    const hadController=Boolean(navigator.serviceWorker.controller);
+    let updateReloaded=false;
+    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'&&hadController&&!updateReloaded){updateReloaded=true;location.reload();}});
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+  render();startTicker();startPrayerMonitor();scheduleInspirationRotation();updateSalawatTimer();void loadSavedAudio();if(state.settings.autoPrayerLocation)requestPrayerLocation(true);
+})();
