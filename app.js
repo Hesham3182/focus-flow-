@@ -1,12 +1,12 @@
 (() => {
   const STORAGE_KEY = 'focus-flow-data-v1';
-  const SCENES = ['midnight', 'rain', 'library', 'dawn', 'forest'];
+  const SCENES = ['midnight', 'rain', 'library', 'dawn', 'forest', 'custom'];
   const APPROACH_AUDIO = {Fajr:'./fajr.mp3',Dhuhr:'./dhuhr.mp3',Asr:'./asr.mp3',Maghrib:'./maghrib.mp3',Isha:'./isha.mp3'};
   const PRAYERS = [['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
   const PRAYER_METHODS = [[5,'egyptMethod'],[3,'mwlMethod'],[4,'makkahMethod']];
   const SCENE_NAME = {
-    ar: { midnight: 'ليلة هادئة', rain: 'مطر على النافذة', library: 'المكتبة', dawn: 'ضوء الصباح', forest: 'كوخ الغابة' },
-    en: { midnight: 'Quiet midnight', rain: 'Rainy window', library: 'The library', dawn: 'Morning light', forest: 'Forest nook' }
+    ar: { midnight: 'ليلة هادئة', rain: 'مطر على النافذة', library: 'المكتبة', dawn: 'ضوء الصباح', forest: 'كوخ الغابة', custom: 'صورتي' },
+    en: { midnight: 'Quiet midnight', rain: 'Rainy window', library: 'The library', dawn: 'Morning light', forest: 'Forest nook', custom: 'My picture' }
   };
   const SUBJECTS = {
     ar: { general: 'دراسة عامة', math: 'رياضيات', science: 'علوم', language: 'لغات', history: 'تاريخ', other: 'أخرى' },
@@ -135,23 +135,28 @@
   const durationFor = (mode, settings) => settings[mode] * 60_000;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
   }
   function readState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (!saved || typeof saved !== 'object') return defaultState();
       const base = defaultState();
-      const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: typeof saved.profile.age === 'string' ? saved.profile.age.slice(0,3) : '', email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', welcomed: false } };
+      const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: typeof saved.profile.age === 'string' ? saved.profile.age.slice(0,3) : '', email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', dob: typeof saved.profile.dob === 'string' ? saved.profile.dob.slice(0,10) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', dob: '', welcomed: false } };
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
       if (!saved.adhanDefaultApplied) { value.settings.adhanEnabled = true; value.adhanDefaultApplied = true; }
       if (!['ar', 'en'].includes(value.settings.lang)) value.settings.lang = 'ar';
+      if (typeof value.settings.customScene !== 'string') value.settings.customScene = '';
       if (!SCENES.includes(value.settings.scene)) value.settings.scene = 'midnight';
+      if (value.settings.scene === 'custom' && !value.settings.customScene) value.settings.scene = 'midnight';
       if (!['digital', 'analog', 'tree'].includes(value.settings.clockFace)) value.settings.clockFace = 'digital';
       if (!Number.isFinite(Number(value.settings.fontScale))) value.settings.fontScale = 100;
       value.settings.fontScale = Math.min(200, Math.max(80, Number(value.settings.fontScale) || 100));
+      if (!value.settings.theme || typeof value.settings.theme !== 'object') value.settings.theme = { ...base.settings.theme };
+      for (const key of ['accent','accent2','bg','panel']) if (!/^#[0-9a-f]{6}$/i.test(String(value.settings.theme[key]||''))) value.settings.theme[key] = base.settings.theme[key];
+      value.settings.theme.radius = clamp(Number(value.settings.theme.radius) || 0, 0, 34);
       if (!['focus', 'shortBreak', 'longBreak'].includes(value.timer.mode)) value.timer.mode = 'focus';
       if (![0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 99].includes(Number(value.settings.prayerMethod))) value.settings.prayerMethod = 5;
       if (!value.settings.prayerLocation || typeof value.settings.prayerLocation !== 'object') value.settings.prayerLocation = base.settings.prayerLocation;
@@ -170,6 +175,14 @@
   let welcomeStep = 0;
   let profileEditing = false;
   let fontModalOpen = false;
+  let studioOpen = false;
+  let fullscreenTimer = false;
+  let bgModeOn = false;
+  let bgAudio = null;
+  let bgNotifTimer = null;
+  let miniScrollHandler = null;
+  let miniInterval = null;
+  let miniIdleTimer = null;
   let pageTour = null;
   let subjectsModalOpen = false;
   let modalKind = 'focus';
@@ -637,15 +650,15 @@
     const remaining = currentRemaining(), total = durationFor(state.timer.mode,state.settings), progress = clamp(100-remaining/total*100,0,100), count = todaySessions().length, goal = Number(state.settings.dailyTarget)||4, goalPct = clamp(count/goal*100,0,100);
     const next = state.tasks.find(task=>!task.done);
     const taskRows = state.tasks.map(task=>`<div class="focus-task-row ${task.done?'done':''}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="focus-task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><small>${subjectName(task.subject)}</small></div></div>`).join('');
-    const scenes = SCENES.map(scene=>`<button class="scene-choice ${state.settings.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}" aria-label="${SCENE_NAME[state.settings.lang][scene]}" title="${SCENE_NAME[state.settings.lang][scene]}"><span>${SCENE_NAME[state.settings.lang][scene]}</span></button>`).join('');
+    const scenes = SCENES.filter(scene=>scene!=='custom'||state.settings.customScene).map(scene=>`<button class="scene-choice ${state.settings.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}" aria-label="${SCENE_NAME[state.settings.lang][scene]}" title="${SCENE_NAME[state.settings.lang][scene]}"><span>${SCENE_NAME[state.settings.lang][scene]}</span></button>`).join('');
     const cycle = Number(state.settings.rounds)||4, dots = Array.from({length:cycle},(_,i)=>`<span class="${i<state.timer.cycle?'done':''}"></span>`).join('');
     const greeting=state.profile.name?(isAr()?`أهلًا يا ${escapeHtml(state.profile.name)} 👋`:`Hey ${escapeHtml(state.profile.name)} 👋`):null;
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
       <div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
-        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
+        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
         ${renderClockFaceSwitch()}${renderBreakTickControl()}<div class="timer-body">${renderClockVisual(remaining,progress)}
-          <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div></div>
+          <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
       </section><aside class="right-column"><section class="panel today-card"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
         <div class="quick-stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section></div>
         <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):t('taskTotal')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div><section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>`;
@@ -674,12 +687,12 @@
   function renderSettings() {
     const s=state.settings;
     const duration=(key,label,max)=>`<div class="duration-control"><label for="setting-${key}">${label}</label><input id="setting-${key}" class="field" data-duration="${key}" type="number" min="1" max="${max}" value="${s[key]}" inputmode="numeric"/></div>`;
-    const scenes=SCENES.map(scene=>`<button class="scene-option ${s.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
+    const scenes=SCENES.filter(scene=>scene!=='custom'||state.settings.customScene).map(scene=>`<button class="scene-option ${s.scene===scene?'active':''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
     const ambience=[['none',t('noAmbience')],['rain',t('rainSound')],['fire',t('fireSound')],['wind',t('windSound')],['noise',t('noiseSound')],...(customAudioPlaylist.length?[['custom',t('customAudio')]]:[])];
     const playlistRows=customAudioPlaylist.map((track,index)=>`<div class="playlist-track ${activeAmbienceTrackId===track.id?'playing':''}" data-playlist-track-id="${escapeHtml(track.id)}" style="--task-index:${Math.min(index,12)}"><span class="playlist-track-index">${index+1}</span><div class="playlist-track-copy"><strong>${escapeHtml(track.name||t('playlistTrack'))}</strong><small>${activeAmbienceTrackId===track.id?t('playingTrack'):t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-drag-handle playlist-drag-handle" type="button" data-playlist-drag="${escapeHtml(track.id)}" aria-label="${t('dragTrack')}" title="${t('dragTrack')}">${icon('grip')}</button><button class="playlist-play-button" type="button" data-action="play-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}" title="${activeAmbienceTrackId===track.id&&state.ambiencePlaying?t('pauseTrack'):t('playTrack')}">${icon(activeAmbienceTrackId===track.id&&state.ambiencePlaying?'pause':'play')}</button><button class="delete-task" type="button" data-action="remove-ambience-track" data-id="${escapeHtml(track.id)}" aria-label="${t('remove')}" title="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
-    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>${state.profile.name?`<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name)}</strong></div><div class="account-row"><span>${t('yourAge')}</span><strong>${state.profile.age?escapeHtml(state.profile.age):'—'}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong>${state.profile.email?escapeHtml(state.profile.email):'—'}</strong></div>`:`<p class="account-empty">${t('noProfileYet')}</p>`}${profileEditing?`<form class="welcome-form account-edit-form" data-form="edit-profile"><input class="field" name="name" maxlength="60" required value="${escapeHtml(state.profile.name)}" placeholder="${t('yourName')}" aria-label="${t('yourName')}" autocomplete="name"/><input class="field" name="age" type="number" min="5" max="120" inputmode="numeric" value="${escapeHtml(state.profile.age)}" placeholder="${t('yourAge')} (${t('optionalField')})" aria-label="${t('yourAge')}"/><input class="field" name="email" type="email" maxlength="120" value="${escapeHtml(state.profile.email)}" placeholder="${t('yourEmail')} (${t('optionalField')})" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('saveProfile')}</button></form>`:`<button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${state.profile.name?t('editProfile'):t('setupProfile')}</button>`}</section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
+    return `${pageHead(t('settings'),t('settings'),false)}<div class="settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>${state.profile.name?`<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name)}</strong></div><div class="account-row"><span>${isAr()?'تاريخ الميلاد':'Date of birth'}</span><strong>${state.profile.dob?escapeHtml(fmtDob(state.profile.dob)):'—'}</strong></div><div class="account-row"><span>${t('yourEmail')}</span><strong>${state.profile.email?escapeHtml(state.profile.email):'—'}</strong></div>`:`<p class="account-empty">${t('noProfileYet')}</p>`}${profileEditing?`<form class="welcome-form account-edit-form" data-form="edit-profile"><input class="field" name="name" maxlength="60" required value="${escapeHtml(state.profile.name)}" placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required value="${escapeHtml(state.profile.dob||'')}" aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required value="${escapeHtml(state.profile.email)}" placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('saveProfile')}</button></form>`:`<button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${state.profile.name?t('editProfile'):t('setupProfile')}</button>`}</section><section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span></div>${settingRow(t('silentMode'),t('silentNote'),`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><select class="select-field compact-select" data-setting="ambience">${ambience.map(([key,label])=>`<option value="${key}" ${s.ambience===key?'selected':''}>${label}</option>`).join('')}</select></div><div class="ambience-playlist-head"><div><strong>${t('ambiencePlaylist')}</strong><p>${t('ambiencePlaylistDesc')}</p></div><button class="solid-button" type="button" data-action="choose-audio">${icon('plus')}${t('addAudioFiles')}</button><input class="audio-file-input" id="custom-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('addAudioFiles')}"/></div><div class="playlist-track-list">${playlistRows||`<div class="playlist-empty">${t('noPlaylistTracks')}</div>`}</div>${settingRow(t('ambienceRepeat'),' ',`<input class="switch" data-setting="ambienceRepeat" type="checkbox" ${s.ambienceRepeat?'checked':''} aria-label="${t('ambienceRepeat')}"/>`)}${customAudioPlaylist.length?`<div class="playlist-footer"><span>${customAudioPlaylist.length} ${t('trackCount')}</span><button class="text-button" type="button" data-action="clear-ambience-playlist">${t('clearPlaylist')}</button></div>`:''}<div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${s.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(s.volume*200)}%</span></div></div><div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying?'pause':'play')}${state.ambiencePlaying?t('stopAmbience'):t('playAmbience')}</button></div></section>
-      <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
+      <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>
       <section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section></div>`;
   }
@@ -778,9 +791,51 @@
     { glyph: 'crescent', title: 'tourTitleMuslim', desc: 'tourDescMuslim' },
     { glyph: 'link', title: 'tourTitleChannels', desc: 'tourDescChannels' },
   ];
+  const SIGNUP_WEBHOOK='';
+  function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
+  function validFullName(v){
+    const t=String(v||'').trim().replace(/\s+/g,' ');
+    if(t.length<5)return false;
+    const parts=t.split(' ');
+    if(parts.length<2)return false;
+    try{return parts.every(w=>/^\p{L}{2,}$/u.test(w));}catch(e){return parts.every(w=>/^[A-Za-z\u0600-\u06FF]{2,}$/.test(w));}
+  }
+  function ageFromDob(dob){
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');
+    if(!m)return '';
+    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+    if(Number.isNaN(d.getTime()))return '';
+    if(d.getFullYear()!==Number(m[1])||d.getMonth()!==Number(m[2])-1||d.getDate()!==Number(m[3]))return '';
+    const now=new Date();
+    let a=now.getFullYear()-d.getFullYear();
+    const mo=now.getMonth()-d.getMonth();
+    if(mo<0||(mo===0&&now.getDate()<d.getDate()))a--;
+    return a>=0&&a<=130?String(a):'';
+  }
+  function fmtDob(dob){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');return m?`${m[3]}/${m[2]}/${m[1]}`:'';}
+  function readProfileForm(data){
+    const name=String(data.get('name')||'').trim();
+    const dob=String(data.get('dob')||'').trim();
+    const email=String(data.get('email')||'').trim();
+    if(!name){toast(t('welcomeNameRequired'));return null;}
+    if(!validFullName(name)){toast(isAr()?'اكتب اسمك الكامل (اسمين على الأقل)':'Add your full name (at least two words)');return null;}
+    const age=ageFromDob(dob);
+    if(!age||Number(age)<5||Number(age)>120){toast(isAr()?'اكتب تاريخ ميلادك':'Add your date of birth');return null;}
+    if(!validEmail(email)){toast(isAr()?'اكتب بريد إلكتروني صحيح':'Add a valid email');return null;}
+    return {name:name.slice(0,60),dob:dob.slice(0,10),age:age,email:email.slice(0,120)};
+  }
+  function reportSignup(profile){
+    if(!SIGNUP_WEBHOOK)return;
+    let sent=false;
+    try{sent=localStorage.getItem('ff.signupSent')===profile.email;}catch(e){}
+    if(sent)return;
+    try{
+      fetch(SIGNUP_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({app:'FOCUS FLOW',name:profile.name,dob:profile.dob,age:profile.age,email:profile.email,device:(navigator.userAgent||'').slice(0,120),at:new Date().toISOString()})}).then(()=>{try{localStorage.setItem('ff.signupSent',profile.email);}catch(e){}}).catch(()=>{});
+    }catch(e){}
+  }
   function welcomeModal() {
-    if (state.profile.welcomed) return '';
-    if (welcomeStep === 0) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${t('yourName')}" aria-label="${t('yourName')}" autocomplete="name"/><input class="field" name="age" type="number" min="5" max="120" inputmode="numeric" placeholder="${t('yourAge')} (${t('optionalField')})" aria-label="${t('yourAge')}"/><input class="field" name="email" type="email" maxlength="120" placeholder="${t('yourEmail')} (${t('optionalField')})" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button><button class="text-button" type="button" data-action="welcome-skip">${t('skipWelcome')}</button></form></section></div>`;
+    if (state.profile.welcomed && state.profile.name && state.profile.dob && validEmail(state.profile.email)) return '';
+    if (welcomeStep === 0) return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="completion-icon">${icon('spark')}</div><h2 id="welcome-title">${t('welcomeTitle')}</h2><p>${t('welcomeDesc')}</p><form class="welcome-form" data-form="welcome"><input class="field" name="name" maxlength="60" required placeholder="${isAr()?'اسمك الكامل':'اسمك الكامل'}" aria-label="${t('yourName')}" autocomplete="name"/><span class="dob-field"><input class="field" name="dob" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" required aria-label="${isAr()?'تاريخ الميلاد':'Date of birth'}"/><span class="dob-caption">${isAr()?'تاريخ الميلاد':'Date of birth'}</span></span><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('yourEmail')}" aria-label="${t('yourEmail')}" autocomplete="email"/><button class="solid-button" type="submit">${t('startNow')}</button></form></section></div>`;
     const idx = Math.min(welcomeStep - 1, WELCOME_TOUR.length - 1), slide = WELCOME_TOUR[idx], last = idx === WELCOME_TOUR.length - 1;
     const dots = WELCOME_TOUR.map((_, i) => `<span class="welcome-dot ${i === idx ? 'active' : ''}"></span>`).join('');
     return `<div class="completion-overlay"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon(slide.glyph)}</div><h2>${t(slide.title)}</h2><p>${t(slide.desc)}</p><div class="welcome-dots" aria-hidden="true">${dots}</div><div class="welcome-actions">${last ? `<a class="solid-button welcome-subscribe" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer">${icon('link')}${t('subscribeChannels')}</a><button class="primary-control" type="button" data-action="welcome-finish">${t('tourDone')}</button>` : `<button class="solid-button" type="button" data-action="welcome-next">${t('tourNext')}</button><button class="text-button" type="button" data-action="welcome-finish">${t('tourSkip')}</button>`}</div></section></div>`;
@@ -893,19 +948,214 @@
     document.querySelector('[data-tour-skip]').addEventListener('click', endPageTour);
     positionTourStep();
   }
+
+  function hexToRgb(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return null;const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255];}
+  function mixRgb(rgb,to,amt){return rgb.map(v=>Math.round(v+(to-v)*amt)).join(',');}
+  function applyTheme(){
+    const th=state.settings.theme||{};
+    const bg=hexToRgb(th.bg)||[11,16,14], panel=hexToRgb(th.panel)||[17,24,21];
+    const rs=document.documentElement.style;
+    rs.setProperty('--gold',th.accent||'#dfb85b');
+    rs.setProperty('--green',th.accent2||'#65c98e');
+    rs.setProperty('--bg',th.bg||'#0b100e');
+    rs.setProperty('--panel',th.panel||'#111815');
+    rs.setProperty('--panel-hi',`rgba(${mixRgb(panel,255,.07)},.96)`);
+    rs.setProperty('--panel-lo',`rgba(${mixRgb(panel,0,.18)},.97)`);
+    rs.setProperty('--body-glow',`rgba(${mixRgb(bg,255,.30)},.18)`);
+    rs.setProperty('--radius',`${clamp(Number(th.radius)||0,0,34)}px`);
+    if(state.settings.customScene) rs.setProperty('--custom-scene',`url("${state.settings.customScene}")`); else rs.removeProperty('--custom-scene');
+  }
+  const THEME_PRESETS=[
+    ['ذهبي','#dfb85b','#65c98e','#0b100e','#111815'],
+    ['ليلي أزرق','#7fb6ff','#6fe3c0','#070d14','#0e1721'],
+    ['بنفسجي','#c8a2ff','#7ee0c8','#0d0a14','#161122'],
+    ['وردي','#ff9ec4','#ffd08a','#140b10','#1f141a'],
+    ['فحمي','#e8e8e8','#9fe3b5','#0a0a0a','#141414']
+  ];
+  function studioPanel(){
+    if(!studioOpen)return '';
+    const th=state.settings.theme;
+    const presets=THEME_PRESETS.map(([name,accent,accent2,bg,panel])=>`<button class="studio-preset" type="button" data-action="studio-preset" data-accent="${accent}" data-accent2="${accent2}" data-bg="${bg}" data-panel="${panel}" style="background:linear-gradient(150deg,${panel},${bg});border-color:${accent}" title="${name}"><span style="color:${accent};font-weight:800">Aa</span></button>`).join('');
+    return `<div class="completion-overlay studio-overlay"><section class="completion-dialog studio-dialog" role="dialog" aria-modal="true"><h2>🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</h2><p>${isAr()?'عدّل شكل التطبيق كله من هنا، وأي تغيير بيتحفظ على طول.':'Change how the whole app looks. Every change saves automatically.'}</p><div class="studio-presets">${presets}</div><div class="studio-row"><span>${isAr()?'اللون الأساسي':'Accent'}</span><input type="color" data-theme-color="accent" value="${th.accent}" aria-label="${isAr()?'اللون الأساسي':'Accent'}"/></div><div class="studio-row"><span>${isAr()?'اللون الثاني':'Secondary'}</span><input type="color" data-theme-color="accent2" value="${th.accent2}" aria-label="${isAr()?'اللون الثاني':'Secondary'}"/></div><div class="studio-row"><span>${isAr()?'خلفية الصفحة':'Page background'}</span><input type="color" data-theme-color="bg" value="${th.bg}" aria-label="${isAr()?'خلفية الصفحة':'Page background'}"/></div><div class="studio-row"><span>${isAr()?'خلفية الكروت':'Card background'}</span><input type="color" data-theme-color="panel" value="${th.panel}" aria-label="${isAr()?'خلفية الكروت':'Card background'}"/></div><div class="studio-row"><span>${isAr()?'الاستدارة':'Corners'}</span><input type="range" min="0" max="34" step="1" data-theme-range="radius" value="${th.radius}" aria-label="${isAr()?'الاستدارة':'Corners'}"/><span class="range-value" data-theme-range-value>${th.radius}px</span></div><div class="studio-row"><span>${isAr()?'حجم الخط':'Font size'}</span><input type="range" min="80" max="200" step="5" data-setting="fontScale" value="${state.settings.fontScale}" aria-label="${isAr()?'حجم الخط':'Font size'}"/><span class="range-value" id="font-scale-value">${state.settings.fontScale}%</span></div><div class="studio-row"><span>${isAr()?'جو من صورتك':'Your own backdrop'}</span><span class="studio-scene-actions"><button class="solid-button" type="button" data-action="studio-scene-upload">${isAr()?'أضف صورة':'Add picture'}</button>${state.settings.customScene?`<button class="delete-task" type="button" data-action="studio-scene-clear" aria-label="${isAr()?'مسح':'Remove'}">${icon('trash')}</button>`:''}</span></div><input class="audio-file-input" id="studio-scene-file" type="file" accept="image/*" aria-label="${isAr()?'أضف صورة':'Add picture'}"/><div class="studio-actions"><button class="solid-button" type="button" data-action="studio-copy">${isAr()?'نسخ كود الثيم':'Copy theme CSS'}</button><button class="solid-button" type="button" data-action="studio-reset">${isAr()?'إعادة ضبط':'Reset'}</button><button class="solid-button" type="button" data-action="studio-mini-reset">${isAr()?'رجّع النافذة العائمة':'Reset floating timer'}</button><button class="solid-button" type="button" data-action="studio-close">${isAr()?'تم':'Done'}</button></div></section></div>`;
+  }
+
+
+  function bgSilentSource(){
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      gain.gain.value=0.00001;osc.connect(gain);gain.connect(ctx.destination);osc.start();
+      return ctx;
+    }catch{return null;}
+  }
+  async function showTimerNotification(title,body){
+    try{
+      if(!('Notification' in window)||Notification.permission!=='granted')return;
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        const reg=await navigator.serviceWorker.ready;
+        if(reg&&reg.showNotification)return reg.showNotification(title,{body,tag:'focus-flow-timer',renotify:false,silent:true,badge:'./icon-192.png',icon:'./icon-192.png'});
+      }
+      new Notification(title,{body,tag:'focus-flow-timer',silent:true,icon:'./icon-192.png'});
+    }catch{}
+  }
+  function bgTick(){
+    if(!bgModeOn)return;
+    if(state.timer.running)showTimerNotification('FOCUS FLOW — جلسة شغالة','فاضل '+fmtTime(currentRemaining()));
+    else showTimerNotification('FOCUS FLOW — التايمر واقف','فاضل '+fmtTime(currentRemaining()));
+  }
+  async function toggleBackgroundMode(){
+    if(bgModeOn){
+      bgModeOn=false;
+      if(bgNotifTimer){clearInterval(bgNotifTimer);bgNotifTimer=null;}
+      if(bgAudio){try{bgAudio.close();}catch{} bgAudio=null;}
+      toast(isAr()?'الخلفية اتقفلت':'Background off');render();return;
+    }
+    bgModeOn=true;
+    try{
+      if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+    }catch{}
+    try{
+      if(!bgAudio)bgAudio=bgSilentSource();
+      if(bgAudio&&bgAudio.state==='suspended')await bgAudio.resume();
+    }catch{}
+    try{
+      if('mediaSession' in navigator){
+        navigator.mediaSession.metadata=new MediaMetadata({title:'FOCUS FLOW — جلسة تركيز',artist:'Focus Flow',album:'Focus Flow'});
+        navigator.mediaSession.setActionHandler('play',()=>{if(!state.timer.running)beginTimer();});
+        navigator.mediaSession.setActionHandler('pause',()=>{if(state.timer.running)pauseTimer();});
+      }
+    }catch{}
+    bgTick();
+    if(bgNotifTimer)clearInterval(bgNotifTimer);
+    bgNotifTimer=setInterval(bgTick,60000);
+    toast(isAr()?'الخلفية شغالة — التايمر هيفضل ماشي بره التطبيق':'Background mode on');
+    render();
+  }
+  const MINI_POS_KEY='ff.miniPos';
+  function miniClamp(bar,x,y){
+    const w=bar.offsetWidth||170,h=bar.offsetHeight||48;
+    const maxX=Math.max(6,window.innerWidth-w-6),maxY=Math.max(6,window.innerHeight-h-6);
+    return {x:Math.min(Math.max(6,x),maxX),y:Math.min(Math.max(6,y),maxY)};
+  }
+  function miniApplyPos(bar,x,y){
+    const p=miniClamp(bar,x,y);
+    bar.classList.add('is-dragged');
+    bar.style.left=p.x+'px';
+    bar.style.top=p.y+'px';
+    return p;
+  }
+  function miniResetPos(bar){
+    try{localStorage.removeItem(MINI_POS_KEY);}catch(e){}
+    bar.classList.remove('is-dragged');
+    bar.style.left='';bar.style.top='';
+  }
+  function setupMiniDrag(bar){
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem(MINI_POS_KEY)||'null');}catch(e){}
+    if(saved&&typeof saved.x==='number'&&typeof saved.y==='number')miniApplyPos(bar,saved.x,saved.y);
+    let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+    bar.addEventListener('pointerdown',e=>{
+      if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+      if(e.target.closest('button')){dragging=false;moved=false;return;}
+      const r=bar.getBoundingClientRect();
+      const p=miniApplyPos(bar,r.left,r.top);
+      dragging=true;moved=false;sx=e.clientX;sy=e.clientY;ox=p.x;oy=p.y;
+      bar.classList.add('is-dragging');
+      try{bar.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    bar.addEventListener('pointermove',e=>{
+      if(!dragging)return;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)+Math.abs(dy)>6)moved=true;
+      if(!moved)return;
+      miniApplyPos(bar,ox+dx,oy+dy);
+      e.preventDefault();
+    });
+    const endDrag=()=>{
+      if(!dragging)return;
+      dragging=false;
+      bar.classList.remove('is-dragging');
+      if(!moved&&bar.classList.contains('is-collapsed')){expandMini(bar);return;}
+      armMiniIdle(bar);
+      if(moved){try{localStorage.setItem(MINI_POS_KEY,JSON.stringify({x:parseFloat(bar.style.left)||0,y:parseFloat(bar.style.top)||0}));}catch(e){}}
+    };
+    bar.addEventListener('pointerup',endDrag);
+    bar.addEventListener('pointercancel',endDrag);
+    bar.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+    bar.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)runAction(b);});
+    if(!window.__ffMiniReclamp){
+      window.__ffMiniReclamp=()=>{const b=document.getElementById('mini-timer');if(b&&b.classList.contains('is-dragged'))miniApplyPos(b,parseFloat(b.style.left)||0,parseFloat(b.style.top)||0);};
+      window.addEventListener('resize',window.__ffMiniReclamp);
+      window.addEventListener('orientationchange',window.__ffMiniReclamp);
+    }
+  }
+  function armMiniIdle(bar){
+    if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+    if(!bar)return;
+    miniIdleTimer=setTimeout(()=>{
+      if(bar.classList.contains('is-visible')&&!bar.classList.contains('is-dragging'))bar.classList.add('is-collapsed');
+    },5000);
+  }
+  function expandMini(bar){
+    if(!bar)return;
+    bar.classList.remove('is-collapsed');
+    armMiniIdle(bar);
+  }
+  function setupMiniTimer(){
+    if(miniScrollHandler){window.removeEventListener('scroll',miniScrollHandler);miniScrollHandler=null;}
+    if(miniInterval){clearInterval(miniInterval);miniInterval=null;}
+    if(miniIdleTimer){clearTimeout(miniIdleTimer);miniIdleTimer=null;}
+    const bar=$('#mini-timer'), panel=$('.timer-panel');
+    document.querySelectorAll('body > .mini-timer').forEach(node=>{if(node!==bar)node.remove();});
+    if(!bar)return;
+    if(bar.parentElement!==document.body)document.body.appendChild(bar);
+    setupMiniDrag(bar);
+    if(!panel){
+      const sessionLive=state.timer.running||state.timer.remainingMs<durationFor(state.timer.mode,state.settings);
+      bar.classList.toggle('is-visible',sessionLive);
+      if(sessionLive)armMiniIdle(bar);
+      return;
+    }
+    let wasVisible=false;
+    const check=()=>{const r=panel.getBoundingClientRect();const out=(r.bottom<140)||(r.top>window.innerHeight-60);bar.classList.toggle('is-visible',out);if(out&&!wasVisible){bar.classList.remove('is-collapsed');armMiniIdle(bar);}wasVisible=out;};
+    miniScrollHandler=check;
+    window.addEventListener('scroll',miniScrollHandler,{passive:true});
+    miniInterval=setInterval(check,400);
+    check();
+  }
+  async function saveCustomScene(file){
+    try{
+      const url=URL.createObjectURL(file);
+      const img=new Image();
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+      const build=(max,q)=>{const scale=Math.min(1,max/img.width);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',q);};
+      let data=build(1400,.72);
+      state.settings.customScene=data; state.settings.scene='custom';
+      try{persist();}catch{ data=build(900,.6); state.settings.customScene=data; persist(); }
+      URL.revokeObjectURL(url);
+      render();
+      toast(isAr()?'تمت إضافة الصورة':'Picture added');
+    }catch{ toast(isAr()?'مش عارف أقرا الصورة دي':'Could not read that image'); }
+  }
   function render() {
+    applyTheme();
     root.classList.toggle('perf-mode',!!state.settings.perfMode);
+    root.classList.toggle('is-running',!!state.timer.running);
+    root.classList.toggle('ff-fullscreen',fullscreenTimer);
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=`${activeView==='focus'?'FOCUS FLOW':t(activeView==='muslim'?'muslimCorner':activeView)} — FOCUS FLOW`;
     const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
-    root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${welcomeModal()}${fontModal()}`;
+    root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${welcomeModal()}${fontModal()}${studioPanel()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     root.querySelector('.install-button')?.remove();
     updateClock();
     positionNavIndicator();
+    setupMiniTimer();
   }
   function updateClock() {
     const remaining=currentRemaining(),display=$('#timer-time'),total=durationFor(state.timer.mode,state.settings),progress=clamp(100-remaining/total*100,0,100),ring=$('#timer-ring');
     if(display)display.textContent=fmtTime(remaining);
+    const miniTime=$('#mini-time');if(miniTime)miniTime.textContent=fmtTime(remaining);
     if(ring)ring.style.setProperty('--progress',`${progress}%`);
     const seconds=Math.ceil(remaining/1000),hour=$('#hour-hand'),minute=$('#minute-hand'),second=$('#second-hand');
     if(hour&&minute&&second){const remainingMinutes=remaining/60_000;hour.style.transform=`rotate(${(remainingMinutes/60%12)*30}deg)`;minute.style.transform=`rotate(${(remainingMinutes%60)*6}deg)`;second.style.transform=`rotate(${(seconds%60)*6}deg)`;}
@@ -936,7 +1186,7 @@
   }
   function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},200);}
   function setMode(mode){if(!['focus','shortBreak','longBreak'].includes(mode))return;state.timer.running=false;state.timer.deadline=null;state.timer.mode=mode;state.timer.remainingMs=durationFor(mode,state.settings);lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();}
-  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;if(state.timer.mode==='focus')void playEventSound('focusStart','start');else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
+  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus')void playEventSound('focusStart','start');else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
   function pauseTimer(){state.timer.remainingMs=currentRemaining();state.timer.deadline=null;state.timer.running=false;updateSalawatTimer();persist();render();startTicker();}
   function resetTimer(){state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=durationFor(state.timer.mode,state.settings);restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;if(!state.settings.silent)sound.playChime('click');updateSalawatTimer();persist();render();startTicker();}
   function skipTimer(){if(!state.settings.silent)sound.playChime('click');setMode(state.timer.mode==='focus'?'shortBreak':'focus');}
@@ -1024,8 +1274,8 @@
   root.addEventListener('pointercancel',event=>finishTaskDrag(event,true));
   root.addEventListener('lostpointercapture',event=>finishTaskDrag(event,true));
 
-  root.addEventListener('click',event=>{
-    const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
+  function runAction(button){
+    const action=button.dataset.action;
     if(action==='view'){const to=VIEW_ORDER.indexOf(button.dataset.view),from=VIEW_ORDER.indexOf(activeView);goToView(button.dataset.view,to>from?'next':to<from?'prev':null);}
     else if(action==='toggle-language'){state.settings.lang=isAr()?'en':'ar';persist();render();}
     else if(action==='mode')setMode(button.dataset.mode);
@@ -1055,6 +1305,18 @@
     else if(action==='modal-close'){modalOpen=false;render();}
     else if(action==='modal-next'){modalOpen=false;beginTimer();}
     else if(action==='start-tour')startPageTour();
+    else if(action==='bg-mode'){void toggleBackgroundMode();}
+    else if(action==='timer-fullscreen'){fullscreenTimer=!fullscreenTimer;render();}
+    else if(action==='mini-top'){window.scrollTo({top:0,behavior:'smooth'});}
+    else if(action==='mini-notes'){document.querySelector('.study-notes-field')?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.querySelector('.study-notes-field')?.focus({preventScroll:true}),420);}
+    else if(action==='studio-scene-upload')$('#studio-scene-file')?.click();
+    else if(action==='studio-scene-clear'){state.settings.customScene='';if(state.settings.scene==='custom')state.settings.scene='midnight';persist();render();}
+    else if(action==='open-studio'){studioOpen=true;render();}
+    else if(action==='studio-close'){studioOpen=false;persist();render();}
+    else if(action==='studio-mini-reset'){const mbar=$('#mini-timer');if(mbar){miniResetPos(mbar);setupMiniDrag(mbar);}toast(isAr()?'النافذة رجعت لمكانها':'Floating timer back in place');}
+    else if(action==='studio-reset'){state.settings.theme={accent:'#dfb85b',accent2:'#65c98e',bg:'#0b100e',panel:'#111815',radius:22};persist();render();toast(isAr()?'رجعت التصميم الأصلي':'Theme reset');}
+    else if(action==='studio-copy'){const th=state.settings.theme;const css=`:root{--gold:${th.accent};--green:${th.accent2};--bg:${th.bg};--panel:${th.panel};--radius:${th.radius}px;}`;try{navigator.clipboard.writeText(css);toast(isAr()?'اتنسخ كود الثيم':'Theme CSS copied');}catch{toast(css);}}
+    else if(action==='studio-preset'){state.settings.theme={accent:button.dataset.accent,accent2:button.dataset.accent2,bg:button.dataset.bg,panel:button.dataset.panel,radius:Number(state.settings.theme.radius)||22};persist();render();}
     else if(action==='open-font'){fontModalOpen=true;render();}
     else if(action==='font-done'){fontModalOpen=false;persist();render();}
     else if(action==='edit-profile'){profileEditing=!profileEditing;render();}
@@ -1068,12 +1330,13 @@
     else if(action==='share-app')void shareApp();
     else if(action==='export')exportData();
     else if(action==='clear-data')clearData();
-  });
+  }
+  root.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
   root.addEventListener('submit',event=>{
     const editProfileForm=event.target.closest('[data-form="edit-profile"]');
-    if(editProfileForm){event.preventDefault();const data=new FormData(editProfileForm),name=String(data.get('name')||'').trim();if(!name){toast(t('welcomeNameRequired'));return;}state.profile.name=name.slice(0,60);state.profile.age=String(data.get('age')||'').trim().slice(0,3);state.profile.email=String(data.get('email')||'').trim().slice(0,120);profileEditing=false;persist();render();toast(t('saved'));return;}
+    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;profileEditing=false;persist();render();toast(t('saved'));return;}
     const welcomeForm=event.target.closest('[data-form="welcome"]');
-    if(welcomeForm){event.preventDefault();const data=new FormData(welcomeForm),name=String(data.get('name')||'').trim();if(!name){toast(t('welcomeNameRequired'));return;}state.profile={name:name.slice(0,60),age:String(data.get('age')||'').trim().slice(0,3),email:String(data.get('email')||'').trim().slice(0,120),welcomed:false};welcomeStep=1;persist();render();toast(isAr()?`أهلاً بيك يا ${name}!`:`Welcome, ${name}!`);return;}
+    if(welcomeForm){event.preventDefault();const p=readProfileForm(new FormData(welcomeForm));if(!p)return;state.profile={name:p.name,age:p.age,dob:p.dob,email:p.email,welcomed:false};welcomeStep=1;persist();render();reportSignup(p);toast(isAr()?`أهلاً بيك يا ${p.name}!`:`Welcome, ${p.name}!`);return;}
     const prayerForm=event.target.closest('[data-form="prayer-city"]');
     if(prayerForm){event.preventDefault();const data=new FormData(prayerForm),city=String(data.get('city')||'').trim(),country=String(data.get('country')||'').trim();if(city&&country){state.settings.autoPrayerLocation=false;void fetchPrayerTimes({type:'city',city,country,name:`${city}, ${country}`});}return;}
     const subjectForm=event.target.closest('[data-form="add-subject"]');
@@ -1083,6 +1346,9 @@
   });
   root.addEventListener('change',event=>{
     const control=event.target;
+    if(control.matches('#studio-scene-file')){const file=control.files?.[0];control.value='';if(file)void saveCustomScene(file);return;}
+    if(control.matches('[data-theme-color]')){const key=control.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=control.value;persist();}return;}
+    if(control.matches('[data-theme-range]')){const key=control.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(control.value)||0,0,34);persist();}return;}
     if(control.matches('#custom-audio-file')){const files=[...(control.files||[])];control.value='';if(files.length)void saveAmbienceFiles(files);return;}
     if(control.matches('[data-effect-audio]')){const file=control.files?.[0],kind=control.dataset.effectAudio;control.value='';if(file)void saveSelectedAudio(file,kind);return;}
     if(control.matches('[data-prayer-lead]')){const prayer=control.dataset.prayerLead;if(PRAYERS.some(([key])=>key===prayer)){state.settings.prayerApproach[prayer]=[0,5,10,15,20,30].includes(Number(control.value))?Number(control.value):15;persist();}return;}
@@ -1100,7 +1366,7 @@
       sound.setMuted(state.settings.silent);if(key==='silent'||key==='salawatReminder')updateSalawatTimer();
     }else return;if(control.matches('[data-duration="focus"]'))updateSalawatTimer();persist();render();if(control.matches('[data-setting="prayerMethod"]'))void fetchPrayerTimes();if(control.matches('[data-setting="autoPrayerLocation"]')&&state.settings.autoPrayerLocation)requestPrayerLocation(true);
   });
-  root.addEventListener('input',event=>{if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
+  root.addEventListener('input',event=>{if(event.target.matches('[data-theme-color]')){const key=event.target.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=event.target.value;applyTheme();}return;}else if(event.target.matches('[data-theme-range]')){const key=event.target.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(event.target.value)||0,0,34);applyTheme();document.querySelectorAll('[data-theme-range-value]').forEach(node=>{node.textContent=state.settings.theme.radius+'px';});}return;}else if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
   let swipeX = 0, swipeY = 0, swiping = false, swipeLocked = false, indDragStart = null;
   function navIndicatorEl() { return document.querySelector('.nav-indicator'); }
   function navTabMetrics() {
