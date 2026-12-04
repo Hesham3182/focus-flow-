@@ -128,6 +128,67 @@
     tourS2t:'Sound and ambience', tourS2d:'Mute sounds, pick a background ambience, or upload and order your own playlist.',
     tourS3t:'Appearance', tourS3d:'Language, font size, performance mode and scene colors.',
     tourS4t:'Your data', tourS4d:'Export a backup of your data or start fresh.', myAccount:'My account', myAccountDesc:'Your account is registered with your email', noProfileYet:'You have not added your details yet.', editProfile:'Edit details', setupProfile:'Add your details', saveProfile:'Save' });
+  // ===== v50 additions: constants and text =====
+  const OCCASIONS = [
+    { id: 'ramadan', m: 9, d: 1, ar: 'رمضان', en: 'Ramadan' },
+    { id: 'qadr', m: 9, d: 27, ar: 'ليلة ٢٧ رمضان', en: 'Night of 27 Ramadan' },
+    { id: 'fitr', m: 10, d: 1, ar: 'عيد الفطر', en: 'Eid al-Fitr' },
+    { id: 'arafah', m: 12, d: 9, ar: 'يوم عرفة', en: 'Day of Arafah' },
+    { id: 'adha', m: 12, d: 10, ar: 'عيد الأضحى', en: 'Eid al-Adha' },
+    { id: 'hijri', m: 1, d: 1, ar: 'رأس السنة الهجرية', en: 'Hijri New Year' },
+    { id: 'ashura', m: 1, d: 10, ar: 'يوم عاشوراء', en: 'Day of Ashura' },
+    { id: 'mawlid', m: 3, d: 12, ar: 'المولد النبوي', en: 'Mawlid' },
+    { id: 'isra', m: 7, d: 27, ar: 'الإسراء والمعراج', en: 'Isra and Miraj' },
+    { id: 'shaaban', m: 8, d: 15, ar: 'ليلة النصف من شعبان', en: 'Mid-Shaaban night' }
+  ];
+  const CD_DEFAULT = { enabled: false, kind: 'occasion', occasion: 'fitr', date: '', time: '00:00', name: '', position: 'middle', size: 'medium' };
+  let planEditing = false, selectedPlaylist = '', playlistRenaming = false;
+  let ambienceQueue = null, ambienceQueuePl = null, ambiencePaused = false;
+  let cardBlob = null, cardUrl = '';
+  Object.assign(TEXT.ar, {
+    musicNav: 'أجواء', musicTitle: 'أجواء', musicDesc: 'بلاي ليستات لصوتك وأنت بتذاكر.',
+    plNew: 'بلاي ليست جديدة', plNamePh: 'اسم البلاي ليست', plCreate: 'إنشاء', plRename: 'تغيير الاسم', plDelete: 'حذف', plSave: 'حفظ',
+    plDefaultName: 'قائمتي', plNone: 'لسه ماعندكش بلاي ليست. اكتب اسم وإنشئ أول واحدة.', plEmpty: 'البلاي ليست فاضية. ضيف ملفات من جهازك.',
+    plAddFiles: 'ضيف ملفات من الجهاز', plAddLib: 'ضيف من ملفاتك المحفوظة', plAddLibBtn: 'إضافة', plRemoveTrack: 'شيل من البلاي ليست',
+    plAutoplay: 'تشتغل أول ما تبدأ جلسة تركيز', plAutoplayNote: 'بلاي ليست واحدة بس بتشتغل لوحدها.', plShuffle: 'تشغيل عشوائي', plSkip: 'التالي',
+    plLocalNote: 'الأغاني بتتحفظ على الجهاز ده بس. أسماء البلاي ليستات بس هي اللي بتتزامن.', plMissingHere: 'ملفات البلاي ليست دي مش على الجهاز ده. ضيفها من هنا.',
+    plDeleted: 'اتحذفت البلاي ليست', plCreated: 'اتعملت البلاي ليست', plRenamed: 'اتغير الاسم', plPresets: 'أصوات جاهزة', plTracks: 'ملف',
+    plConfirmDelete: 'تحذف البلاي ليست دي؟ الملفات هتفضل محفوظة على الجهاز.', plPlay: 'شغّل', plPause: 'إيقاف مؤقت', plNowPlaying: 'شغّال دلوقتي',
+    studyingNow: 'بتذاكر إيه دلوقتي؟',
+    planTitle: 'خطة المذاكرة', planDesc: 'اختار موادك وتاريخ الامتحان، والتطبيق يوزّع الأيام.', planExam: 'تاريخ الامتحان', planSubjects: 'المواد', planDaily: 'دقايق المذاكرة في اليوم',
+    planMake: 'اعمل الخطة', planUpdate: 'حفظ التعديل', planNeedSubjects: 'اختار مادة واحدة على الأقل', planNeedDate: 'اختار تاريخ امتحان جاي',
+    planToday: 'النهاردة', planNext: 'الأيام الجاية', planEdit: 'تعديل الخطة', planClear: 'مسح الخطة', planClearConfirm: 'تمسح خطة المذاكرة؟', planDone: 'خلصت', planStart: 'ابدأ',
+    planDaysLeft: 'يوم على الامتحان', planProgress: 'اتخلص', planNothingToday: 'مفيش مذاكرة النهاردة في الخطة.', planOver: 'الامتحان عدّى. اعمل خطة جديدة.', planSaved: 'الخطة اتحفظت', planTomorrow: 'بكرة',
+    planOf: 'من', planMin: 'د', planTodayCard: 'مذاكرة النهاردة', planAllDone: 'خلصت كل حاجة النهاردة 👏',
+    reportTitle: 'تقرير الأسبوع', reportDesc: 'آخر ٧ أيام', reportTotal: 'الإجمالي', reportSessions: 'جلسات', reportBestHour: 'أحسن ساعة تركيز', reportBySubject: 'حسب المادة', reportNone: 'مفيش جلسات الأسبوع ده.',
+    cardShare: 'شارك كارت إنجازك', cardTitle: 'كارت إنجازك', cardShareBtn: 'مشاركة', cardSaveBtn: 'حفظ الصورة', cardToday: 'تركيزك النهاردة', cardWeek: 'تركيزك الأسبوع ده', cardStreak: 'أيام متتالية', cardSessions: 'جلسة الأسبوع ده', cardOf: 'إنجازات', cardErr: 'معرفتش أعمل الكارت', cardHour: 'ساعة', cardMinW: 'دقيقة',
+    cdTitle: 'العد التنازلي', cdSetup: 'إعداد', cdSettingsTitle: 'ودجت العد التنازلي', cdSettingsDesc: 'عدّاد على الصفحة الرئيسية لحاجة مستنيها.', cdShow: 'اعرض العد التنازلي', cdShowNote: 'بيظهر في الصفحة الرئيسية.',
+    cdKindOcc: 'مناسبة إسلامية', cdKindCustom: 'تاريخ تختاره', cdOccasion: 'المناسبة', cdDate: 'التاريخ', cdTime: 'الساعة', cdName: 'الاسم', cdNamePh: 'مثلًا: العيد', cdPosition: 'مكان الودجت', cdPosTop: 'فوق', cdPosMid: 'بعد التايمر', cdPosBottom: 'تحت', cdSize: 'الحجم', cdSmall: 'صغير', cdMedium: 'وسط', cdLarge: 'كبير',
+    cdDay: 'يوم', cdHour: 'ساعة', cdMin: 'دقيقة', cdSec: 'ثانية', cdPick: 'اختار تاريخ العد التنازلي', cdToday: 'النهاردة', cdPassed: 'عدّى', cdNoHijri: 'المتصفح ده مش بيدعم التقويم الهجري. اختار تاريخ بنفسك.', cdDefaultName: 'الموعد', cdLeft: 'باقي', cdOn: 'على',
+    videoTitle: 'فيديو شرح التطبيق', videoOpen: 'فيديو شرح', videoMissing: 'الفيديو مش متاح دلوقتي. جرّب تاني بعد شوية.', close: 'إغلاق'
+  });
+  Object.assign(TEXT.en, {
+    musicNav: 'Vibes', musicTitle: 'Vibes', musicDesc: 'Playlists for your study sound.',
+    plNew: 'New playlist', plNamePh: 'Playlist name', plCreate: 'Create', plRename: 'Rename', plDelete: 'Delete', plSave: 'Save',
+    plDefaultName: 'My playlist', plNone: 'No playlists yet. Type a name to create your first.', plEmpty: 'This playlist is empty. Add files from your device.',
+    plAddFiles: 'Add files from device', plAddLib: 'Add from saved files', plAddLibBtn: 'Add', plRemoveTrack: 'Remove from playlist',
+    plAutoplay: 'Start when a focus session starts', plAutoplayNote: 'Only one playlist can autoplay.', plShuffle: 'Shuffle', plSkip: 'Next',
+    plLocalNote: 'Songs are saved on this device only. Only playlist names sync.', plMissingHere: 'This playlist has no files on this device. Add them here.',
+    plDeleted: 'Playlist deleted', plCreated: 'Playlist created', plRenamed: 'Renamed', plPresets: 'Built-in sounds', plTracks: 'files',
+    plConfirmDelete: 'Delete this playlist? The files stay on this device.', plPlay: 'Play', plPause: 'Pause', plNowPlaying: 'Now playing',
+    studyingNow: 'What are you studying?',
+    planTitle: 'Study plan', planDesc: 'Pick your subjects and exam date. The app spreads the days.', planExam: 'Exam date', planSubjects: 'Subjects', planDaily: 'Study minutes per day',
+    planMake: 'Make the plan', planUpdate: 'Save changes', planNeedSubjects: 'Pick at least one subject', planNeedDate: 'Pick a future exam date',
+    planToday: 'Today', planNext: 'Coming days', planEdit: 'Edit plan', planClear: 'Delete plan', planClearConfirm: 'Delete your study plan?', planDone: 'Done', planStart: 'Start',
+    planDaysLeft: 'days to the exam', planProgress: 'done', planNothingToday: 'Nothing planned for today.', planOver: 'The exam date has passed. Make a new plan.', planSaved: 'Plan saved', planTomorrow: 'Tomorrow',
+    planOf: 'of', planMin: 'min', planTodayCard: 'Today\u2019s study', planAllDone: 'All done for today 👏',
+    reportTitle: 'Weekly report', reportDesc: 'Last 7 days', reportTotal: 'Total', reportSessions: 'Sessions', reportBestHour: 'Best focus hour', reportBySubject: 'By subject', reportNone: 'No sessions this week.',
+    cardShare: 'Share your achievement card', cardTitle: 'Your achievement card', cardShareBtn: 'Share', cardSaveBtn: 'Save image', cardToday: 'Focus today', cardWeek: 'Focus this week', cardStreak: 'day streak', cardSessions: 'sessions this week', cardOf: 'Achievements of', cardErr: 'Could not make the card', cardHour: 'h', cardMinW: 'min',
+    cdTitle: 'Countdown', cdSetup: 'Set up', cdSettingsTitle: 'Countdown widget', cdSettingsDesc: 'A countdown on the home page for something you are waiting for.', cdShow: 'Show countdown', cdShowNote: 'Appears on the home page.',
+    cdKindOcc: 'Islamic occasion', cdKindCustom: 'Pick a date', cdOccasion: 'Occasion', cdDate: 'Date', cdTime: 'Time', cdName: 'Name', cdNamePh: 'e.g. Eid', cdPosition: 'Widget position', cdPosTop: 'Top', cdPosMid: 'Below timer', cdPosBottom: 'Bottom', cdSize: 'Size', cdSmall: 'Small', cdMedium: 'Medium', cdLarge: 'Large',
+    cdDay: 'days', cdHour: 'hours', cdMin: 'min', cdSec: 'sec', cdPick: 'Pick a countdown date', cdToday: 'today', cdPassed: 'has passed', cdNoHijri: 'This browser has no Hijri calendar. Pick a date yourself.', cdDefaultName: 'the date', cdLeft: '', cdOn: 'until',
+    videoTitle: 'How the app works', videoOpen: 'Tour video', videoMissing: 'The video is not available right now. Try again later.', close: 'Close'
+  });
   const $ = (selector, root = document) => root.querySelector(selector);
   const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -135,7 +196,7 @@
   const durationFor = (mode, settings) => settings[mode] * 60_000;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true };
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, countdown: { ...CD_DEFAULT } };
   }
   function readState() {
     try {
@@ -143,6 +204,7 @@
       if (!saved || typeof saved !== 'object') return defaultState();
       const base = defaultState();
       const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: typeof saved.profile.age === 'string' ? saved.profile.age.slice(0,3) : '', email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', dob: typeof saved.profile.dob === 'string' ? saved.profile.dob.slice(0,10) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', dob: '', welcomed: false } };
+      value.playlists = saved.playlists; value.playlistTracks = saved.playlistTracks; value.autoPlaylist = saved.autoPlaylist; value.plMigrated = saved.plMigrated; value.studyPlan = saved.studyPlan; value.countdown = saved.countdown; fxNormalize(value);
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
@@ -167,8 +229,10 @@
     } catch { return defaultState(); }
   }
   let state = readState();
+  const SYNC_KEYS=['tasks','sessions','userSubjects','hiddenSubjects','studyNotes','playlists','autoPlaylist','studyPlan','countdown'];
+  let syncRef=null,syncUnsub=null,syncTimer=null,syncApplying=false,syncReady=false,syncLastRemote=0,syncLastHash='';
   let activeView = 'focus';
-  const VIEW_ORDER = ['focus','tasks','insights','muslim','settings'];
+  const VIEW_ORDER = ['focus','tasks','insights','ambience','muslim','settings'];
   let navIndicatorState = null;
   let taskPointerDrag = null;
   let modalOpen = false;
@@ -229,7 +293,7 @@
     ];
   }
   function subjectOptions() { return availableSubjects().map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join(''); }
-  function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} schedulePush(); }
   function openAudioDb() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
     if (!audioDbPromise) audioDbPromise = new Promise((resolve, reject) => {
@@ -335,6 +399,7 @@
         try { await storeAudioValue(customAudioPlaylist, 'ambience-playlist'); await deleteStoredAudio('custom-audio'); } catch {}
       }
       if (!customAudioPlaylist.length && state.settings.ambience === 'custom') { state.settings.ambience = 'none'; persist(); }
+      fxMigrateLibrary();
       customEffectRecords = { focusStart: focusStart?.blob instanceof Blob ? focusStart : null, focusEnd: focusEnd?.blob instanceof Blob ? focusEnd : null, longBreak: longBreak?.blob instanceof Blob ? longBreak : null, adhan: adhan?.blob instanceof Blob ? adhan : null, salawat: salawat?.blob instanceof Blob ? salawat : null };
       if (customAudioPlaylist.length || Object.values(customEffectRecords).some(Boolean) || !state.settings.adhanEnabled) render();
     } catch { customAudioPlaylist = []; customEffectRecords = { focusStart: null, focusEnd: null, longBreak: null, adhan: null, salawat: null }; render(); }
@@ -359,7 +424,7 @@
     sound.stopAmbience();
     if (customAudioElement) { customAudioElement.onended = null; customAudioElement.onerror = null; customAudioElement.pause(); try { customAudioElement.currentTime = 0; } catch {} customAudioElement.removeAttribute('src'); customAudioElement.load(); customAudioElement = null; }
     activeAmbienceTrackId = null;
-    state.ambiencePlaying = false;
+    state.ambiencePlaying = false; ambiencePaused = false;
   }
   async function saveSelectedAudio(file, kind = 'custom-audio') {
     if (!fileIsAudio(file)) { toast(t('invalidAudio')); return; }
@@ -384,7 +449,7 @@
       persist(); render(); toast(t('audioRemoved'));
     } catch { toast(t('audioSaveError')); }
   }
-  async function saveAmbienceFiles(files) {
+  async function saveAmbienceFiles(files, plId) {
     const validFiles = [...(files || [])].filter(fileIsAudio);
     if (!validFiles.length) { toast(t('invalidAudio')); return; }
     try {
@@ -393,6 +458,7 @@
       await storeAudioValue(nextPlaylist, 'ambience-playlist');
       try { await deleteStoredAudio('custom-audio'); } catch {}
       customAudioPlaylist = nextPlaylist;
+      if (plId && state.playlists.some(p => p.id === plId)) { state.playlistTracks[plId] = [...(state.playlistTracks[plId] || []), ...newTracks.map(x => x.id)]; if (ambienceQueuePl === plId) ambienceQueue = plTracks(plId); }
       state.settings.ambience = 'custom';
       persist(); render(); toast(t('playlistSaved'));
     } catch { toast(t('audioSaveError')); }
@@ -413,13 +479,14 @@
   async function playAmbienceTrack(id) {
     const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
     if (state.ambiencePlaying && state.settings.ambience === 'custom' && activeAmbienceTrackId === id) { stopAmbiencePlayback(); render(); return; }
-    stopAmbiencePlayback();
+    stopAmbiencePlayback(); ambienceQueue = null; ambienceQueuePl = null;
     state.settings.ambience = 'custom';
     persist();
     await startAmbienceTrack(index);
   }
   async function removeAmbienceTrack(id) {
     const index = customAudioPlaylist.findIndex(track => track.id === id); if (index < 0) return;
+    ambienceQueue = null; ambienceQueuePl = null;
     const wasPlaying = state.ambiencePlaying, activeWasRemoved = activeAmbienceTrackId === id;
     const [removed] = customAudioPlaylist.splice(index, 1);
     const oldUrl = customAudioUrls.get(id); if (oldUrl) URL.revokeObjectURL(oldUrl); customAudioUrls.delete(id);
@@ -432,6 +499,7 @@
     } catch { customAudioPlaylist.splice(index, 0, removed); toast(t('audioSaveError')); }
   }
   async function clearAmbiencePlaylist() {
+    ambienceQueue = null; ambienceQueuePl = null;
     const wasPlaying = state.ambiencePlaying && state.settings.ambience === 'custom';
     if (wasPlaying) stopAmbiencePlayback();
     for (const url of customAudioUrls.values()) URL.revokeObjectURL(url);
@@ -440,15 +508,16 @@
     try { await saveAmbiencePlaylist(); persist(); render(); toast(t('audioRemoved')); } catch { toast(t('audioSaveError')); }
   }
   async function startAmbienceTrack(index) {
-    if (!customAudioPlaylist.length || index < 0 || index >= customAudioPlaylist.length) { stopAmbiencePlayback(); render(); return; }
+    const queue = ambienceQueue || customAudioPlaylist;
+    if (!queue.length || index < 0 || index >= queue.length) { stopAmbiencePlayback(); render(); return; }
     if (state.settings.silent) { stopAmbiencePlayback(); render(); toast(t('silentOn')); return; }
-    const track = customAudioPlaylist[index], url = customAudioObjectUrl(track);
+    const track = queue[index], url = customAudioObjectUrl(track);
     if (!url) { toast(t('noAudioFile')); return; }
-    const player = customAudioElement || new Audio(); customAudioElement = player;
+    const player = customAudioElement || new Audio(); customAudioElement = player; ambiencePaused = false;
     player.pause(); player.onended = null; player.onerror = null; player.src = url; player.loop = false; player.volume = clamp(state.settings.volume * 2, 0, 1); player.muted = state.settings.silent; activeAmbienceTrackId = track.id;
     player.onended = () => {
       if (customAudioElement !== player || activeAmbienceTrackId !== track.id) return;
-      const nextIndex = nextAmbienceTrackIndex(track.id, customAudioPlaylist, state.settings.ambienceRepeat);
+      const nextIndex = ambienceQueue ? nextQueueIndex(track.id) : nextAmbienceTrackIndex(track.id, customAudioPlaylist, state.settings.ambienceRepeat);
       if (nextIndex >= 0) void startAmbienceTrack(nextIndex);
       else { stopAmbiencePlayback(); render(); }
     };
@@ -468,6 +537,7 @@
     if (state.settings.ambience === 'none') { toast(t('noAmbience')); return; }
     if (state.settings.ambience !== 'custom') { state.ambiencePlaying = sound.startAmbience(state.settings.ambience); render(); return; }
     if (!customAudioPlaylist.length) { toast(t('noAudioFile')); return; }
+    ambienceQueue = null; ambienceQueuePl = null;
     await startAmbienceTrack(0);
   }
   async function playEventSound(kind, fallback) {
@@ -637,8 +707,8 @@
     for (let ago = 6; ago >= 0; ago--) { const date = new Date(today); date.setDate(today.getDate() - ago); const key = localDateKey(date); out.push({ key, day: labels[date.getDay()], minutes: state.sessions.filter(item => item.date === key).reduce((sum,item) => sum + (Number(item.minutes)||0),0), today: ago === 0 }); } return out;
   }
   function header() {
-    const links = [['focus','timer',t('focus')],['tasks','list',t('tasks')],['insights','chart',t('insights')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]];
-    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon.svg" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">؟</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'التبديل إلى العربية'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
+    const links = [['focus','timer',t('focus')],['tasks','list',t('tasks')],['insights','chart',t('insights')],['ambience','music',t('musicNav')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]];
+    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon.svg" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">؟</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'التبديل إلى العربية'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
   }
   function pageHead(title, subtitle, showDate = true) {
     const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
@@ -654,18 +724,18 @@
     const cycle = Number(state.settings.rounds)||4, dots = Array.from({length:cycle},(_,i)=>`<span class="${i<state.timer.cycle?'done':''}"></span>`).join('');
     const greeting=state.profile.name?(isAr()?`أهلًا يا ${escapeHtml(state.profile.name)} 👋`:`Hey ${escapeHtml(state.profile.name)} 👋`):null;
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
-      <div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
+      ${countdownWidget('top')}<div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
         <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
-        ${renderClockFaceSwitch()}${renderBreakTickControl()}<div class="timer-body">${renderClockVisual(remaining,progress)}
+        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body">${renderClockVisual(remaining,progress)}
           <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
-      </section><aside class="right-column"><section class="panel today-card"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
-        <div class="quick-stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section></div>
-        <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):t('taskTotal')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div><section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>`;
+      </section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
+        ${planTodayCard()}<div class="quick-stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section></div>
+        <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):t('taskTotal')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div>${countdownWidget('middle')}<section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>${countdownWidget('bottom')}`;
   }
   function renderTasks() {
     const rows = state.tasks.map((task,index)=>`<div class="task-row ${task.done?'done':''}" data-task-id="${escapeHtml(task.id)}" style="--task-index:${Math.min(index,12)}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><div class="task-meta"><i class="priority ${escapeHtml(task.priority||'low')}"></i><span>${subjectName(task.subject)}</span><span>·</span><span>${task.done?t('completed'):t(task.priority||'low')}</span></div></div><div class="task-row-actions"><button class="task-drag-handle" type="button" data-task-drag="${escapeHtml(task.id)}" aria-label="${t('dragTask')}" title="${t('dragTask')}">${icon('grip')}</button><button class="delete-task" type="button" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
-    return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}<section class="panel content-panel"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':'tasks remaining'}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
+    return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}${renderPlanPanel()}<section class="panel content-panel"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':'tasks remaining'}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
   }
   function renderSubjectManager() {
     if (!subjectsModalOpen) return '';
@@ -681,7 +751,7 @@
     const grouped={}; for(const item of state.sessions) grouped[item.weekday]=(grouped[item.weekday]||0)+item.minutes;
     const best=Object.entries(grouped).sort((a,b)=>b[1]-a[1])[0], weekdayNames=isAr()?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     const rows=state.sessions.slice(0,12).map(item=>`<div class="history-row"><div class="history-left"><div class="history-symbol">${icon('timer')}</div><div class="history-copy"><strong>${subjectName(item.subject)} · ${t('focusSession')}</strong><span>${fmtMinutes(item.minutes)} · ${fmtDate(item.date,{month:'short',day:'numeric',year:'numeric'})}</span></div></div><span class="history-time">${fmtClock(item.completedAt)}</span></div>`).join('');
-    return `${pageHead(t('insightsTitle'),t('insightsDesc'),false)}<div class="summary-grid"><section class="panel summary-card"><div class="stat-top">${t('totalFocus')}${icon('timer')}</div><div class="stat-value">${fmtMinutes(total)}</div></section><section class="panel summary-card"><div class="stat-top">${t('completedSessions')}${icon('check')}</div><div class="stat-value">${state.sessions.length}</div></section><section class="panel summary-card"><div class="stat-top">${t('streak')}${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section><section class="panel summary-card"><div class="stat-top">${t('average')}${icon('chart')}</div><div class="stat-value">${fmtMinutes(average)}</div></section></div><div class="insights-grid"><section class="panel chart-card"><div class="card-title">${t('thisWeek')}</div><div class="card-subtitle">${isAr()?'إجمالي الوقت: ':'Total: '}${fmtMinutes(week.reduce((sum,day)=>sum+day.minutes,0))}</div><div class="chart">${week.map(day=>`<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar ${day.today?'today':''}" style="height:${Math.max(day.minutes?7:3,day.minutes/max*100)}%" title="${fmtMinutes(day.minutes)}"></div></div><span>${day.day}</span></div>`).join('')}</div></section><section class="panel streak-card"><div class="card-title">${t('bestDay')}</div><div class="streak-number">${best?escapeHtml(weekdayNames[best[0]]):'—'}</div><div class="streak-note">${best?fmtMinutes(best[1]):t('noHistory')}</div></section></div><section class="panel history-card"><div class="section-title-row"><div><h2>${t('history')}</h2><p>${state.sessions.length} ${t('completedSessions')}</p></div></div>${rows||`<div class="empty-state">${t('noHistory')}</div>`}</section>`;
+    return `${pageHead(t('insightsTitle'),t('insightsDesc'),false)}<div class="summary-grid"><section class="panel summary-card"><div class="stat-top">${t('totalFocus')}${icon('timer')}</div><div class="stat-value">${fmtMinutes(total)}</div></section><section class="panel summary-card"><div class="stat-top">${t('completedSessions')}${icon('check')}</div><div class="stat-value">${state.sessions.length}</div></section><section class="panel summary-card"><div class="stat-top">${t('streak')}${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':'days'}</small></div></section><section class="panel summary-card"><div class="stat-top">${t('average')}${icon('chart')}</div><div class="stat-value">${fmtMinutes(average)}</div></section></div><div class="insights-grid"><section class="panel chart-card"><div class="card-title">${t('thisWeek')}</div><div class="card-subtitle">${isAr()?'إجمالي الوقت: ':'Total: '}${fmtMinutes(week.reduce((sum,day)=>sum+day.minutes,0))}</div><div class="chart">${week.map(day=>`<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar ${day.today?'today':''}" style="height:${Math.max(day.minutes?7:3,day.minutes/max*100)}%" title="${fmtMinutes(day.minutes)}"></div></div><span>${day.day}</span></div>`).join('')}</div></section><section class="panel streak-card"><div class="card-title">${t('bestDay')}</div><div class="streak-number">${best?escapeHtml(weekdayNames[best[0]]):'—'}</div><div class="streak-note">${best?fmtMinutes(best[1]):t('noHistory')}</div></section></div>${renderReportPanel()}<section class="panel history-card"><div class="section-title-row"><div><h2>${t('history')}</h2><p>${state.sessions.length} ${t('completedSessions')}</p></div></div>${rows||`<div class="empty-state">${t('noHistory')}</div>`}</section>`;
   }
   function settingRow(label,note,control) { return `<div class="setting-row"><div><div class="setting-name">${label}</div>${note?`<div class="setting-note">${note}</div>`:''}</div>${control}</div>`; }
   function renderSettings() {
@@ -694,7 +764,7 @@
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span></div>${settingRow(t('silentMode'),t('silentNote'),`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><select class="select-field compact-select" data-setting="ambience">${ambience.map(([key,label])=>`<option value="${key}" ${s.ambience===key?'selected':''}>${label}</option>`).join('')}</select></div><div class="ambience-playlist-head"><div><strong>${t('ambiencePlaylist')}</strong><p>${t('ambiencePlaylistDesc')}</p></div><button class="solid-button" type="button" data-action="choose-audio">${icon('plus')}${t('addAudioFiles')}</button><input class="audio-file-input" id="custom-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('addAudioFiles')}"/></div><div class="playlist-track-list">${playlistRows||`<div class="playlist-empty">${t('noPlaylistTracks')}</div>`}</div>${settingRow(t('ambienceRepeat'),' ',`<input class="switch" data-setting="ambienceRepeat" type="checkbox" ${s.ambienceRepeat?'checked':''} aria-label="${t('ambienceRepeat')}"/>`)}${customAudioPlaylist.length?`<div class="playlist-footer"><span>${customAudioPlaylist.length} ${t('trackCount')}</span><button class="text-button" type="button" data-action="clear-ambience-playlist">${t('clearPlaylist')}</button></div>`:''}<div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${s.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(s.volume*200)}%</span></div></div><div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying?'pause':'play')}${state.ambiencePlaying?t('stopAmbience'):t('playAmbience')}</button></div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>
       <section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>
-      <section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section></div>`;
+      ${renderCountdownSettings()}<section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section></div>`;
   }
   function renderAlertSettings() {
     const effects=[['focusStart',t('focusStartSound')],['focusEnd',t('focusEndSound')],['longBreak',t('longBreakSound')]];
@@ -852,16 +922,26 @@
     if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found')return 'التسجيل بالإيميل لسه مش متفعّل، كلّم صاحب التطبيق';
     return 'حصلت مشكلة، جرّب تاني';
   }
+  function togglePassword(btn){
+    const wrap=btn.closest('.pw-field');if(!wrap)return;
+    const input=wrap.querySelector('input');if(!input)return;
+    const show=input.type==='password';
+    input.type=show?'text':'password';
+    btn.setAttribute('aria-pressed',show?'true':'false');
+    btn.setAttribute('aria-label',show?'إخفاء الباسورد':'إظهار الباسورد');
+    const use=btn.querySelector('use');
+    if(use)use.setAttribute('href',show?'#i-eye-off':'#i-eye');
+  }
   function authCard(inner){return `<div class="completion-overlay" data-gate="${authView}"><section class="completion-dialog welcome-dialog" role="dialog" aria-modal="true"><div class="completion-icon">${icon('spark')}</div>${inner}</section></div>`;}
   const AUTH_ERR='<p class="auth-error" role="alert" aria-live="assertive" style="color:#e58a8a;font-size:11px;min-height:16px;margin:0"></p>';
   const AUTH_NOTE='style="font-size:10px;color:#8a968d;margin:0;line-height:1.7"';
   function authGateHtml(){
     if(authView==='loading')return authCard(`<h2>FOCUS FLOW</h2><p>لحظة...</p>`);
     if(authView==='offline')return authCard(`<h2>مفيش اتصال</h2><p>محتاجين نت عشان نسجّل دخولك.</p><div class="welcome-actions"><button class="solid-button" type="button" data-auth="reload">جرّب تاني</button></div>`);
-    if(authView==='signup')return authCard(`<h2>أهلاً بيك في FOCUS FLOW</h2><p>اعمل حسابك عشان تبدأ</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="اسمك الكامل" aria-label="اسمك الكامل" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><p ${AUTH_NOTE}>هنستخدم إيميلك لتأكيد الحساب بس، وصاحب التطبيق يقدر يشوف اسمك وفئتك العمرية.</p><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="الباسورد (6 حروف على الأقل)" aria-label="الباسورد" autocomplete="new-password" dir="ltr"/><select class="select-field" name="ageRange" required aria-label="الفئة العمرية"><option value="" disabled selected>الفئة العمرية</option>${AGE_RANGES.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>${AUTH_ERR}<button class="solid-button" type="submit">إنشاء حساب</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">عندي حساب، تسجيل دخول</button></div>`);
+    if(authView==='signup')return authCard(`<h2>أهلاً بيك في FOCUS FLOW</h2><p>اعمل حسابك عشان تبدأ</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="اسمك الكامل" aria-label="اسمك الكامل" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><p ${AUTH_NOTE}>هنستخدم إيميلك لتأكيد الحساب بس، وصاحب التطبيق يقدر يشوف اسمك وفئتك العمرية.</p><div class="pw-field"><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="الباسورد (6 حروف على الأقل)" aria-label="الباسورد" autocomplete="new-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="إظهار الباسورد" aria-pressed="false">${icon('eye')}</button></div><select class="select-field" name="ageRange" required aria-label="الفئة العمرية"><option value="" disabled selected>الفئة العمرية</option>${AGE_RANGES.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>${AUTH_ERR}<button class="solid-button" type="submit">إنشاء حساب</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">عندي حساب، تسجيل دخول</button></div>`);
     if(authView==='reset')return authCard(`<h2>نسيت الباسورد</h2><p>اكتب إيميلك وهنبعتلك لينك تغيّر بيه الباسورد</p><form class="welcome-form" data-form="auth-reset"><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">ابعت اللينك</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">رجوع لتسجيل الدخول</button></div>`);
     if(authView==='verify')return authCard(`<h2>بعتنالك إيميل تأكيد</h2><p>بعتنالك إيميل تأكيد، افتحه واضغط على اللينك</p><p ${AUTH_NOTE} dir="ltr">${escapeHtml(authUser&&authUser.email||'')}</p><p ${AUTH_NOTE}>لو ما لقيتوش دوّر في الرسائل المزعجة (Spam).</p>${AUTH_ERR}<div class="welcome-actions"><button class="solid-button" type="button" data-auth="verified">أكدت الإيميل، دخّلني</button><button class="text-button" type="button" data-auth="resend">ابعت تاني</button><button class="text-button" type="button" data-auth="signout">استخدم إيميل تاني</button></div>`);
-    return authCard(`<h2>أهلاً بيك تاني</h2><p>سجّل دخولك عشان تكمل</p><form class="welcome-form" data-form="auth-signin"><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><input class="field" name="password" type="password" required placeholder="الباسورد" aria-label="الباسورد" autocomplete="current-password" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">تسجيل دخول</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-reset">نسيت الباسورد</button><button class="text-button" type="button" data-auth="go-signup">معنديش حساب، إنشاء حساب</button></div>`);
+    return authCard(`<h2>أهلاً بيك تاني</h2><p>سجّل دخولك عشان تكمل</p><form class="welcome-form" data-form="auth-signin"><input class="field" name="email" type="email" maxlength="120" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" autocomplete="email" dir="ltr"/><div class="pw-field"><input class="field" name="password" type="password" required placeholder="الباسورد" aria-label="الباسورد" autocomplete="current-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="إظهار الباسورد" aria-pressed="false">${icon('eye')}</button></div>${AUTH_ERR}<button class="solid-button" type="submit">تسجيل دخول</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-reset">نسيت الباسورد</button><button class="text-button" type="button" data-auth="go-signup">معنديش حساب، إنشاء حساب</button></div>`);
   }
   function setAuthView(v){authView=v;authForce=true;render();}
   function authMsg(msg,ok){const el=root.querySelector('.auth-error');if(el){el.textContent=msg||'';el.style.color=ok?'#65c98e':'#e58a8a';}else if(msg)toast(msg);}
@@ -885,6 +965,67 @@
     if(!state.profile.welcomed&&welcomeStep===0)welcomeStep=1;
     persist();render();
     ensureUserDoc(user);
+    startSync(user);
+  }
+  // ---------- cross-device sync ----------
+  function syncDeviceId(){let d=lsGet('ff.device');if(!d){d=Math.random().toString(36).slice(2,10);lsSet('ff.device',d);}return d;}
+  function syncPayload(){const out={};for(const k of SYNC_KEYS)out[k]=state[k];return out;}
+  function syncHash(obj){try{return JSON.stringify(obj);}catch(e){return '';}}
+  function stopSync(){
+    if(syncUnsub){try{syncUnsub();}catch(e){}syncUnsub=null;}
+    syncRef=null;syncReady=false;
+    if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}
+  }
+  function schedulePush(){
+    if(!syncRef||!syncReady||syncApplying)return;
+    if(syncTimer)clearTimeout(syncTimer);
+    syncTimer=setTimeout(()=>{syncTimer=null;pushSync();},1600);
+  }
+  function pushSync(){
+    if(!syncRef||!fbDb||!syncReady||syncApplying)return;
+    const payload=syncPayload(),hash=syncHash(payload);
+    if(hash===syncLastHash)return;
+    syncLastHash=hash;
+    const stamp=Date.now();
+    syncRef.set({sync:{...payload,updatedAt:stamp,device:syncDeviceId()}},{merge:true})
+      .catch(e=>{syncLastHash='';console.warn('sync push',e&&e.code);});
+  }
+  function applyRemote(remote){
+    if(!remote||typeof remote!=='object')return;
+    const stamp=Number(remote.updatedAt)||0;
+    if(stamp<=syncLastRemote)return;
+    syncLastRemote=stamp;
+    if(remote.device&&remote.device===syncDeviceId()){syncLastHash=syncHash(syncPayload());return;}
+    syncApplying=true;
+    for(const k of SYNC_KEYS)if(remote[k]!==undefined)state[k]=remote[k];
+    fxNormalize(state);
+    persist();
+    syncLastHash=syncHash(syncPayload());
+    syncApplying=false;
+    try{render();}catch(e){console.warn('sync render',e);}
+  }
+  function startSync(user){
+    if(!fbDb||!user)return;
+    stopSync();
+    try{
+      syncRef=fbDb.collection('users').doc(user.uid);
+      syncUnsub=syncRef.onSnapshot(snap=>{
+        const d=(snap.exists&&snap.data())||{};
+        const remote=d.sync&&typeof d.sync==='object'?d.sync:null;
+        if(!syncReady){
+          syncReady=true;
+          if(remote){
+            const local=syncPayload();
+            if((local.tasks&&local.tasks.length)||(local.sessions&&local.sessions.length)){
+              try{localStorage.setItem('ff.syncBackup',JSON.stringify({at:Date.now(),data:local}));}catch(e){}
+            }
+            applyRemote(remote);
+          }else{syncLastHash='';pushSync();}
+          return;
+        }
+        if(remote)applyRemote(remote);
+      },e=>console.warn('sync listen',e&&e.code));
+    }catch(e){console.warn('sync start',e);}
   }
   function initAuth(){
     if(typeof firebase==='undefined'||!firebase.initializeApp){
@@ -900,6 +1041,7 @@
     fbAuth.onAuthStateChanged(async user=>{
       authUser=user;
       if(!user){
+        stopSync();
         lsSet('ff.verifiedUid','');
         if(authView==='app'||authView==='loading'||authView==='verify'||authView==='offline')setAuthView('signin');
         return;
@@ -960,7 +1102,7 @@
     else if(a==='signout'){
       if(authBusy)return;
       try{if(fbAuth)await fbAuth.signOut();}catch(e){}
-      authUser=null;lsSet('ff.verifiedUid','');setAuthView('signin');
+      authUser=null;stopSync();lsSet('ff.verifiedUid','');setAuthView('signin');
     }else if(a==='resend'){
       if(!authUser){authMsg('سجّل دخول الأول');return;}
       try{await authUser.sendEmailVerification();authMsg('بعتنالك الإيميل تاني',true);}catch(e){authMsg(authErrorText(e));}
@@ -1284,8 +1426,8 @@
     root.classList.toggle('is-running',!!state.timer.running);
     root.classList.toggle('ff-fullscreen',fullscreenTimer);
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
-    document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=`${activeView==='focus'?'FOCUS FLOW':t(activeView==='muslim'?'muslimCorner':activeView)} — FOCUS FLOW`;
-    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
+    document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=`${activeView==='focus'?'FOCUS FLOW':t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView)} — FOCUS FLOW`;
+    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
     root.innerHTML=`${header()}<main>${body}${activeView==='settings'?renderAlertSettings():''}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${welcomeModal()}${fontModal()}${studioPanel()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     root.querySelector('.install-button')?.remove();
     updateClock();
@@ -1326,13 +1468,13 @@
   }
   function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},200);}
   function setMode(mode){if(!['focus','shortBreak','longBreak'].includes(mode))return;state.timer.running=false;state.timer.deadline=null;state.timer.mode=mode;state.timer.remainingMs=durationFor(mode,state.settings);lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();}
-  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus')void playEventSound('focusStart','start');else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
+  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus'){void playEventSound('focusStart','start');maybeAutoplayPlaylist();}else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
   function pauseTimer(){state.timer.remainingMs=currentRemaining();state.timer.deadline=null;state.timer.running=false;updateSalawatTimer();persist();render();startTicker();}
   function resetTimer(){state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=durationFor(state.timer.mode,state.settings);restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;if(!state.settings.silent)sound.playChime('click');updateSalawatTimer();persist();render();startTicker();}
   function skipTimer(){if(!state.settings.silent)sound.playChime('click');setMode(state.timer.mode==='focus'?'shortBreak':'focus');}
   function completeSession(){
     if(!state.timer.running)return;const finishedMode=state.timer.mode;state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=0;
-    if(finishedMode==='focus'){const now=new Date();state.sessions.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,date:localDateKey(now),completedAt:now.toISOString(),minutes:state.settings.focus,subject:'general',weekday:now.getDay()});state.timer.cycle=(Number(state.timer.cycle)+1)%Number(state.settings.rounds||4);state.timer.mode=state.timer.cycle===0?'longBreak':'shortBreak';}else state.timer.mode='focus';
+    if(finishedMode==='focus'){const now=new Date();state.sessions.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,date:localDateKey(now),completedAt:now.toISOString(),minutes:state.settings.focus,subject:currentStudySubject(),weekday:now.getDay()});state.timer.cycle=(Number(state.timer.cycle)+1)%Number(state.settings.rounds||4);state.timer.mode=state.timer.cycle===0?'longBreak':'shortBreak';}else state.timer.mode='focus';
     state.timer.remainingMs=durationFor(state.timer.mode,state.settings);modalKind=finishedMode;modalOpen=!state.settings.autoStart;if(finishedMode==='focus')void playEventSound('focusEnd','complete');else if(!state.settings.silent)sound.playChime('complete');restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();if(state.settings.autoStart)setTimeout(()=>{if(!state.timer.running&&!modalOpen){beginTimer();toast(t('nextAutoStarted'));}},650);
   }
   function toggleTask(id){const task=state.tasks.find(item=>item.id===id);if(!task)return;task.done=!task.done;persist();render();}
@@ -1376,15 +1518,444 @@
     clearStoredAudio().catch(()=>{});updateSalawatTimer();render();startTicker();toast(t('dataReset'));
   }
 
+  // ===== v50 additions: functions =====
+  const fmtNum = n => String(Math.round(n));
+  const fxId = p => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const fxEsc = escapeHtml;
+  function planOk(p) { return !!p && typeof p === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(p.exam || '')) && Array.isArray(p.subjects) && p.subjects.length > 0; }
+  function fxNormalize(s) {
+    if (!Array.isArray(s.playlists)) s.playlists = [];
+    s.playlists = s.playlists.filter(p => p && typeof p.id === 'string' && typeof p.name === 'string').map(p => ({ id: p.id, name: p.name.slice(0, 40) }));
+    if (!s.playlistTracks || typeof s.playlistTracks !== 'object' || Array.isArray(s.playlistTracks)) s.playlistTracks = {};
+    for (const k of Object.keys(s.playlistTracks)) if (!s.playlists.some(p => p.id === k) || !Array.isArray(s.playlistTracks[k])) delete s.playlistTracks[k];
+    if (typeof s.autoPlaylist !== 'string' || !s.playlists.some(p => p.id === s.autoPlaylist)) s.autoPlaylist = '';
+    s.plMigrated = !!s.plMigrated;
+    if (planOk(s.studyPlan)) {
+      const p = s.studyPlan;
+      s.studyPlan = { exam: p.exam, start: /^\d{4}-\d{2}-\d{2}$/.test(String(p.start || '')) ? p.start : localDateKey(), subjects: p.subjects.filter(x => typeof x === 'string'), daily: clamp(Number(p.daily) || 120, 30, 480), done: p.done && typeof p.done === 'object' && !Array.isArray(p.done) ? p.done : {} };
+    } else s.studyPlan = null;
+    const c = { ...CD_DEFAULT, ...(s.countdown && typeof s.countdown === 'object' ? s.countdown : {}) };
+    c.enabled = !!c.enabled;
+    if (!['occasion', 'custom'].includes(c.kind)) c.kind = 'occasion';
+    if (!OCCASIONS.some(o => o.id === c.occasion)) c.occasion = 'fitr';
+    c.date = /^\d{4}-\d{2}-\d{2}$/.test(String(c.date)) ? c.date : '';
+    c.time = /^\d{2}:\d{2}$/.test(String(c.time)) ? c.time : '00:00';
+    c.name = typeof c.name === 'string' ? c.name.slice(0, 40) : '';
+    if (!['top', 'middle', 'bottom'].includes(c.position)) c.position = 'middle';
+    if (!['small', 'medium', 'large'].includes(c.size)) c.size = 'medium';
+    s.countdown = c;
+    if (s.settings) { if (typeof s.settings.studySubject !== 'string') s.settings.studySubject = 'general'; s.settings.shuffle = !!s.settings.shuffle; }
+  }
+  function fxMigrateLibrary() {
+    if (state.plMigrated) return;
+    state.plMigrated = true;
+    if (customAudioPlaylist.length && !state.playlists.length) {
+      state.playlists.push({ id: 'pl-default', name: t('plDefaultName') });
+      state.playlistTracks['pl-default'] = customAudioPlaylist.map(x => x.id);
+    }
+    persist();
+  }
+
+  // ---------- playlists ----------
+  function plTracks(id) {
+    const ids = state.playlistTracks[id] || [];
+    return ids.map(i => customAudioPlaylist.find(tr => tr.id === i)).filter(Boolean);
+  }
+  function currentPlaylist() {
+    if (!state.playlists.some(p => p.id === selectedPlaylist)) selectedPlaylist = state.playlists[0]?.id || '';
+    return state.playlists.find(p => p.id === selectedPlaylist) || null;
+  }
+  function nextQueueIndex(curId) {
+    const q = ambienceQueue; if (!q || !q.length) return -1;
+    const cur = q.findIndex(x => x.id === curId);
+    if (state.settings.shuffle && q.length > 1) { let n; do { n = Math.floor(Math.random() * q.length); } while (n === cur); return n; }
+    return (cur + 1) % q.length;
+  }
+  async function playPlaylist(id, startId) {
+    const list = plTracks(id);
+    if (!list.length) { toast(t('plEmpty')); return; }
+    if (state.settings.silent) { toast(t('silentOn')); return; }
+    stopAmbiencePlayback();
+    ambienceQueue = list; ambienceQueuePl = id; state.settings.ambience = 'custom'; persist();
+    let idx = startId ? list.findIndex(x => x.id === startId) : (state.settings.shuffle ? Math.floor(Math.random() * list.length) : 0);
+    if (idx < 0) idx = 0;
+    await startAmbienceTrack(idx);
+  }
+  function plIsActive(id) { return ambienceQueuePl === id && !!customAudioElement; }
+  function togglePlaylistPlay(id) {
+    if (plIsActive(id) && state.ambiencePlaying) { customAudioElement.pause(); state.ambiencePlaying = false; ambiencePaused = true; render(); return; }
+    if (plIsActive(id) && ambiencePaused) { customAudioElement.play().then(() => { state.ambiencePlaying = true; ambiencePaused = false; render(); }).catch(() => { toast(t('audioPlayError')); }); return; }
+    void playPlaylist(id);
+  }
+  function skipPlaylist(id) {
+    if (!plIsActive(id) || !activeAmbienceTrackId) { void playPlaylist(id); return; }
+    const n = nextQueueIndex(activeAmbienceTrackId); if (n >= 0) { ambiencePaused = false; void startAmbienceTrack(n); }
+  }
+  function maybeAutoplayPlaylist() {
+    const id = state.autoPlaylist;
+    if (!id || state.settings.silent || state.ambiencePlaying || ambiencePaused) return;
+    if (!state.playlists.some(p => p.id === id) || !plTracks(id).length) return;
+    void playPlaylist(id);
+  }
+  async function movePlTrack(plId, id, targetId, after) {
+    const list = state.playlistTracks[plId]; if (!list || id === targetId) return;
+    const from = list.indexOf(id); if (from < 0) return;
+    list.splice(from, 1);
+    const ti = list.indexOf(targetId);
+    if (ti < 0) { list.splice(from, 0, id); return; }
+    list.splice(ti + (after ? 1 : 0), 0, id);
+    if (ambienceQueuePl === plId) ambienceQueue = plTracks(plId);
+    persist(); render();
+  }
+  function presetPlay(key) {
+    stopAmbiencePlayback(); ambienceQueue = null; ambienceQueuePl = null;
+    state.settings.ambience = key;
+    if (key !== 'none') { if (state.settings.silent) toast(t('silentOn')); else state.ambiencePlaying = sound.startAmbience(key); }
+    persist(); render();
+  }
+  function renderAmbience() {
+    const cur = currentPlaylist();
+    const chips = state.playlists.map(p => `<button type="button" class="scene-option plchip ${cur && cur.id === p.id ? 'active' : ''}" data-fx="pl-select" data-id="${fxEsc(p.id)}">${fxEsc(p.name)}<small>${plTracks(p.id).length}</small></button>`).join('');
+    const presets = [['none', t('noAmbience')], ['rain', t('rainSound')], ['fire', t('fireSound')], ['wind', t('windSound')], ['noise', t('noiseSound')]];
+    const presetBtns = presets.map(([k, label]) => `<button type="button" class="scene-option ${state.settings.ambience === k && (k === 'none' || (state.ambiencePlaying && !customAudioElement)) ? 'active' : ''}" data-fx="preset" data-key="${k}">${label}</button>`).join('');
+    let panel = '';
+    if (cur) {
+      const list = plTracks(cur.id), active = plIsActive(cur.id), playing = active && state.ambiencePlaying;
+      const rows = list.map((track, i) => `<div class="playlist-track ${active && activeAmbienceTrackId === track.id ? 'playing' : ''}" data-playlist-track-id="${fxEsc(track.id)}" style="--task-index:${Math.min(i, 12)}"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(track.name || t('playlistTrack'))}</strong><small>${active && activeAmbienceTrackId === track.id ? t('plNowPlaying') : t('playlistTrack')}</small></div><div class="playlist-track-actions"><button class="task-drag-handle playlist-drag-handle" type="button" data-pl-drag="${fxEsc(track.id)}" aria-label="${t('dragTrack')}" title="${t('dragTrack')}">${icon('grip')}</button><button class="playlist-play-button" type="button" data-fx="pl-track-play" data-id="${fxEsc(track.id)}" aria-label="${t('playTrack')}" title="${t('playTrack')}">${icon(active && playing && activeAmbienceTrackId === track.id ? 'pause' : 'play')}</button><button class="delete-task" type="button" data-fx="pl-track-remove" data-id="${fxEsc(track.id)}" aria-label="${t('plRemoveTrack')}" title="${t('plRemoveTrack')}">${icon('close')}</button></div></div>`).join('');
+      const inPl = new Set(state.playlistTracks[cur.id] || []);
+      const lib = customAudioPlaylist.filter(x => !inPl.has(x.id));
+      const libRow = lib.length ? `<div class="pl-lib-row"><select class="select-field" data-fx-lib>${lib.map(x => `<option value="${fxEsc(x.id)}">${fxEsc(x.name || t('playlistTrack'))}</option>`).join('')}</select><button class="solid-button" type="button" data-fx="pl-lib-add">${icon('plus')}${t('plAddLibBtn')}</button></div>` : '';
+      const head = playlistRenaming
+        ? `<form class="pl-rename" data-form="pl-rename"><input class="field" name="plname" maxlength="30" required value="${fxEsc(cur.name)}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${t('plSave')}</button></form>`
+        : `<div class="pl-title"><h2>${fxEsc(cur.name)}</h2><div class="pl-title-actions"><button class="text-button" type="button" data-fx="pl-rename">${t('plRename')}</button><button class="text-button pl-del" type="button" data-fx="pl-delete">${t('plDelete')}</button></div></div>`;
+      panel = `<section class="panel content-panel pl-panel">${head}<div class="pl-controls"><button class="primary-control pl-main" type="button" data-fx="pl-play" data-id="${fxEsc(cur.id)}">${icon(playing ? 'pause' : 'play')}<span>${playing ? t('plPause') : t('plPlay')}</span></button><button class="secondary-control" type="button" data-fx="pl-skip" data-id="${fxEsc(cur.id)}" aria-label="${t('plSkip')}" title="${t('plSkip')}">${icon('skip')}</button><button class="secondary-control ${state.settings.shuffle ? 'on' : ''}" type="button" data-fx="shuffle" aria-pressed="${!!state.settings.shuffle}" aria-label="${t('plShuffle')}" title="${t('plShuffle')}">${icon('shuffle')}</button></div>${settingRow(t('plAutoplay'), t('plAutoplayNote'), `<input class="switch" data-fx-auto="${fxEsc(cur.id)}" type="checkbox" ${state.autoPlaylist === cur.id ? 'checked' : ''} aria-label="${t('plAutoplay')}"/>`)}<div class="playlist-track-list pl-tracks">${rows || `<div class="playlist-empty">${customAudioPlaylist.length || list.length ? t('plEmpty') : t('plMissingHere')}</div>`}</div><div class="pl-add"><button class="solid-button" type="button" data-fx="pl-add-files">${icon('plus')}${t('plAddFiles')}</button><input class="audio-file-input" id="pl-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('plAddFiles')}"/></div>${libRow}<p class="pl-note">${t('plLocalNote')}</p></section>`;
+    }
+    return `${pageHead(t('musicTitle'), t('musicDesc'), false)}<section class="panel content-panel pl-list-panel"><div class="section-title-row"><div><h2>${t('plNew')}</h2></div><span class="card-icon">${icon('music')}</span></div><form class="pl-create" data-form="pl-create"><input class="field" name="plname" maxlength="30" required placeholder="${t('plNamePh')}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${icon('plus')}${t('plCreate')}</button></form><div class="pl-chips">${chips || `<div class="playlist-empty">${t('plNone')}</div>`}</div></section>${panel}<section class="panel content-panel pl-presets"><div class="section-title-row"><div><h2>${t('plPresets')}</h2></div><span class="card-icon">${icon('sound')}</span></div><div class="color-scenes">${presetBtns}</div><div class="setting-row"><div class="setting-name">${t('volume')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${state.settings.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(state.settings.volume * 200)}%</span></div></div></section>`;
+  }
+
+  // ---------- study plan ----------
+  function keyToDate(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+  function planSubjectChoices() { return availableSubjects().filter(([id]) => id !== 'none' && id !== 'general'); }
+  function planSchedule() {
+    const p = state.studyPlan; if (!planOk(p)) return null;
+    const valid = new Set(availableSubjects().map(([id]) => id));
+    const ids = p.subjects.filter(id => valid.has(id)); if (!ids.length) return null;
+    const start = keyToDate(p.start), exam = keyToDate(p.exam);
+    const N = clamp(Math.round(p.daily / 45), 1, ids.length), per = Math.max(10, Math.round(p.daily / N / 5) * 5);
+    const days = []; let i = 0;
+    for (const d = new Date(start); d < exam && i < 500; d.setDate(d.getDate() + 1), i++) {
+      const key = localDateKey(d), items = [];
+      for (let k = 0; k < N; k++) { const sub = ids[(i * N + k) % ids.length]; items.push({ key: `${key}|${sub}`, date: key, subject: sub, minutes: per }); }
+      days.push({ date: key, items });
+    }
+    return { days, ids };
+  }
+  function studiedMinutes(date, subject) { return state.sessions.filter(s => s.date === date && s.subject === subject).reduce((a, s) => a + (Number(s.minutes) || 0), 0); }
+  function planItemState(item) { const studied = studiedMinutes(item.date, item.subject); return { studied, done: !!(state.studyPlan.done && state.studyPlan.done[item.key]) || studied >= item.minutes }; }
+  function planToday() { const sch = planSchedule(); if (!sch) return null; const day = sch.days.find(d => d.date === localDateKey()); return day ? { sch, day } : null; }
+  function planTodayCard() {
+    const pt = planToday(); if (!pt) return '';
+    const rows = pt.day.items.map(it => { const st = planItemState(it); return `<div class="plan-mini-row ${st.done ? 'done' : ''}"><span class="plan-mini-dot">${st.done ? icon('check') : ''}</span><strong>${subjectName(it.subject)}</strong><small>${it.minutes} ${t('planMin')}</small></div>`; }).join('');
+    const all = pt.day.items.every(it => planItemState(it).done);
+    return `<section class="panel plan-mini"><div class="card-head"><div><div class="card-title">${t('planTodayCard')}</div>${all ? `<div class="card-subtitle">${t('planAllDone')}</div>` : ''}</div><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('planTitle')}">${icon('arrow')}</button></div>${rows}</section>`;
+  }
+  function renderPlanPanel() {
+    const p = state.studyPlan, sch = planSchedule();
+    const form = () => {
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const max = new Date(); max.setDate(max.getDate() + 400);
+      const chosen = new Set(planOk(p) ? p.subjects : []);
+      const chips = planSubjectChoices().map(([id, name]) => `<label class="plan-chip"><input type="checkbox" name="sub" value="${fxEsc(id)}" ${chosen.has(id) ? 'checked' : ''}/><span>${fxEsc(name)}</span></label>`).join('');
+      const dailyVals = [60, 90, 120, 150, 180, 240], dv = planOk(p) ? p.daily : 120;
+      return `<form class="plan-form" data-form="study-plan"><label class="plan-field"><span>${t('planExam')}</span><input class="field" type="date" name="exam" required min="${localDateKey(tomorrow)}" max="${localDateKey(max)}" value="${planOk(p) ? p.exam : ''}"/></label><div class="plan-field"><span>${t('planSubjects')}</span><div class="plan-chips">${chips}</div></div><label class="plan-field"><span>${t('planDaily')}</span><select class="select-field" name="daily">${dailyVals.map(v => `<option value="${v}" ${v === dv ? 'selected' : ''}>${v}</option>`).join('')}</select></label><div class="plan-form-actions"><button class="solid-button" type="submit">${icon('check')}${planOk(p) ? t('planUpdate') : t('planMake')}</button>${planOk(p) ? `<button class="text-button" type="button" data-fx="plan-cancel">${t('close')}</button>` : ''}</div></form>`;
+    };
+    let body;
+    if (!planOk(p) || planEditing) body = form();
+    else if (!sch || !sch.days.length) body = `<div class="empty-state plan-empty">${t('planOver')}</div><div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button></div>`;
+    else {
+      const today = localDateKey();
+      let total = 0, done = 0;
+      for (const d of sch.days) for (const it of d.items) { if (d.date <= today) { total++; if (planItemState(it).done) done++; } }
+      const allTotal = sch.days.reduce((a, d) => a + d.items.length, 0);
+      const allDone = sch.days.reduce((a, d) => a + d.items.filter(it => planItemState(it).done).length, 0);
+      const pct = allTotal ? Math.round(allDone / allTotal * 100) : 0;
+      const daysLeft = Math.max(0, Math.round((keyToDate(p.exam) - keyToDate(today)) / 86400000));
+      const day = sch.days.find(d => d.date === today);
+      const todayRows = day ? day.items.map(it => { const st = planItemState(it), w = clamp(st.studied / it.minutes * 100, 0, 100); return `<div class="plan-item ${st.done ? 'done' : ''}"><button class="task-check ${st.done ? 'done' : ''}" type="button" data-fx="plan-tick" data-key="${fxEsc(it.key)}" aria-pressed="${st.done}" aria-label="${t('planDone')}">${st.done ? icon('check') : ''}</button><div class="plan-item-copy"><strong>${subjectName(it.subject)}</strong><small>${fmtNum(Math.min(st.studied, 9999))} ${t('planOf')} ${it.minutes} ${t('planMin')}</small><div class="goal-track"><span style="width:${w}%"></span></div></div><button class="solid-button plan-start" type="button" data-fx="plan-start" data-sub="${fxEsc(it.subject)}">${icon('play')}${t('planStart')}</button></div>`; }).join('') : `<div class="playlist-empty">${t('planNothingToday')}</div>`;
+      const up = sch.days.filter(d => d.date > today).slice(0, 4).map((d, i) => `<div class="plan-up-row"><span>${i === 0 && d.date === localDateKey(new Date(Date.now() + 86400000)) ? t('planTomorrow') : fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span><strong>${d.items.map(it => subjectName(it.subject)).join(isAr() ? '، ' : ', ')}</strong></div>`).join('');
+      body = `<div class="plan-summary"><div><strong>${daysLeft}</strong><span>${t('planDaysLeft')}</span></div><div><strong>${pct}%</strong><span>${t('planProgress')} (${allDone}/${allTotal})</span></div></div><div class="goal-track plan-total"><span style="width:${pct}%"></span></div><h3 class="plan-sub">${t('planToday')}</h3>${todayRows}${up ? `<h3 class="plan-sub">${t('planNext')}</h3>${up}` : ''}<div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button></div>`;
+    }
+    return `<section class="panel content-panel plan-panel"><div class="section-title-row"><div><h2>${t('planTitle')}</h2><p>${t('planDesc')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${body}</section>`;
+  }
+  function currentStudySubject() {
+    const id = state.settings.studySubject || 'general';
+    return id === 'general' || availableSubjects().some(([s]) => s === id && s !== 'none') ? id : 'general';
+  }
+  function subjectPicker() {
+    if (state.timer.mode !== 'focus') return '';
+    const cur = currentStudySubject();
+    const ids = availableSubjects().filter(([id]) => id !== 'none');
+    if (!ids.some(([id]) => id === 'general')) ids.unshift(['general', SUBJECTS[state.settings.lang].general]);
+    return `<label class="subject-pick"><span>${t('studyingNow')}</span><select class="select-field" data-fx-subject>${ids.map(([id, n]) => `<option value="${fxEsc(id)}" ${id === cur ? 'selected' : ''}>${fxEsc(n)}</option>`).join('')}</select></label>`;
+  }
+
+  // ---------- weekly report ----------
+  function weeklyReport() {
+    const keys = new Set(lastSevenDays().map(d => d.key));
+    const sess = state.sessions.filter(s => keys.has(s.date));
+    const bySub = {}, hours = new Array(24).fill(0); let total = 0;
+    for (const s of sess) {
+      const m = Number(s.minutes) || 0; total += m;
+      const sub = s.subject || 'none'; bySub[sub] = (bySub[sub] || 0) + m;
+      const end = new Date(s.completedAt);
+      if (!isNaN(end)) {
+        let cur = end.getTime() - m * 60000, rem = m;
+        while (rem > 0.01) {
+          const dt = new Date(cur), nh = new Date(cur); nh.setHours(dt.getHours() + 1, 0, 0, 0);
+          const chunk = Math.min(rem, Math.max(0.01, (nh - dt) / 60000));
+          hours[dt.getHours()] += chunk; rem -= chunk; cur += chunk * 60000;
+        }
+      }
+    }
+    let bestH = -1, bm = 0; hours.forEach((v, h) => { if (v > bm + 0.001) { bm = v; bestH = h; } });
+    return { total, count: sess.length, subjects: Object.entries(bySub).sort((a, b) => b[1] - a[1]), bestH, bestMin: bm };
+  }
+  function fmtHourRange(h) {
+    const f = new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', { hour: 'numeric' });
+    return `${f.format(new Date(2000, 0, 1, h))} - ${f.format(new Date(2000, 0, 1, (h + 1) % 24))}`;
+  }
+  function renderReportPanel() {
+    const r = weeklyReport(), max = Math.max(1, ...r.subjects.map(x => x[1]));
+    const rows = r.subjects.map(([id, m]) => `<div class="report-row"><div class="report-row-top"><span>${subjectName(id)}</span><strong>${fmtMinutes(m)}</strong></div><div class="goal-track"><span style="width:${Math.max(4, m / max * 100)}%"></span></div></div>`).join('');
+    return `<section class="panel content-panel report-card"><div class="section-title-row"><div><h2>${t('reportTitle')}</h2><p>${t('reportDesc')}</p></div><span class="card-icon">${icon('chart')}</span></div><div class="report-stats"><div><span>${t('reportTotal')}</span><strong>${fmtMinutes(r.total)}</strong></div><div><span>${t('reportSessions')}</span><strong>${r.count}</strong></div><div><span>${t('reportBestHour')}</span><strong>${r.bestH >= 0 ? fmtHourRange(r.bestH) : '—'}</strong></div></div><h3 class="plan-sub">${t('reportBySubject')}</h3>${rows || `<div class="playlist-empty">${t('reportNone')}</div>`}<button class="solid-button report-share" type="button" data-fx="card-open">${icon('share')}${t('cardShare')}</button></section>`;
+  }
+
+  // ---------- achievement card ----------
+  function loadImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+  function cardHours(min) { min = Math.round(min); if (min < 60) return `${min} ${t('cardMinW')}`; const h = Math.round(min / 6) / 10; return `${String(h).replace(/\.0$/, '')} ${t('cardHour')}`; }
+  async function makeCardBlob() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), rtl = isAr(); x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'center';
+    const font = (px, w = '700') => `${w} ${px}px Tahoma, "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", sans-serif`;
+    const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#12201a'); g.addColorStop(1, '#0b100e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W / 2, 260, 20, W / 2, 260, 620); glow.addColorStop(0, 'rgba(101,201,142,.24)'); glow.addColorStop(1, 'rgba(101,201,142,0)'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    rr(34, 34, W - 68, H - 68, 56); x.strokeStyle = 'rgba(223,184,91,.55)'; x.lineWidth = 3; x.stroke();
+    const th = state.settings.theme || {}, gold = th.accent || '#dfb85b', green = th.accent2 || '#65c98e';
+    const logo = await loadImg('./icon-192.png');
+    if (logo) { x.save(); rr(W / 2 - 80, 78, 160, 160, 38); x.clip(); x.drawImage(logo, W / 2 - 80, 78, 160, 160); x.restore(); }
+    x.fillStyle = '#ecf0e9'; x.font = font(66, '800'); x.direction = 'ltr'; x.fillText('FOCUS FLOW', W / 2, 330); x.direction = rtl ? 'rtl' : 'ltr';
+    x.fillStyle = '#89958d'; x.font = font(34, '500'); const nm = (state.profile.name || '').trim();
+    x.fillText(nm ? `${t('cardOf')} ${nm}` : t('cardTitle'), W / 2, 392);
+    const week = lastSevenDays(), weekMin = week.reduce((a, d) => a + d.minutes, 0), keys = new Set(week.map(d => d.key)), weekSessions = state.sessions.filter(s => keys.has(s.date)).length;
+    const panel = (py, h, label, value, color) => { rr(90, py, W - 180, h, 40); x.fillStyle = 'rgba(255,255,255,.045)'; x.fill(); x.strokeStyle = 'rgba(234,241,233,.10)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#9aa69d'; x.font = font(30, '500'); x.fillText(label, W / 2, py + 62); x.fillStyle = color; x.font = font(104, '800'); x.fillText(value, W / 2, py + h - 38); };
+    panel(450, 220, t('cardToday'), cardHours(todayMinutes()), gold);
+    panel(696, 220, t('cardWeek'), cardHours(weekMin), green);
+    const box = (px, label, value) => { rr(px, 942, 435, 220, 40); x.fillStyle = 'rgba(255,255,255,.045)'; x.fill(); x.strokeStyle = 'rgba(234,241,233,.10)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#ecf0e9'; x.font = font(92, '800'); x.fillText(value, px + 217, 1070); x.fillStyle = '#9aa69d'; x.font = font(28, '500'); x.fillText(label, px + 217, 1128); };
+    box(90, t('cardStreak'), String(streakDays())); box(555, t('cardSessions'), String(weekSessions));
+    x.fillStyle = '#89958d'; x.font = font(28, '500'); x.fillText(new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()), W / 2, 1236);
+    x.direction = 'ltr'; x.font = font(24, '500'); x.fillStyle = '#6e7b72'; x.fillText('hesham3182.github.io/focus-flow-', W / 2, 1284);
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+  }
+  async function openCard() {
+    try {
+      const blob = await makeCardBlob(); closeFxModal();
+      cardBlob = blob; cardUrl = URL.createObjectURL(blob);
+      document.body.insertAdjacentHTML('beforeend', `<div class="subject-manager-overlay fx-modal" id="fx-modal" data-fx="modal-backdrop"><section class="subject-manager-dialog card-dialog" role="dialog" aria-modal="true" aria-label="${t('cardTitle')}"><div class="subject-manager-header"><div><h2>${t('cardTitle')}</h2></div><button class="secondary-control subject-manager-close" type="button" data-fx="modal-close" aria-label="${t('close')}">${icon('close')}</button></div><img class="card-preview" src="${cardUrl}" alt="${t('cardTitle')}"/><div class="card-actions"><button class="solid-button" type="button" data-fx="card-share">${icon('share')}${t('cardShareBtn')}</button><button class="solid-button" type="button" data-fx="card-save">${icon('download')}${t('cardSaveBtn')}</button></div></section></div>`);
+    } catch { toast(t('cardErr')); }
+  }
+  function saveCard() { if (!cardUrl) return; const a = document.createElement('a'); a.href = cardUrl; a.download = `focus-flow-${localDateKey()}.png`; document.body.appendChild(a); a.click(); a.remove(); }
+  async function shareCard() {
+    if (!cardBlob) return;
+    try {
+      const file = new File([cardBlob], `focus-flow-${localDateKey()}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'FOCUS FLOW' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    saveCard();
+  }
+  function closeFxModal() {
+    const m = document.getElementById('fx-modal'); if (m) { const v = m.querySelector('video'); if (v) { try { v.pause(); } catch {} v.removeAttribute('src'); v.load(); } m.remove(); }
+    if (cardUrl) { URL.revokeObjectURL(cardUrl); cardUrl = ''; cardBlob = null; }
+  }
+
+  // ---------- tour video (one per view, falls back to the general tour) ----------
+  const TOUR_VIDEOS = { focus: './tour-focus.mp4', tasks: './tour-tasks.mp4', insights: './tour-insights.mp4', muslim: './tour-muslim.mp4', settings: './tour-settings.mp4', ambience: './tour-ambience.mp4' };
+  const TOUR_FALLBACK = './tour.mp4';
+  function openTourVideo() {
+    closeFxModal();
+    const own = TOUR_VIDEOS[activeView] || TOUR_FALLBACK;
+    document.body.insertAdjacentHTML('beforeend', `<div class="subject-manager-overlay fx-modal" id="fx-modal" data-fx="modal-backdrop"><section class="subject-manager-dialog video-dialog" role="dialog" aria-modal="true" aria-label="${t('videoTitle')}"><div class="subject-manager-header"><div><h2>${t('videoTitle')}</h2></div><button class="secondary-control subject-manager-close" type="button" data-fx="modal-close" aria-label="${t('close')}">${icon('close')}</button></div><div class="video-box"><video class="tour-video" controls playsinline preload="metadata"></video><p class="video-fail" hidden>${t('videoMissing')}</p></div></section></div>`);
+    const modal = document.getElementById('fx-modal'), v = modal.querySelector('video'), fail = modal.querySelector('.video-fail');
+    let step = 0; const chain = own === TOUR_FALLBACK ? [TOUR_FALLBACK] : [own, TOUR_FALLBACK];
+    const tryNext = () => {
+      if (step >= chain.length) { try { v.pause(); } catch {} v.removeAttribute('src'); v.hidden = true; fail.hidden = false; return; }
+      v.src = chain[step++]; v.load();
+    };
+    v.addEventListener('error', tryNext);
+    tryNext();
+  }
+
+  // ---------- countdown ----------
+  let occCache = null, hijriFmt;
+  function hijriParts(date) {
+    if (hijriFmt === undefined) {
+      hijriFmt = null;
+      for (const cal of ['islamic-umalqura', 'islamic-civil']) {
+        try { const f = new Intl.DateTimeFormat(`en-u-ca-${cal}-nu-latn`, { day: 'numeric', month: 'numeric' }); if (f.resolvedOptions().calendar.startsWith('islamic')) { hijriFmt = f; break; } } catch {}
+      }
+    }
+    if (!hijriFmt) return null;
+    const p = hijriFmt.formatToParts(date); const o = {};
+    for (const x of p) if (x.type === 'day' || x.type === 'month') o[x.type] = Number(x.value);
+    return o.day && o.month ? o : null;
+  }
+  function occasionDates() {
+    const today = localDateKey();
+    if (occCache && occCache.key === today) return occCache.map;
+    const map = {};
+    if (hijriParts(new Date())) {
+      const base = new Date(); base.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 390; i++) {
+        const day = new Date(base); day.setDate(base.getDate() + i);
+        const h = hijriParts(day); if (!h) continue;
+        for (const o of OCCASIONS) if (!map[o.id] && o.m === h.month && o.d === h.day) map[o.id] = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 0, 0);
+      }
+    }
+    occCache = { key: today, map };
+    return map;
+  }
+  const occName = o => isAr() ? o.ar : o.en;
+  function cdTarget() {
+    const c = state.countdown; let at = null, name = (c.name || '').trim();
+    if (c.kind === 'occasion') {
+      const o = OCCASIONS.find(x => x.id === c.occasion), d = occasionDates()[c.occasion];
+      if (!o || !d) return null; at = d; if (!name) name = occName(o);
+    } else {
+      if (!c.date) return null;
+      const [y, m, d] = c.date.split('-').map(Number), [hh, mm] = (c.time || '00:00').split(':').map(Number);
+      at = new Date(y, m - 1, d, hh || 0, mm || 0, 0); if (!name) name = t('cdDefaultName');
+    }
+    return { at, name };
+  }
+  function cdParts(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 }; }
+  function cdSentence(tg) {
+    const ms = tg.at.getTime() - Date.now(), p = cdParts(ms);
+    if (ms <= 0) return (tg.at.toDateString() === new Date().toDateString()) ? `${tg.name} ${t('cdToday')}` : `${tg.name} ${t('cdPassed')}`;
+    const two = n => String(n).padStart(2, '0');
+    if (isAr()) {
+      if (p.d >= 1) { const w = p.d === 1 ? 'يوم' : p.d === 2 ? 'يومين' : p.d <= 10 ? `${p.d} أيام` : `${p.d} يوم`; return `باقي ${w} على ${tg.name}`; }
+      return `باقي ${two(p.h)}:${two(p.m)}:${two(p.s)} على ${tg.name}`;
+    }
+    if (p.d >= 1) return `${p.d} ${p.d === 1 ? 'day' : 'days'} until ${tg.name}`;
+    return `${two(p.h)}:${two(p.m)}:${two(p.s)} until ${tg.name}`;
+  }
+  function countdownWidget(pos) {
+    const c = state.countdown; if (!c.enabled || c.position !== pos) return '';
+    const tg = cdTarget(), size = c.size;
+    const edit = `<button class="icon-button cd-edit" type="button" data-action="view" data-view="settings" aria-label="${t('cdSetup')}" title="${t('cdSetup')}">${icon('settings')}</button>`;
+    if (!tg) return `<section class="panel cd-widget cd-${size} cd-pos-${pos}"><div class="cd-head"><span class="cd-icon">${icon('calendar')}</span><div class="cd-title"><small>${t('cdTitle')}</small><strong>${c.kind === 'occasion' && !hijriParts(new Date()) ? t('cdNoHijri') : t('cdPick')}</strong></div>${edit}</div></section>`;
+    const p = cdParts(tg.at - Date.now());
+    const dateLine = new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', { weekday: 'long', day: 'numeric', month: 'long', ...(c.kind === 'custom' ? { hour: 'numeric', minute: '2-digit' } : {}) }).format(tg.at);
+    const unit = (k, v, l) => `<div class="cd-unit"><b data-cd="${k}">${String(v).padStart(k === 'd' ? 1 : 2, '0')}</b><span>${l}</span></div>`;
+    const units = size === 'small' ? '' : `<div class="cd-units">${unit('d', p.d, t('cdDay'))}${unit('h', p.h, t('cdHour'))}${unit('m', p.m, t('cdMin'))}${unit('s', p.s, t('cdSec'))}</div>`;
+    return `<section class="panel cd-widget cd-${size} cd-pos-${pos}" data-cd-widget><div class="cd-head"><span class="cd-icon">${icon('calendar')}</span><div class="cd-title"><small>${t('cdTitle')}</small><strong data-cd-sentence>${fxEsc(cdSentence(tg))}</strong></div>${edit}</div>${units}${size === 'large' ? `<div class="cd-date">${fxEsc(dateLine)}</div>` : ''}</section>`;
+  }
+  function tickCountdown() {
+    if (!state.countdown.enabled) return;
+    const w = document.querySelector('[data-cd-widget]'); if (!w) return;
+    const tg = cdTarget(); if (!tg) return;
+    const p = cdParts(tg.at - Date.now()), two = n => String(n).padStart(2, '0');
+    const s = w.querySelector('[data-cd-sentence]'); if (s) { const txt = cdSentence(tg); if (s.textContent !== txt) s.textContent = txt; }
+    for (const k of ['d', 'h', 'm', 's']) { const el = w.querySelector(`[data-cd="${k}"]`); if (el) { const v = k === 'd' ? String(p.d) : two(p[k]); if (el.textContent !== v) el.textContent = v; } }
+  }
+  function renderCountdownSettings() {
+    const c = state.countdown, seg = (key, opts) => `<div class="mode-switch cd-seg" role="group">${opts.map(([v, l]) => `<button type="button" class="mode-button ${c[key] === v ? 'active' : ''}" data-fx="cd-set" data-key="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
+    const dates = occasionDates();
+    const occOptions = OCCASIONS.map(o => ({ o, d: dates[o.id] })).filter(x => x.d).sort((a, b) => a.d - b.d).map(({ o, d }) => `<option value="${o.id}" ${c.occasion === o.id ? 'selected' : ''}>${fxEsc(occName(o))} - ${fxEsc(new Intl.DateTimeFormat(isAr() ? 'ar' : 'en', { day: 'numeric', month: 'short' }).format(d))}</option>`).join('');
+    const opts = !c.enabled ? '' : `<div class="cd-fields">${seg('kind', [['occasion', t('cdKindOcc')], ['custom', t('cdKindCustom')]])}${c.kind === 'occasion'
+      ? (occOptions ? `<label class="plan-field"><span>${t('cdOccasion')}</span><select class="select-field" data-fx-cd="occasion">${occOptions}</select></label>` : `<p class="pl-note">${t('cdNoHijri')}</p>`)
+      : `<div class="cd-datetime"><label class="plan-field"><span>${t('cdDate')}</span><input class="field" type="date" data-fx-cd="date" value="${fxEsc(c.date)}"/></label><label class="plan-field"><span>${t('cdTime')}</span><input class="field" type="time" data-fx-cd="time" value="${fxEsc(c.time)}"/></label></div>`}<label class="plan-field"><span>${t('cdName')}</span><input class="field" type="text" maxlength="40" data-fx-cd="name" value="${fxEsc(c.name)}" placeholder="${t('cdNamePh')}"/></label><div class="plan-field"><span>${t('cdPosition')}</span>${seg('position', [['top', t('cdPosTop')], ['middle', t('cdPosMid')], ['bottom', t('cdPosBottom')]])}</div><div class="plan-field"><span>${t('cdSize')}</span>${seg('size', [['small', t('cdSmall')], ['medium', t('cdMedium')], ['large', t('cdLarge')]])}</div></div>`;
+    return `<section class="panel settings-card cd-settings"><div class="settings-heading"><span>${icon('calendar')}${t('cdSettingsTitle')}</span><div class="card-subtitle">${t('cdSettingsDesc')}</div></div>${settingRow(t('cdShow'), t('cdShowNote'), `<input class="switch" data-fx-cd="enabled" type="checkbox" ${c.enabled ? 'checked' : ''} aria-label="${t('cdShow')}"/>`)}${opts}</section>`;
+  }
+
+  // ---------- event wiring for the new UI ----------
+  async function fxAction(b) {
+    const a = b.dataset.fx, id = b.dataset.id;
+    if (a === 'modal-close') closeFxModal();
+    else if (a === 'modal-backdrop') { /* handled by target check */ }
+    else if (a === 'card-open') await openCard();
+    else if (a === 'card-share') await shareCard();
+    else if (a === 'card-save') saveCard();
+    else if (a === 'pl-select') { selectedPlaylist = id; playlistRenaming = false; render(); }
+    else if (a === 'pl-play') togglePlaylistPlay(id);
+    else if (a === 'pl-skip') skipPlaylist(id);
+    else if (a === 'shuffle') { state.settings.shuffle = !state.settings.shuffle; persist(); render(); }
+    else if (a === 'pl-track-play') { const cur = currentPlaylist(); if (!cur) return; if (plIsActive(cur.id) && activeAmbienceTrackId === id) togglePlaylistPlay(cur.id); else await playPlaylist(cur.id, id); }
+    else if (a === 'pl-track-remove') { const cur = currentPlaylist(); if (!cur) return; state.playlistTracks[cur.id] = (state.playlistTracks[cur.id] || []).filter(x => x !== id); if (plIsActive(cur.id) && activeAmbienceTrackId === id) { stopAmbiencePlayback(); } else if (ambienceQueuePl === cur.id) ambienceQueue = plTracks(cur.id); persist(); render(); }
+    else if (a === 'pl-add-files') document.getElementById('pl-audio-file')?.click();
+    else if (a === 'pl-lib-add') { const cur = currentPlaylist(), sel = document.querySelector('[data-fx-lib]'); if (!cur || !sel || !sel.value) return; (state.playlistTracks[cur.id] = state.playlistTracks[cur.id] || []).push(sel.value); if (ambienceQueuePl === cur.id) ambienceQueue = plTracks(cur.id); persist(); render(); }
+    else if (a === 'pl-rename') { playlistRenaming = true; render(); document.querySelector('.pl-rename .field')?.focus(); }
+    else if (a === 'pl-delete') {
+      const cur = currentPlaylist(); if (!cur || !window.confirm(t('plConfirmDelete'))) return;
+      if (ambienceQueuePl === cur.id) { stopAmbiencePlayback(); ambienceQueue = null; ambienceQueuePl = null; }
+      state.playlists = state.playlists.filter(p => p.id !== cur.id); delete state.playlistTracks[cur.id]; if (state.autoPlaylist === cur.id) state.autoPlaylist = '';
+      selectedPlaylist = ''; persist(); render(); toast(t('plDeleted'));
+    }
+    else if (a === 'preset') presetPlay(b.dataset.key);
+    else if (a === 'plan-edit') { planEditing = true; render(); }
+    else if (a === 'plan-cancel') { planEditing = false; render(); }
+    else if (a === 'plan-clear') { if (window.confirm(t('planClearConfirm'))) { state.studyPlan = null; planEditing = false; persist(); render(); } }
+    else if (a === 'plan-tick') { const p = state.studyPlan; if (!p) return; p.done = p.done || {}; if (p.done[b.dataset.key]) delete p.done[b.dataset.key]; else p.done[b.dataset.key] = true; persist(); render(); }
+    else if (a === 'plan-start') { state.settings.studySubject = b.dataset.sub; persist(); goToView('focus', 'prev'); if (activeView !== 'focus') { activeView = 'focus'; render(); } }
+    else if (a === 'cd-set') { const k = b.dataset.key, v = b.dataset.val; if (Object.hasOwn(CD_DEFAULT, k)) { state.countdown[k] = v; fxNormalize(state); persist(); render(); } }
+  }
+  document.addEventListener('click', event => {
+    const b = event.target.closest('[data-fx]'); if (!b) return;
+    if (b.dataset.fx === 'modal-backdrop') { if (event.target === b) closeFxModal(); return; }
+    void fxAction(b);
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.getElementById('fx-modal')) closeFxModal(); });
+  document.addEventListener('change', event => {
+    const c = event.target;
+    if (c.matches('#pl-audio-file')) { const files = [...(c.files || [])], cur = currentPlaylist(); c.value = ''; if (files.length && cur) void saveAmbienceFiles(files, cur.id); return; }
+    if (c.matches('[data-fx-subject]')) { state.settings.studySubject = c.value; persist(); return; }
+    if (c.matches('[data-fx-auto]')) { state.autoPlaylist = c.checked ? c.dataset.fxAuto : ''; persist(); render(); return; }
+    if (c.matches('[data-fx-cd]')) {
+      const k = c.dataset.fxCd;
+      if (k === 'enabled') state.countdown.enabled = c.checked; else state.countdown[k] = c.value;
+      fxNormalize(state); persist(); render();
+    }
+  });
+  document.addEventListener('submit', event => {
+    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"]'); if (!f) return;
+    event.preventDefault();
+    const kind = f.dataset.form, data = new FormData(f);
+    if (kind === 'pl-create') {
+      const name = String(data.get('plname') || '').trim().slice(0, 30); if (!name) return;
+      const pl = { id: fxId('pl'), name }; state.playlists.push(pl); state.playlistTracks[pl.id] = []; selectedPlaylist = pl.id; persist(); render(); toast(t('plCreated'));
+    } else if (kind === 'pl-rename') {
+      const name = String(data.get('plname') || '').trim().slice(0, 30), cur = currentPlaylist(); if (!name || !cur) return;
+      cur.name = name; playlistRenaming = false; persist(); render(); toast(t('plRenamed'));
+    } else {
+      const exam = String(data.get('exam') || ''), subs = data.getAll('sub').map(String), daily = Number(data.get('daily')) || 120;
+      if (!exam || exam <= localDateKey()) { toast(t('planNeedDate')); return; }
+      if (!subs.length) { toast(t('planNeedSubjects')); return; }
+      const old = planOk(state.studyPlan) ? state.studyPlan : null;
+      state.studyPlan = { exam, start: old ? old.start : localDateKey(), subjects: subs, daily, done: old ? old.done : {} };
+      planEditing = false; persist(); render(); toast(t('planSaved'));
+    }
+  });
+  setInterval(tickCountdown, 1000);
   root.addEventListener('pointerdown',event=>{
     const taskHandle=event.target.closest('[data-task-drag]');
     const trackHandle=taskHandle?null:event.target.closest('[data-playlist-drag]');
-    const handle=taskHandle||trackHandle;
+    const plHandle=(taskHandle||trackHandle)?null:event.target.closest('[data-pl-drag]');
+    const handle=taskHandle||trackHandle||plHandle;
     if(!handle||(event.button!==undefined&&event.button!==0))return;
     if(taskHandle&&activeView!=='tasks')return;
     const row=handle.closest(taskHandle?'.task-row':'.playlist-track');if(!row)return;
-    const id=taskHandle?handle.dataset.taskDrag:handle.dataset.playlistDrag;
-    taskPointerDrag={kind:taskHandle?'task':'track',id,pointerId:event.pointerId,handle,row,startX:event.clientX,startY:event.clientY,moved:false,targetId:id,after:false};
+    const id=taskHandle?handle.dataset.taskDrag:plHandle?handle.dataset.plDrag:handle.dataset.playlistDrag;
+    taskPointerDrag={kind:taskHandle?'task':plHandle?'pltrack':'track',id,pointerId:event.pointerId,handle,row,startX:event.clientX,startY:event.clientY,moved:false,targetId:id,after:false};
     try{handle.setPointerCapture(event.pointerId);}catch{}
     event.preventDefault();
   });
@@ -1407,6 +1978,7 @@
     try{if(drag.handle.hasPointerCapture(event.pointerId))drag.handle.releasePointerCapture(event.pointerId);}catch{}
     if(!cancelled&&drag.moved&&drag.targetId!==drag.id){
       if(drag.kind==='task')moveTaskTo(drag.id,drag.targetId,drag.after);
+      else if(drag.kind==='pltrack')void movePlTrack(selectedPlaylist,drag.id,drag.targetId,drag.after);
       else void movePlaylistTrackTo(drag.id,drag.targetId,drag.after);
     }
   };
@@ -1445,6 +2017,7 @@
     else if(action==='modal-close'){modalOpen=false;render();}
     else if(action==='modal-next'){modalOpen=false;beginTimer();}
     else if(action==='start-tour')startPageTour();
+    else if(action==='tour-video')openTourVideo();
     else if(action==='bg-mode'){void toggleBackgroundMode();}
     else if(action==='timer-fullscreen'){fullscreenTimer=!fullscreenTimer;render();}
     else if(action==='mini-top'){window.scrollTo({top:0,behavior:'smooth'});}
@@ -1471,7 +2044,7 @@
     else if(action==='export')exportData();
     else if(action==='clear-data')clearData();
   }
-  root.addEventListener('click',event=>{const ab=event.target.closest('[data-auth]');if(ab){authClick(ab);return;}const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
+  root.addEventListener('click',event=>{const pw=event.target.closest('[data-pw-toggle]');if(pw){togglePassword(pw);return;}const ab=event.target.closest('[data-auth]');if(ab){authClick(ab);return;}const button=event.target.closest('[data-action]');if(!button)return;runAction(button);});
   root.addEventListener('submit',event=>{
     const authForm=event.target.closest('[data-form^="auth-"]');
     if(authForm){event.preventDefault();authSubmit(authForm);return;}
@@ -1538,7 +2111,7 @@
     swipeLocked = false; indDragStart = null;
     if (pageTour || state.settings.perfMode || document.querySelector('.completion-overlay')) { swiping = false; return; }
     if (!event.target.closest('main, .main-nav')) { swiping = false; return; }
-    if (event.target.closest('input,textarea,select,[data-task-drag],[data-playlist-drag],.range-line')) { swiping = false; return; }
+    if (event.target.closest('input,textarea,select,[data-task-drag],[data-playlist-drag],[data-pl-drag],.range-line')) { swiping = false; return; }
     swiping = true; swipeX = event.touches[0].clientX; swipeY = event.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchmove', event => {

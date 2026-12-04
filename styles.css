@@ -631,3 +631,9 @@ main.page-from-right { animation: pageFromRight .28s ease; }
 /* ---- background mode button ---- */
 .bg-mode-button { margin-top: 10px; font-size: 11px; color: var(--muted); }
 .bg-mode-button.active { color: var(--green); }
+
+/* ---------- tour video dialog ---------- */
+.video-dialog { width: min(430px,100%); }
+.video-box { display: grid; place-items: center; gap: 12px; }
+.tour-video { display: block; width: auto; max-width: 100%; max-height: 56vh; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
+.video-fail { color: var(--muted); font-size: 11px; line-height: 1.8; text-align: center; padding: 16px 4px; margin: 0; }
