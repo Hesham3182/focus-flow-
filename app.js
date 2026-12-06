@@ -175,6 +175,11 @@
     askOpen: 'اسأل إيمو', askTitle: 'اسأل إيمو', askHint: 'اسألني أي حاجة عن تنظيم المذاكرة، وهجاوبك هنا.',
     askPlaceholder: 'اكتب سؤالك…', askSend: 'ابعت', askThinking: 'إيمو بيفكر…',
     askError: 'مش قادر أرد دلوقتي. جرّب تاني بعد شوية.', askOffline: 'إيمو محتاج نت. جرّب لما النت يرجع.',
+    askErrSetup: 'الذكاء الاصطناعي لسه مش متفعّل في المشروع. ده إعداد في Firebase.',
+    askErrAppCheck: 'التحقق من التطبيق فشل. اقفل الصفحة وافتحها تاني.',
+    askErrQuota: 'الحد المجاني خلص دلوقتي. جرّب بعد شوية.',
+    askErrNetwork: 'النت فصل أو السيرفر مش راد.',
+    askErrModel: 'الموديل ده مش متاح على المشروع.',
     askNotReady: 'إيمو مش متظبط على الجهاز ده لسه.', askPlanLink: 'اسأل إيمو عن الخطة',
     askMic: 'اتكلم', askListening: 'بتسمع… دوس تاني عشان توقف', askMicUnsupported: 'الميكروفون مش متاح في المتصفح ده. اكتب سؤالك عادي.',
     askMicDenied: 'محتاج تسمح للميكروفون من إعدادات المتصفح.', askMicError: 'مش سمعتك. جرّب تاني.', askMicOffline: 'الميكروفون محتاج نت.',
@@ -208,6 +213,11 @@
     askOpen: 'Ask IMO', askTitle: 'Ask IMO', askHint: 'Ask me anything about organising your study, and I will answer here.',
     askPlaceholder: 'Type your question…', askSend: 'Send', askThinking: 'IMO is thinking…',
     askError: 'I cannot answer right now. Try again in a bit.', askOffline: 'IMO needs internet. Try when you are back online.',
+    askErrSetup: 'The AI is not switched on for this project yet. That is a Firebase setting.',
+    askErrAppCheck: 'App verification failed. Close the page and open it again.',
+    askErrQuota: 'The free limit is used up right now. Try again in a bit.',
+    askErrNetwork: 'The connection dropped or the server did not answer.',
+    askErrModel: 'That model is not available on this project.',
     askNotReady: 'IMO is not set up on this device yet.', askPlanLink: 'Ask IMO about the plan',
     askMic: 'Speak', askListening: 'Listening… tap again to stop', askMicUnsupported: 'Dictation is not available in this browser. You can type instead.',
     askMicDenied: 'Allow the microphone from your browser settings.', askMicError: 'I did not catch that. Try again.', askMicOffline: 'Dictation needs internet.',
@@ -343,15 +353,42 @@
   // والتطبيق بيشتغل بالخطة العادية زي ما هو.
   const AI_SDK_BASE = 'https://www.gstatic.com/firebasejs/13.4.0';
   const AI_PLAN_CONFIG = { appCheckSiteKey: '6Leb2EAuAAAAAHz_ij4j5ez2l_d1fJs-bV6fVnWx', model: 'gemini-3.8-flash' };
-  const AI_FAIL_KEY = 'ff.aiFailAt';
+  const AI_FAIL_KEY = 'ff.aiFailAt', AI_LOCK_MS = 60 * 1000;
   let aiServicePromise = null, aiPlanLoading = false;
 
   function aiMarkFailed() { try { localStorage.setItem(AI_FAIL_KEY, String(Date.now())); } catch (e) {} }
+  function aiMarkOk() { try { localStorage.removeItem(AI_FAIL_KEY); } catch (e) {} }
   function aiPlanAllowed() {
     if (!AI_PLAN_CONFIG.appCheckSiteKey) return false;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
-    try { const at = Number(localStorage.getItem(AI_FAIL_KEY) || 0); if (at && Date.now() - at < 10 * 60000) return false; } catch (e) {}
+    try { const at = Number(localStorage.getItem(AI_FAIL_KEY) || 0); if (at && Date.now() - at < AI_LOCK_MS) return false; } catch (e) {}
     return true;
+  }
+  // يقرا نوع الفشل من الخطأ نفسه عشان الرسالة تبقى مفيدة، ومش بيعرض stack للمستخدم
+  function aiErrInfo(e) {
+    const code = String((e && (e.code || e.status || e.errorCode)) || '').trim();
+    const msg = String((e && (e.message || e.errorMessage || e.reason)) || e || '').trim();
+    const raw = (code + ' ' + msg).toLowerCase();
+    let kind = 'unknown';
+    if (/not enabled|has not been used|service_disabled|unregistered|api key|api_key|403|permission|denied/.test(raw)) kind = 'setup';
+    else if (/app ?check|recaptcha|unauthenticated|invalid.*credential|401/.test(raw)) kind = 'appcheck';
+    else if (/quota|resource_exhausted|rate limit|429/.test(raw)) kind = 'quota';
+    else if (/network|offline|failed to fetch|load failed|timeout|timed out|unavailable|internet/.test(raw)) kind = 'network';
+    else if (/not found|404|model/.test(raw)) kind = 'model';
+    return { code: code || 'unknown', msg: msg.replace(/\s+/g, ' ').slice(0, 240), kind };
+  }
+  function aiLogFail(where, e) {
+    const info = aiErrInfo(e);
+    try { console.warn('[IMO] AI call failed (' + where + '): ' + info.code + ' - ' + info.msg); } catch (err) {}
+    return info;
+  }
+  function aiErrText(kind) {
+    if (kind === 'setup') return t('askErrSetup');
+    if (kind === 'appcheck') return t('askErrAppCheck');
+    if (kind === 'quota') return t('askErrQuota');
+    if (kind === 'network') return t('askErrNetwork');
+    if (kind === 'model') return t('askErrModel');
+    return '';
   }
   function aiService() {
     if (aiServicePromise) return aiServicePromise;
@@ -611,7 +648,7 @@
     if (!planOk(p) || !aiPlanAllowed()) return;
     const req = { exam: p.exam, start: p.start, daily: p.daily, wake: p.wake || '07:00', sleep: p.sleep || '23:00', today: p.today || p.daily, subjects: p.subjects.map(id => [id, aiSubjectPlain(id)]) };
     let svc;
-    try { svc = await aiService(); } catch (e) { aiMarkFailed(); return; }
+    try { svc = await aiService(); } catch (e) { aiLogFail('service', e); aiMarkFailed(); return; }
     aiPlanLoading = true; render();
     let ok = false;
     try {
@@ -619,8 +656,8 @@
       const clean = normalizeAiPlan(raw, req);
       const cur = state.studyPlan;
       const same = cur && planOk(cur) && cur.exam === req.exam && cur.daily === req.daily && (cur.wake || '07:00') === req.wake && (cur.sleep || '23:00') === req.sleep && (cur.today || cur.daily) === req.today && cur.subjects.join('|') === req.subjects.map(x => x[0]).join('|');
-      if (clean && same) { cur.ai = clean; persist(); ok = true; }
-    } catch (e) { aiMarkFailed(); }
+      if (clean && same) { cur.ai = clean; persist(); ok = true; aiMarkOk(); }
+    } catch (e) { aiLogFail('plan', e); aiMarkFailed(); }
     aiPlanLoading = false;
     render();
     if (ok) toast(t('planAiReady'));
@@ -2553,7 +2590,8 @@ function ttAgeValue(v){
       if (m.role === 'user') return '<div class="ask-msg me"><span>' + fxEsc(m.text) + '</span></div>';
       const speaking = askSpeaking === i;
       const btn = '<button class="ask-speak' + (speaking ? ' on' : '') + '" type="button" data-fx="ask-speak" data-idx="' + i + '" aria-label="' + (speaking ? t('askStop') : t('askSpeak')) + '">' + icon(speaking ? 'close' : 'sound') + '</button>';
-      return '<div class="ask-msg imo"><span>' + fxEsc(m.text) + '</span>' + btn + '</div>';
+      const det = m.detail ? '<span class="ask-detail">' + fxEsc(m.detail) + '</span>' : '';
+      return '<div class="ask-msg imo"><span>' + fxEsc(m.text) + '</span>' + det + btn + '</div>';
     }).join('');
     const busy = askBusy ? '<div class="ask-msg imo"><span class="ask-thinking">' + t('askThinking') + '</span></div>' : '';
     const note = askNote ? '<div class="ask-note">' + fxEsc(askNote) + '</div>' : '';
@@ -2586,10 +2624,13 @@ function ttAgeValue(v){
     askThread.push({ role: 'user', text: q });
     askThread = askThread.slice(-ASK_MAX_TURNS);
     askBusy = true; askNote = ''; render();
-    let answer = '';
-    try { answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('ask-timeout')), ASK_TIMEOUT_MS))]); } catch (e) { answer = ''; }
+    let answer = '', detail = '';
+    try {
+      answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: no answer after 25s')), ASK_TIMEOUT_MS))]);
+      if (answer) aiMarkOk();
+    } catch (e) { const info = aiLogFail('ask', e); detail = aiErrText(info.kind); answer = ''; }
     askBusy = false;
-    askThread.push({ role: 'ai', text: answer || t('askError') });
+    askThread.push(detail ? { role: 'ai', text: t('askError'), detail } : { role: 'ai', text: answer || t('askError') });
     askThread = askThread.slice(-ASK_MAX_TURNS);
     render();
   }
