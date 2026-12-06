@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b100e" />
     <meta name="description" content="FOCUS FLOW — جلسات تركيز ومذاكرة تعمل حتى دون اتصال بالإنترنت." />
-    <link rel="icon" href="./icon-192.png?v=46" type="image/png" />
-    <link rel="apple-touch-icon" href="./icon-192.png?v=46" />
-    <link rel="manifest" href="./manifest.json?v=46" />
-    <link rel="stylesheet" href="./styles.css?v=46" />
+    <link rel="icon" href="./icon-192.png?v=47" type="image/png" />
+    <link rel="apple-touch-icon" href="./icon-192.png?v=47" />
+    <link rel="manifest" href="./manifest.json?v=47" />
+    <link rel="stylesheet" href="./styles.css?v=47" />
     <title>FOCUS FLOW — وقتك بتركيز</title>
     <style>
       .pw-field { position: relative; display: block; }
@@ -153,6 +153,31 @@
       .plan-day-row.rest { border-style: dashed; background: transparent; }
       .plan-day-row.rest strong { color: var(--muted); font-weight: 500; }
       .plan-day-row.rest .plan-day-time { color: var(--muted); }
+      /* v77 */
+      #app { padding-bottom: 116px; }
+      .ask-fab { position: fixed; inset-inline-start: 10px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 45; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: #f0cf79; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); border-radius: 999px; padding: 7px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+      .ask-fab .icon { width: 12px; height: 12px; }
+      .ask-sheet { position: fixed; inset-inline: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 47; display: flex; flex-direction: column; max-height: 62vh; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 18px 40px rgba(0,0,0,.45); overflow: hidden; }
+      .ask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+      .ask-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #f0cf79; }
+      .ask-head strong .icon { width: 13px; height: 13px; }
+      .ask-body { display: grid; gap: 8px; align-content: start; padding: 10px 12px; overflow-y: auto; max-height: 44vh; }
+      .ask-msg { position: relative; max-width: 88%; border-radius: 13px; padding: 8px 11px; font-size: 11px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: start; }
+      .ask-msg.me { justify-self: end; background: color-mix(in srgb, var(--gold) 16%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); color: #f2e6c6; }
+      .ask-msg.imo { justify-self: start; background: rgba(255,255,255,.03); border: 1px solid var(--line); color: #dce5dc; padding-inline-end: 30px; }
+      .ask-speak { position: absolute; inset-inline-end: 4px; bottom: 4px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); }
+      .ask-speak .icon { width: 11px; height: 11px; }
+      .ask-speak.on { color: #f0cf79; border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+      .ask-mic { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); }
+      .ask-mic .icon { width: 15px; height: 15px; }
+      .ask-mic.on { color: #f0cf79; border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+      .ask-note { font-size: 9px; line-height: 1.7; color: #e0a3a3; }
+      .ask-empty { font-size: 10px; color: var(--muted); line-height: 1.9; }
+      .ask-thinking { color: var(--muted); }
+      .ask-form { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+      .ask-form .field { min-width: 0; }
+      .ask-send { padding-inline: 12px; }
+      @media (max-width: 380px) { .ask-fab span { display: none; } .ask-fab { padding: 9px; } .ask-send { padding-inline: 9px; font-size: 10px; } }
       .plan-ai-badge { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; font-size: 9px; font-weight: 600; color: #f0cf79; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 8px; padding: 2px 6px; margin-inline-start: 6px; }
       .plan-ai-badge .icon { width: 11px; height: 11px; }
       .plan-ai-loading { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; }
@@ -178,6 +203,7 @@
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zm6 0h3v14h-3z"/></symbol>
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
       <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
       <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></symbol>
       <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -206,6 +232,6 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" defer></script>
-    <script src="./app.js?v=46" defer></script>
+    <script src="./app.js?v=47" defer></script>
   </body>
 </html>

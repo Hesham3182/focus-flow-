@@ -172,6 +172,13 @@
     planToday: 'النهاردة', planNext: 'الأيام الجاية', planEdit: 'تعديل الخطة', planClear: 'مسح الخطة', planClearConfirm: 'تمسح خطة المذاكرة؟', planDone: 'خلصت', planStart: 'ابدأ',
     planDaysLeft: 'يوم على الامتحان', planProgress: 'اتخلص', planNothingToday: 'مفيش مذاكرة النهاردة في الخطة.', planOver: 'الامتحان عدّى. اعمل خطة جديدة.', planSaved: 'الخطة اتحفظت', planTomorrow: 'بكرة',
     planOf: 'من', planMin: 'د', planTodayCard: 'مذاكرة النهاردة', planAllDone: 'خلصت كل حاجة النهاردة 👏',
+    askOpen: 'اسأل إيمو', askTitle: 'اسأل إيمو', askHint: 'اسألني أي حاجة عن تنظيم المذاكرة، وهجاوبك هنا.',
+    askPlaceholder: 'اكتب سؤالك…', askSend: 'ابعت', askThinking: 'إيمو بيفكر…',
+    askError: 'مش قادر أرد دلوقتي. جرّب تاني بعد شوية.', askOffline: 'إيمو محتاج نت. جرّب لما النت يرجع.',
+    askNotReady: 'إيمو مش متظبط على الجهاز ده لسه.', askPlanLink: 'اسأل إيمو عن الخطة',
+    askMic: 'اتكلم', askListening: 'بتسمع… دوس تاني عشان توقف', askMicUnsupported: 'الميكروفون مش متاح في المتصفح ده. اكتب سؤالك عادي.',
+    askMicDenied: 'محتاج تسمح للميكروفون من إعدادات المتصفح.', askMicError: 'مش سمعتك. جرّب تاني.', askMicOffline: 'الميكروفون محتاج نت.',
+    askSpeak: 'اسمع الرد', askStop: 'وقّف', askSpeakUnsupported: 'الصوت مش متاح في المتصفح ده.',
     planWake: 'بصحى الساعة', planSleep: 'بنام الساعة', planTodayMin: 'وقت متاح النهاردة',
     planDayTitle: 'خطة النهاردة بالساعة', planBreakLabel: 'راحة', planDayNote: 'المواعيد دي على حسب ساعاتك انت.',
     planHours: 'ساعاتك في اليوم', planWakeShort: 'بصحى', planSleepShort: 'بنام',
@@ -198,6 +205,13 @@
     planToday: 'Today', planNext: 'Coming days', planEdit: 'Edit plan', planClear: 'Delete plan', planClearConfirm: 'Delete your study plan?', planDone: 'Done', planStart: 'Start',
     planDaysLeft: 'days to the exam', planProgress: 'done', planNothingToday: 'Nothing planned for today.', planOver: 'The exam date has passed. Make a new plan.', planSaved: 'Plan saved', planTomorrow: 'Tomorrow',
     planOf: 'of', planMin: 'min', planTodayCard: 'Today\u2019s study', planAllDone: 'All done for today 👏',
+    askOpen: 'Ask IMO', askTitle: 'Ask IMO', askHint: 'Ask me anything about organising your study, and I will answer here.',
+    askPlaceholder: 'Type your question…', askSend: 'Send', askThinking: 'IMO is thinking…',
+    askError: 'I cannot answer right now. Try again in a bit.', askOffline: 'IMO needs internet. Try when you are back online.',
+    askNotReady: 'IMO is not set up on this device yet.', askPlanLink: 'Ask IMO about the plan',
+    askMic: 'Speak', askListening: 'Listening… tap again to stop', askMicUnsupported: 'Dictation is not available in this browser. You can type instead.',
+    askMicDenied: 'Allow the microphone from your browser settings.', askMicError: 'I did not catch that. Try again.', askMicOffline: 'Dictation needs internet.',
+    askSpeak: 'Read the answer', askStop: 'Stop', askSpeakUnsupported: 'Read-aloud is not available in this browser.',
     planWake: 'I wake at', planSleep: 'I sleep at', planTodayMin: 'Time available today',
     planDayTitle: 'Today, hour by hour', planBreakLabel: 'Break', planDayNote: 'These times follow your own hours.',
     planHours: 'Your hours', planWakeShort: 'Wake', planSleepShort: 'Sleep',
@@ -2448,6 +2462,137 @@ function ttAgeValue(v){
     }catch{ toast(isAr()?'مش عارف أقرا الصورة دي':'Could not read that image'); }
   }
   let renderLastView = null;
+  // ---------- اسأل إيمو (ask panel: text, dictation, read-aloud) ----------
+  let askOpen = false, askBusy = false, askDraft = '', askFocus = false;
+  let askThread = [], askListening = false, askSpeaking = -1, askNote = '', askRec = null;
+  const ASK_MAX_TURNS = 6, ASK_MAX_Q = 500, ASK_MAX_A = 2000, ASK_TIMEOUT_MS = 25000;
+  function askReady() { return Boolean(AI_PLAN_CONFIG.appCheckSiteKey); }
+  function askMicSupported() {
+    try { return typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition); } catch (e) { return false; }
+  }
+  function askVoiceSupported() {
+    try { return typeof window !== 'undefined' && 'speechSynthesis' in window; } catch (e) { return false; }
+  }
+  function askHalt() {
+    try { if (askRec) askRec.abort(); } catch (e) {}
+    askRec = null; askListening = false;
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    askSpeaking = -1;
+  }
+  function askPrompt(question) {
+    const sys = isAr()
+      ? 'انت إيمو، مساعد مذاكرة جوه تطبيق FOCUS FLOW. رد بالعربي المصري البسيط، قصير ومفيد، من غير مقدمات ولا قوايم طويلة. ساعد في تنظيم المذاكرة والتركيز والمراجعة وتقسيم الوقت. لو السؤال بعيد عن المذاكرة، رد في سطر واحد ووجّهه للمذاكرة. ممنوع تطلب أو تكرر أي بيانات شخصية عن الطالب.'
+      : 'You are IMO, a study assistant inside the FOCUS FLOW app. Answer in simple English, short and useful, with no preamble or long lists. Help with study planning, focus, revision and splitting time. If the question is off-topic, answer in one line and steer back to studying. Never ask for or repeat any personal data about the student.';
+    const lines = askThread.slice(-ASK_MAX_TURNS).map(m => (m.role === 'user' ? (isAr() ? 'الطالب: ' : 'Student: ') : (isAr() ? 'إيمو: ' : 'IMO: ')) + String(m.text || '').slice(0, 400));
+    return sys + '\n\n' + (lines.length ? lines.join('\n') + '\n' : '') + (isAr() ? 'الطالب: ' : 'Student: ') + question + '\n' + (isAr() ? 'إيمو:' : 'IMO:');
+  }
+  async function aiAskText(question) {
+    const svc = await aiService();
+    const aiSdk = svc.aiSdk;
+    const model = aiSdk.getGenerativeModel(svc.service, {
+      model: AI_PLAN_CONFIG.model,
+      generationConfig: { temperature: 0.6, maxOutputTokens: 800 }
+    });
+    const res = await model.generateContent(askPrompt(question));
+    return String((res && res.response && res.response.text && res.response.text()) || '').trim().slice(0, ASK_MAX_A);
+  }
+  function startAskDictation() {
+    if (askListening) { askHalt(); render(); return; }
+    const Ctor = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!Ctor) { askNote = t('askMicUnsupported'); render(); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { askNote = t('askMicOffline'); render(); return; }
+    try {
+      const rec = new Ctor();
+      rec.lang = isAr() ? 'ar-EG' : 'en-US';
+      rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      const inp0 = document.querySelector('[data-ask-input]');
+      const base = String((inp0 && inp0.value) || askDraft || '').trim();
+      rec.onresult = ev => {
+        let said = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) said += ev.results[i][0].transcript;
+        askDraft = ((base ? base + ' ' : '') + said.trim()).slice(0, ASK_MAX_Q);
+        const inp = document.querySelector('[data-ask-input]');
+        if (inp) inp.value = askDraft;
+      };
+      rec.onerror = e => {
+        askRec = null; askListening = false;
+        askNote = (e && e.error === 'not-allowed') ? t('askMicDenied') : t('askMicError');
+        render();
+      };
+      rec.onend = () => { askRec = null; askListening = false; render(); };
+      askRec = rec; askListening = true; askNote = ''; askFocus = true;
+      rec.start(); render();
+    } catch (e) {
+      askRec = null; askListening = false; askNote = t('askMicError'); render();
+    }
+  }
+  function askSpeakAnswer(idx) {
+    if (!askVoiceSupported()) { askNote = t('askSpeakUnsupported'); render(); return; }
+    if (askSpeaking === idx) { askHalt(); render(); return; }
+    const msg = askThread[idx];
+    if (!msg || msg.role === 'user') return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(msg.text || '').slice(0, 600));
+      u.lang = isAr() ? 'ar-EG' : 'en-US';
+      u.rate = 0.95;
+      const want = isAr() ? 'ar' : 'en';
+      const voices = window.speechSynthesis.getVoices() || [];
+      const voice = voices.find(v => String(v.lang || '').toLowerCase().startsWith(want));
+      if (voice) u.voice = voice;
+      u.onend = () => { if (askSpeaking === idx) { askSpeaking = -1; render(); } };
+      u.onerror = () => { if (askSpeaking === idx) { askSpeaking = -1; render(); } };
+      askSpeaking = idx;
+      window.speechSynthesis.speak(u);
+      render();
+    } catch (e) { askSpeaking = -1; render(); }
+  }
+  function askUiHtml() {
+    if (!askOpen) return '<button class="ask-fab" type="button" data-fx="ask-open" aria-label="' + t('askOpen') + '">' + icon('spark') + '<span>' + t('askOpen') + '</span></button>';
+    const rows = askThread.map((m, i) => {
+      if (m.role === 'user') return '<div class="ask-msg me"><span>' + fxEsc(m.text) + '</span></div>';
+      const speaking = askSpeaking === i;
+      const btn = '<button class="ask-speak' + (speaking ? ' on' : '') + '" type="button" data-fx="ask-speak" data-idx="' + i + '" aria-label="' + (speaking ? t('askStop') : t('askSpeak')) + '">' + icon(speaking ? 'close' : 'sound') + '</button>';
+      return '<div class="ask-msg imo"><span>' + fxEsc(m.text) + '</span>' + btn + '</div>';
+    }).join('');
+    const busy = askBusy ? '<div class="ask-msg imo"><span class="ask-thinking">' + t('askThinking') + '</span></div>' : '';
+    const note = askNote ? '<div class="ask-note">' + fxEsc(askNote) + '</div>' : '';
+    const mic = askMicSupported() ? '<button class="ask-mic' + (askListening ? ' on' : '') + '" type="button" data-fx="ask-mic" aria-label="' + (askListening ? t('askListening') : t('askMic')) + '" title="' + (askListening ? t('askListening') : t('askMic')) + '">' + icon('mic') + '</button>' : '';
+    return '<div class="ask-sheet" role="dialog" aria-label="' + t('askTitle') + '">'
+      + '<div class="ask-head"><strong>' + icon('spark') + t('askTitle') + '</strong><button class="icon-button" type="button" data-fx="ask-close" aria-label="' + t('close') + '">' + icon('close') + '</button></div>'
+      + '<div class="ask-body" data-ask-body>' + (rows || '<div class="ask-empty">' + t('askHint') + '</div>') + busy + note + '</div>'
+      + '<form class="ask-form" data-form="ask"><input class="field" type="text" name="q" data-ask-input maxlength="500" autocomplete="off" placeholder="' + t('askPlaceholder') + '" aria-label="' + t('askPlaceholder') + '"/>'
+      + mic + '<button class="solid-button ask-send" type="submit"' + (askBusy ? ' disabled' : '') + '>' + t('askSend') + '</button></form>'
+      + '</div>';
+  }
+  function afterAskRender() {
+    if (!askOpen) return;
+    const inp = document.querySelector('[data-ask-input]');
+    if (inp) {
+      if (askDraft && inp.value !== askDraft) inp.value = askDraft;
+      if (askFocus) { askFocus = false; try { inp.focus(); } catch (e) {} }
+    }
+    const body = document.querySelector('[data-ask-body]');
+    if (body) body.scrollTop = body.scrollHeight;
+  }
+  async function sendAsk(form) {
+    const inp = form && form.querySelector('[data-ask-input]');
+    const q = String((inp && inp.value) || askDraft || '').trim().slice(0, ASK_MAX_Q);
+    askDraft = '';
+    if (!q || askBusy) return;
+    if (askListening) askHalt();
+    if (!askReady()) { askThread.push({ role: 'ai', text: t('askNotReady') }); askThread = askThread.slice(-ASK_MAX_TURNS); render(); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { askThread.push({ role: 'ai', text: t('askOffline') }); askThread = askThread.slice(-ASK_MAX_TURNS); render(); return; }
+    askThread.push({ role: 'user', text: q });
+    askThread = askThread.slice(-ASK_MAX_TURNS);
+    askBusy = true; askNote = ''; render();
+    let answer = '';
+    try { answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('ask-timeout')), ASK_TIMEOUT_MS))]); } catch (e) { answer = ''; }
+    askBusy = false;
+    askThread.push({ role: 'ai', text: answer || t('askError') });
+    askThread = askThread.slice(-ASK_MAX_TURNS);
+    render();
+  }
   function render() {
     const keepScroll = renderLastView === activeView;
     const prevY = keepScroll ? window.scrollY : 0;
@@ -2462,7 +2607,7 @@ function ttAgeValue(v){
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView)} — FOCUS FLOW`;
     const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
-    root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
+    root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     root.querySelector('.install-button')?.remove();
     if (keepScroll) {
       window.scrollTo(0, prevY);
@@ -2473,6 +2618,7 @@ function ttAgeValue(v){
     updateClock();
     positionNavIndicator();
     setupMiniTimer();
+    afterAskRender();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
   }
@@ -3115,7 +3261,7 @@ function ttAgeValue(v){
       : '';
     let body;
     if (!planOk(p) || planEditing) body = form();
-    else if (!sch || !sch.days.length) body = `<div class="empty-state plan-empty">${t('planOver')}</div><div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button></div>`;
+    else if (!sch || !sch.days.length) body = `<div class="empty-state plan-empty">${t('planOver')}</div><div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button><button class="text-button plan-ask-link" type="button" data-fx="ask-open">${icon('spark')}${t('askPlanLink')}</button></div>`;
     else {
       const today = localDateKey();
       let total = 0, done = 0;
@@ -3127,7 +3273,7 @@ function ttAgeValue(v){
       const day = sch.days.find(d => d.date === today);
       const todayRows = day ? day.items.map(it => { const st = planItemState(it), w = clamp(st.studied / it.minutes * 100, 0, 100); return `<div class="plan-item ${st.done ? 'done' : ''}"><button class="task-check ${st.done ? 'done' : ''}" type="button" data-fx="plan-tick" data-key="${fxEsc(it.key)}" aria-pressed="${st.done}" aria-label="${t('planDone')}">${st.done ? icon('check') : ''}</button><div class="plan-item-copy"><strong>${subjectName(it.subject)}</strong><small>${fmtNum(Math.min(st.studied, 9999))} ${t('planOf')} ${it.minutes} ${t('planMin')}</small><div class="goal-track"><span style="width:${w}%"></span></div></div><button class="solid-button plan-start" type="button" data-fx="plan-start" data-sub="${fxEsc(it.subject)}">${icon('play')}${t('planStart')}</button></div>`; }).join('') : `<div class="playlist-empty">${t('planNothingToday')}</div>`;
       const up = sch.days.filter(d => d.date > today).slice(0, 4).map((d, i) => `<div class="plan-up-row"><span>${i === 0 && d.date === localDateKey(new Date(Date.now() + 86400000)) ? t('planTomorrow') : fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span><strong>${d.items.map(it => subjectName(it.subject)).join(isAr() ? '، ' : ', ')}</strong></div>`).join('');
-      body = `<div class="plan-summary"><div><strong>${daysLeft}</strong><span>${t('planDaysLeft')}</span></div><div><strong>${pct}%</strong><span>${t('planProgress')} (${allDone}/${allTotal})</span></div></div><div class="goal-track plan-total"><span style="width:${pct}%"></span></div><div class="plan-daily-line">${icon('timer')}<span>${t('planDailyTotal')}</span><strong>${p.daily} ${t('planMin')}</strong><em>${planHoursText(p.daily)}</em></div>${planDayBlock(p, today)}<h3 class="plan-sub">${t('planToday')}</h3>${todayRows}${up ? `<h3 class="plan-sub">${t('planNext')}</h3>${up}` : ''}${aiPhaseBlock}<div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button></div>`;
+      body = `<div class="plan-summary"><div><strong>${daysLeft}</strong><span>${t('planDaysLeft')}</span></div><div><strong>${pct}%</strong><span>${t('planProgress')} (${allDone}/${allTotal})</span></div></div><div class="goal-track plan-total"><span style="width:${pct}%"></span></div><div class="plan-daily-line">${icon('timer')}<span>${t('planDailyTotal')}</span><strong>${p.daily} ${t('planMin')}</strong><em>${planHoursText(p.daily)}</em></div>${planDayBlock(p, today)}<h3 class="plan-sub">${t('planToday')}</h3>${todayRows}${up ? `<h3 class="plan-sub">${t('planNext')}</h3>${up}` : ''}${aiPhaseBlock}<div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button><button class="text-button plan-ask-link" type="button" data-fx="ask-open">${icon('spark')}${t('askPlanLink')}</button></div>`;
     }
     return `<section class="panel content-panel plan-panel"><div class="section-title-row"><div><h2>${t('planTitle')}${aiPhases ? `<span class="plan-ai-badge">${icon('spark')}${t('planAiBadge')}</span>` : ''}</h2><p>${t('planDesc')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${aiLoading}${body}</section>`;
   }
@@ -3479,6 +3625,10 @@ function ttAgeValue(v){
     else if (a === 'video-remove') await removeUserVideo(id);
     else if (a === 'plan-edit') { planEditing = true; render(); }
     else if (a === 'plan-cancel') { planEditing = false; render(); }
+    else if (a === 'ask-open') { askOpen = true; askFocus = true; render(); }
+    else if (a === 'ask-close') { askOpen = false; askNote = ''; askHalt(); render(); }
+    else if (a === 'ask-mic') startAskDictation();
+    else if (a === 'ask-speak') askSpeakAnswer(Number(b.dataset.idx));
     else if (a === 'plan-clear') { if (window.confirm(t('planClearConfirm'))) { state.studyPlan = null; planEditing = false; persist(); render(); } }
     else if (a === 'plan-tick') { const p = state.studyPlan; if (!p) return; p.done = p.done || {}; if (p.done[b.dataset.key]) delete p.done[b.dataset.key]; else p.done[b.dataset.key] = true; persist(); render(); }
     else if (a === 'plan-start') { state.settings.studySubject = b.dataset.sub; persist(); goToView('focus', 'prev'); if (activeView !== 'focus') { activeView = 'focus'; render(); } }
@@ -3509,9 +3659,10 @@ function ttAgeValue(v){
     }
   });
   document.addEventListener('submit', event => {
-    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"]'); if (!f) return;
+    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"],[data-form="ask"]'); if (!f) return;
     event.preventDefault();
     const kind = f.dataset.form, data = new FormData(f);
+    if (kind === 'ask') { void sendAsk(f); return; }
     if (kind === 'pl-create') {
       const name = String(data.get('plname') || '').trim().slice(0, 30); if (!name) return;
       const pl = { id: fxId('pl'), name }; state.playlists.push(pl); state.playlistTracks[pl.id] = []; selectedPlaylist = pl.id; persist(); render(); toast(t('plCreated'));
