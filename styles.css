@@ -875,3 +875,48 @@ main.page-from-right { animation: pageFromRight .28s ease; }
 .welcome-video-play { width: 100%; justify-content: center; }
 .welcome-video-play[hidden] { display: none; }
 .welcome-video-dialog .tour-video { max-height: 46vh; }
+
+/* ---------- v74: prayer countdown + timetable export ---------- */
+.prayer-countdown-card { display: grid; gap: 8px; padding: 18px 16px; text-align: center; background: linear-gradient(165deg, rgba(223,184,91,.12), rgba(223,184,91,.02)); border-color: rgba(223,184,91,.24); }
+.pc-top { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.pc-name { font-size: 15px; font-weight: 700; color: #f4efe2; }
+.pc-time { font-size: 12.5px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.pc-clock { font-size: clamp(30px, 10.5vw, 42px); font-weight: 700; color: #fff; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; line-height: 1.15; }
+.pc-caption { font-size: 11px; color: var(--muted); }
+.tt-toolbar .tt-tool-btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- v74: previous / next in the ambience card ---------- */
+.amb-hero-controls { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.amb-hero-controls .amb-hero-play { margin-inline-start: 0; }
+.amb-step { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #dbe4db; display: grid; place-items: center; cursor: pointer; transition: background .2s ease, transform .2s ease, opacity .2s ease; }
+.amb-step:hover { background: rgba(255,255,255,.09); color: #fff; }
+.amb-step:active { transform: scale(.94); }
+.amb-step:disabled { opacity: .35; cursor: default; }
+.amb-step .icon { width: 16px; height: 16px; }
+.amb-step-next svg { transform: rotate(180deg); }
+[dir="ltr"] .amb-step-next svg { transform: none; }
+[dir="ltr"] .amb-step-prev svg { transform: rotate(180deg); }
+.amb-hero-main { gap: 12px; }
+.amb-hero-copy { flex: 1 1 auto; }
+.amb-hero-art { width: 68px; height: 68px; border-radius: 22px; }
+.amb-hero-art svg { width: 40px; height: 40px; }
+.amb-hero-controls { gap: 6px; }
+.amb-hero-play { width: 44px; height: 44px; }
+.amb-step { width: 34px; height: 34px; }
+.amb-step .icon { width: 15px; height: 15px; }
+@media (max-width: 380px) {
+  .amb-hero-art { width: 58px; height: 58px; border-radius: 18px; }
+  .amb-hero-art svg { width: 34px; height: 34px; }
+  .amb-step { width: 32px; height: 32px; }
+  .amb-hero-play { width: 40px; height: 40px; }
+}
+
+/* ---------- v75: YouTube links ---------- */
+.pl-yt-panel .yt-add-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; }
+.pl-yt-panel .yt-add-form .field { min-width: 0; }
+.yt-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 14px; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.08); }
+.yt-stage iframe, .yt-stage > div { width: 100% !important; height: 100% !important; border: 0; display: block; }
+.yt-msg { margin: 0; padding: 18px 16px; font-size: 12px; line-height: 1.8; color: var(--muted); text-align: center; }
+@media (max-width: 420px) {
+  .pl-yt-panel .yt-add-form { grid-template-columns: 1fr; }
+}
