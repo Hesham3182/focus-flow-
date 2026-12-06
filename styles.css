@@ -709,3 +709,72 @@ main.page-from-right { animation: pageFromRight .28s ease; }
 .speed-chip { border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); border-radius: 10px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .speed-chip.active { color: #0b100e; background: var(--gold); border-color: var(--gold); }
 .video-box .seek-row { width: 100%; }
+
+/* ---------- v63: الجدول الأسبوعي ---------- */
+.tt-panel { overflow: hidden; }
+.tt-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 0 -6px; padding: 0 6px 8px; scrollbar-width: thin; }
+.tt-grid { display: flex; gap: 8px; direction: rtl; align-items: flex-start; }
+[dir="ltr"] .tt-grid { direction: ltr; }
+.tt-day { flex: 0 0 116px; min-width: 116px; display: flex; flex-direction: column; gap: 6px; }
+.tt-day-head { font-size: 11.5px; font-weight: 700; color: #cbd4ca; text-align: center; padding: 7px 4px; border-radius: 11px; background: rgba(255,255,255,.035); border: 1px solid var(--line); position: sticky; top: 0; }
+.tt-day.is-today .tt-day-head { color: #0b100e; background: var(--gold); border-color: var(--gold); }
+.tt-card { border-radius: 12px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: rgba(255,255,255,.03); }
+.tt-card .tt-sub { font-size: 11px; font-weight: 700; line-height: 1.3; color: #eef3ec; }
+.tt-card .tt-time { font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.tt-lesson { background: color-mix(in srgb, var(--c) 34%, #0f1713); border-color: color-mix(in srgb, var(--c) 85%, transparent); }
+.tt-lesson .tt-sub { color: #fff; }
+.tt-lesson .tt-time { color: rgba(255,255,255,.85); }
+.tt-prep .tt-sub, .tt-rev .tt-sub, .tt-ward .tt-sub { color: var(--c); }
+.tt-rev { border-style: dashed; }
+.tt-ward { border-style: dotted; background: transparent; padding: 5px 7px; }
+.tt-ward .tt-sub { font-size: 10px; }
+.tt-tag { font-size: 8.5px; color: var(--muted); letter-spacing: .02em; }
+.tt-keyrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.tt-key { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: #cbd4ca; border: 1px solid var(--line); border-radius: 9px; padding: 4px 8px; background: rgba(255,255,255,.02); }
+.tt-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; flex: 0 0 auto; }
+.tt-swatch { width: 14px; height: 9px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.tt-key-lesson .tt-swatch { background: var(--gold); border-color: var(--gold); }
+.tt-key-study .tt-swatch { background: transparent; border: 1px solid var(--muted); }
+.tt-key-rev .tt-swatch { background: transparent; border: 1px dashed var(--muted); }
+.tt-key-ward .tt-swatch { background: transparent; border: 1px dotted var(--muted); }
+.tt-legend-title { font-size: 12px; font-weight: 700; color: #dce5dc; margin: 14px 0 8px; }
+.tt-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-rest .card-head { align-items: flex-start; }
+.tt-rest-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); }
+.tt-rest-row:first-of-type { border-top: 0; }
+.tt-rest-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tt-rest-copy strong { font-size: 12px; font-weight: 700; color: #eef3ec; }
+.tt-rest-copy small { font-size: 10px; color: var(--muted); }
+.tt-rest-empty { font-size: 11.5px; color: var(--muted); padding: 6px 0 2px; }
+@media (max-width: 560px) {
+  .nav-links .nav-button { padding: 7px 1px 11px; font-size: 8.5px; gap: 4px; }
+  .nav-links .nav-button span { max-width: 52px; }
+  .tt-day { flex: 0 0 112px; min-width: 112px; }
+  .tt-scroll { margin: 0 -14px; padding: 0 14px 8px; }
+}
+.right-column > .tt-rest { grid-column: 1 / -1; }
+
+/* v64: danger zone + delete account */
+.danger-zone-card { border-color: rgba(237,142,120,.22); }
+.danger-zone-card .settings-heading span { color: #f0a18d; }
+.delete-account-button { width: 100%; justify-content: center; }
+.danger-dialog { max-width: 460px; }
+.danger-copy { font-size: 12.5px; line-height: 1.7; color: #e6d3cd; margin: 6px 0 10px; }
+.danger-list { margin: 0 0 10px; padding-inline-start: 18px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.danger-list li { font-size: 11.5px; color: #cbb9b4; }
+.danger-note { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+.danger-field { display: block; margin: 4px 0 8px; }
+.danger-field > span { display: block; font-size: 11.5px; font-weight: 700; color: #f0a18d; margin-bottom: 7px; }
+.danger-reason { width: 100%; min-height: 96px; resize: vertical; line-height: 1.7; font-size: 12.5px; padding: 10px 12px; }
+.danger-quote { border-inline-start: 2px solid rgba(237,142,120,.45); padding: 2px 10px; margin: 0 0 12px; font-size: 12px; color: #d8c6c0; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+/* v66: backup time for dawn blocks */
+.tt-alt { display: flex; align-items: center; gap: 4px; font-size: 9px; color: #e6c98a; margin-top: 2px; padding-top: 3px; border-top: 1px dashed rgba(230,201,138,.45); letter-spacing: .01em; }
+.tt-alt-mark { width: 5px; height: 5px; border-radius: 50%; border: 1px dashed #e6c98a; display: inline-block; flex: 0 0 auto; }
+.tt-rest-row.is-alt .tt-rest-copy strong { color: #f0d9a4; }
+.tt-rest-row.is-alt small { color: #d8bd83; }
+.tt-key-alt .tt-swatch { background: transparent; border: 1px dashed #e6c98a; }
+/* v67: backup note must never read as the block's own time */
+.tt-alt { display: flex; align-items: center; gap: 5px; font-size: 8.8px; font-weight: 600; color: #e2c489; margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(226,196,137,.40); opacity: .95; }
+.tt-alt-mark { width: 9px; height: 9px; border-radius: 50%; border: 1px dashed #e2c489; position: relative; flex: 0 0 auto; }
+.tt-alt-mark::after { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; background: #e2c489; opacity: .55; }
+.tt-alt-txt { white-space: nowrap; }
