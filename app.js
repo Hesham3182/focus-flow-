@@ -175,6 +175,26 @@
     askOpen: 'اسأل إيمو', askTitle: 'اسأل إيمو', askHint: 'اسألني أي حاجة عن تنظيم المذاكرة، وهجاوبك هنا.',
     askPlaceholder: 'اكتب سؤالك…', askSend: 'ابعت', askThinking: 'إيمو بيفكر…',
     askError: 'مش قادر أرد دلوقتي. جرّب تاني بعد شوية.', askOffline: 'إيمو محتاج نت. جرّب لما النت يرجع.',
+    askClear: 'امسح الشات',
+    adminTitle: 'الإدارة', adminDesc: 'أرقام الهواتف والاقتراحات والحسابات. الصفحة دي بتظهرلك إنت بس.',
+    adminTabPhones: 'أرقام الهواتف', adminTabSuggestions: 'الاقتراحات', adminTabAccounts: 'الحسابات', adminTabAdmins: 'الأدمنية',
+    adminRefresh: 'تحديث', adminLoading: 'بيحمّل…', adminRetry: 'حدّث',
+    adminEmptyPhones: 'مفيش أرقام لسه.', adminEmptySuggestions: 'مفيش اقتراحات لسه.', adminEmptyAccounts: 'مفيش حسابات لسه.', adminEmptyAdmins: 'مفيش أدمنية زيادة.',
+    adminTotal: 'الإجمالي', adminCapped: 'أول 200', adminFailed: 'مش قادر أجيب البيانات. دوس تحديث وجرّب تاني.',
+    adminNoName: 'بدون اسم', adminNoDate: 'بدون تاريخ', adminNoPhone: 'مفيش رقم',
+    adminPhonesNote: 'دي بروفايلات التطبيق (مجموعة directory)، مش قايمة حسابات التسجيل. القائمة الكاملة في Firebase ← Authentication ← Users.',
+    adminAccountsNote: 'بروفايلات التطبيق اللي اتعملت في مجموعة directory. أي حساب لسه مامعهوش بروفايل مش هيظهر هنا.',
+    adminPhonesAreTyped: 'الأرقام مكتوبة بإيد المستخدم، مش متأكد منها برسالة.',
+    adminAddTitle: 'إضافة أدمن', adminAddPlaceholder: 'إيميل الأدمن الجديد', adminAddBtn: 'إضافة',
+    adminBadEmail: 'الإيميل مش صحيح.', adminAddFailed: 'مش قادر أضيف الأدمن.', adminAlready: 'الإيميل ده أدمن أصلاً.',
+    adminRemove: 'شيل', adminRemoveConfirm: 'أشيل الأدمن ده؟', adminRemoveFailed: 'مش قادر أشيل الأدمن.',
+    adminRoot: 'الأدمن الأساسي', adminAddedBy: 'أضافه',
+    adminRootOnly: 'إضافة وشيل الأدمنية من حساب الأدمن الأساسي بس.',
+    phoneTitle: 'برجاء إدخال رقم هاتفك', phoneBody: 'الرقم بيساعدنا نتواصل معاك. مش هيظهر لحد في التطبيق.',
+    phonePlaceholder: '01xxxxxxxxx', phoneSave: 'حفظ', phoneLater: 'بعدين',
+    phoneInvalid: 'اكتب رقم موبايل مصري صحيح، مثال 01012345678.', phoneSaved: 'تم حفظ الرقم.',
+    phoneSaveFailed: 'مش قادر أحفظ الرقم. جرّب تاني.',
+    suggestPhoneNeeded: 'حط رقم هاتفك الأول قبل ما تبعت اقتراح. من صفحة الرقم اللي بتظهر بعد تسجيل الدخول.',
     askErrSetup: 'الذكاء الاصطناعي لسه مش متفعّل في المشروع. ده إعداد في Firebase.',
     askErrAppCheck: 'التحقق من التطبيق فشل. اقفل الصفحة وافتحها تاني.',
     askErrQuota: 'الحد المجاني خلص دلوقتي. جرّب بعد شوية.',
@@ -213,6 +233,26 @@
     askOpen: 'Ask IMO', askTitle: 'Ask IMO', askHint: 'Ask me anything about organising your study, and I will answer here.',
     askPlaceholder: 'Type your question…', askSend: 'Send', askThinking: 'IMO is thinking…',
     askError: 'I cannot answer right now. Try again in a bit.', askOffline: 'IMO needs internet. Try when you are back online.',
+    askClear: 'Clear chat',
+    adminTitle: 'Admin', adminDesc: 'Phones, suggestions and accounts. Only you can see this page.',
+    adminTabPhones: 'Phones', adminTabSuggestions: 'Suggestions', adminTabAccounts: 'Accounts', adminTabAdmins: 'Admins',
+    adminRefresh: 'Refresh', adminLoading: 'Loading…', adminRetry: 'Refresh',
+    adminEmptyPhones: 'No phone numbers yet.', adminEmptySuggestions: 'No suggestions yet.', adminEmptyAccounts: 'No accounts yet.', adminEmptyAdmins: 'No extra admins.',
+    adminTotal: 'Total', adminCapped: 'first 200', adminFailed: 'Could not load the data. Tap refresh and try again.',
+    adminNoName: 'No name', adminNoDate: 'No date', adminNoPhone: 'No number',
+    adminPhonesNote: 'These are app profile entries (the directory collection), not the signup account list. The full account list is Firebase - Authentication - Users.',
+    adminAccountsNote: 'App profile entries in the directory collection. An account with no profile entry will not appear here.',
+    adminPhonesAreTyped: 'Numbers are typed by users, not confirmed by a message.',
+    adminAddTitle: 'Add an admin', adminAddPlaceholder: 'New admin email', adminAddBtn: 'Add',
+    adminBadEmail: 'That email is not valid.', adminAddFailed: 'Could not add that admin.', adminAlready: 'That email is already an admin.',
+    adminRemove: 'Remove', adminRemoveConfirm: 'Remove this admin?', adminRemoveFailed: 'Could not remove that admin.',
+    adminRoot: 'Root admin', adminAddedBy: 'Added by',
+    adminRootOnly: 'Only the root admin can add or remove admins.',
+    phoneTitle: 'Please enter your phone number', phoneBody: 'It helps us reach you. It is not shown to anyone in the app.',
+    phonePlaceholder: '01xxxxxxxxx', phoneSave: 'Save', phoneLater: 'Later',
+    phoneInvalid: 'Enter a valid Egyptian mobile number, for example 01012345678.', phoneSaved: 'Number saved.',
+    phoneSaveFailed: 'Could not save the number. Try again.',
+    suggestPhoneNeeded: 'Add your phone number before sending a suggestion. It is on the page shown after sign-in.',
     askErrSetup: 'The AI is not switched on for this project yet. That is a Firebase setting.',
     askErrAppCheck: 'App verification failed. Close the page and open it again.',
     askErrQuota: 'The free limit is used up right now. Try again in a bit.',
@@ -1763,7 +1803,7 @@ function ttAgeValue(v){
     const shareCard = `<section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
     const dataCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
     const bottomCard = `<section class="panel settings-card danger-zone-card settings-bottom"><div class="settings-heading"><span>${icon('trash')}${t('dangerZone')}</span><div class="card-subtitle">${t('dangerZoneDesc')}</div></div><div class="settings-actions settings-bottom-actions"><button class="solid-button signout-button" type="button" data-auth="signout">${icon('user')}${t('signOut')}</button><button class="solid-button danger-button delete-account-button" type="button" data-action="delete-account">${icon('trash')}${t('deleteAccount')}</button></div></section>`;
-    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${accountCard}${timerCard}${appearanceCard}${renderCountdownSettings()}${soundCard}${renderAlertSettings()}${shareCard}${renderSuggestionCard()}${dataCard}${bottomCard}</div>`;
+    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${accountCard}${timerCard}${appearanceCard}${renderCountdownSettings()}${soundCard}${renderAlertSettings()}${shareCard}${renderSuggestionCard()}${renderAdminCard()}${dataCard}${bottomCard}</div>`;
   }
   function renderAlertSettings() {
     const effects=[['focusStart',t('focusStartSound')],['focusEnd',t('focusEndSound')],['longBreak',t('longBreakSound')]];
@@ -1982,6 +2022,7 @@ function ttAgeValue(v){
     if(authView==='offline')return authCard(`<h2>${t('authOfflineTitle')}</h2><p>${t('authOfflineBody')}</p><div class="welcome-actions"><button class="solid-button" type="button" data-auth="reload">${t('authTryAgain')}</button></div>`);
     if(authView==='signup')return authCard(`<h2>${t('authSignupTitle')}</h2><p>${t('authSignupBody')}</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="${t('authNameLabel')}" aria-label="${t('authNameLabel')}" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/><p ${AUTH_NOTE}>${t('authSignupNote')}</p><div class="pw-field"><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="${t('authPasswordNewPh')}" aria-label="${t('authPasswordLabel')}" autocomplete="new-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="${t('authShowPassword')}" aria-pressed="false">${icon('eye')}</button></div><select class="select-field" name="ageRange" required aria-label="${t('authAgeLabel')}"><option value="" disabled selected>${t('authAgeLabel')}</option>${ageOptions}</select>${AUTH_ERR}<button class="solid-button" type="submit">${t('authCreateAccount')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">${t('authHaveAccount')}</button></div>`);
     if(authView==='reset')return authCard(`<h2>${t('authResetTitle')}</h2><p>${t('authResetBody')}</p><form class="welcome-form" data-form="auth-reset"><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">${t('authSendLink')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">${t('authBackToSignin')}</button></div>`);
+    if(authView==='phone')return authCard(`<h2>${t('phoneTitle')}</h2><p>${t('phoneBody')}</p><form class="welcome-form" data-form="profile-phone"><input class="field" name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="${t('phonePlaceholder')}" aria-label="${t('phonePlaceholder')}" autocomplete="tel" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">${t('phoneSave')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="skip-phone">${t('phoneLater')}</button></div>`);
     if(authView==='verify')return authCard(`<h2>${t('authVerifyTitle')}</h2><p>${t('authVerifyBody')}</p><p ${AUTH_NOTE} dir="ltr">${escapeHtml(authUser&&authUser.email||'')}</p><p ${AUTH_NOTE}>${t('authVerifySpam')}</p>${AUTH_ERR}<div class="welcome-actions"><button class="solid-button" type="button" data-auth="verified">${t('authVerifiedBtn')}</button><button class="text-button" type="button" data-auth="resend">${t('authResend')}</button><button class="text-button" type="button" data-auth="signout">${t('authUseOtherEmail')}</button></div>`);
     return authCard(`<h2>${t('authSigninTitle')}</h2><p>${t('authSigninBody')}</p><form class="welcome-form" data-form="auth-signin"><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/><div class="pw-field"><input class="field" name="password" type="password" required placeholder="${t('authPasswordLabel')}" aria-label="${t('authPasswordLabel')}" autocomplete="current-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="${t('authShowPassword')}" aria-pressed="false">${icon('eye')}</button></div>${AUTH_ERR}<button class="solid-button" type="submit">${t('authSignin')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-reset">${t('authForgot')}</button><button class="text-button" type="button" data-auth="go-signup">${t('authNoAccount')}</button></div>`);
   }
@@ -2016,7 +2057,9 @@ function ttAgeValue(v){
     if(!state.profile.welcomed&&welcomeStep===0&&!welcomeVideoPending)welcomeStep=1;
     persist();render();
     ensureUserDoc(user);
-    startSync(user);
+    migrateLegacySync(user).then(()=>migrateDirectory(user)).then(()=>startSync(user),()=>startSync(user));
+    void loadAccountPhone(user);
+    void loadAdminSelf();
     if(welcomeVideoPending)setTimeout(()=>{try{maybeShowWelcomeVideo();}catch(e){}},80);
   }
   // ---------- cross-device sync ----------
@@ -2039,7 +2082,7 @@ function ttAgeValue(v){
     if(hash===syncLastHash)return;
     syncLastHash=hash;
     const stamp=Date.now();
-    syncRef.set({sync:{...payload,updatedAt:stamp,device:syncDeviceId()}},{merge:true})
+    syncRef.set({...payload,updatedAt:stamp,device:syncDeviceId()},{merge:true})
       .catch(e=>{syncLastHash='';console.warn('sync push',e&&e.code);});
   }
   function applyRemote(remote){
@@ -2062,14 +2105,86 @@ function ttAgeValue(v){
     syncApplying=false;
     try{render();}catch(e){console.warn('sync render',e);}
   }
+  // ---------- v82: profile directory, so admins never read users/{uid} ----------
+  // directory/{uid} فيها بيانات البروفايل الظاهرة بس (اسم/إيميل/تليفون/سن/تاريخ إنشاء).
+  // users/{uid} بقت للمالك لوحده، فمفيش أدمن يقدر يقرا أي حاجة جواها تاني.
+  const DIRECTORY_KEYS = ['name', 'email', 'phone', 'phoneUpdatedAt', 'ageRange', 'createdAt'];
+  function directoryPayload(patch) {
+    const out = {};
+    for (const k of DIRECTORY_KEYS) if (patch && patch[k] !== undefined && patch[k] !== null) out[k] = patch[k];
+    return out;
+  }
+  function currentAuthUser() { return authUser || (fbAuth && fbAuth.currentUser) || null; }
+  async function saveDirectory(user, patch) {
+    if (!fbDb || !user || !user.uid) return;
+    const body = directoryPayload(patch);
+    if (!Object.keys(body).length) return;
+    try { await fbDb.collection('directory').doc(user.uid).set(body, { merge: true }); }
+    catch (e) { console.warn('directory save', e && e.code); }
+  }
+  // مرة واحدة لكل حساب: لو directory/{uid} مش موجودة، اتبنيها من users/{uid} بتاع صاحبها
+  // ومن بيانات حساب الـ auth، وفي نفس الوقت اشيل أي sync قديم من users/{uid}.
+  async function migrateDirectory(user) {
+    if (!fbDb || !user || !user.uid) return;
+    const key = 'ff.dirReady.' + user.uid;
+    try { if (lsGet(key) === '1') return; } catch (e) {}
+    try {
+      const dref = fbDb.collection('directory').doc(user.uid);
+      const dsnap = await dref.get();
+      if (!(dsnap && dsnap.exists)) {
+        const uref = fbDb.collection('users').doc(user.uid);
+        let own = {};
+        try {
+          const usnap = await uref.get();
+          own = (usnap && usnap.exists && usnap.data && usnap.data()) || {};
+        } catch (e) { console.warn('directory migrate read', e && e.code); }
+        const body = directoryPayload({
+          name: String(own.name || user.displayName || ''),
+          email: String(own.email || user.email || ''),
+          phone: phoneNormalize(own.phone) || '',
+          phoneUpdatedAt: own.phoneUpdatedAt || null,
+          ageRange: String(own.ageRange || '').slice(0, 12),
+          createdAt: own.createdAt || firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await dref.set(body, { merge: true });
+        if (own && Object.prototype.hasOwnProperty.call(own, 'sync')) {
+          try { await uref.set({ sync: firebase.firestore.FieldValue.delete() }, { merge: true }); }
+          catch (e) { console.warn('directory migrate cleanup', e && e.code); }
+        }
+      }
+      lsSet(key, '1');
+    } catch (e) { console.warn('directory migrate', e && e.code); }
+  }
+  // ---------- v81: study data lives in syncs/{uid}, owner only ----------
+  // قبل كده كانت جوه users/{uid}.sync، وده كان بيخلي أي أدمن يقدر يقرا مذاكرة كل الناس.
+  async function migrateLegacySync(user) {
+    if (!fbDb || !user) return;
+    const key = 'ff.syncMoved.' + user.uid;
+    try { if (lsGet(key) === '1') return; } catch (e) {}
+    try {
+      const sref = fbDb.collection('syncs').doc(user.uid);
+      const ssnap = await sref.get();
+      if (ssnap && ssnap.exists) { lsSet(key, '1'); return; }
+      const uref = fbDb.collection('users').doc(user.uid);
+      const usnap = await uref.get();
+      const legacy = (usnap && usnap.exists && usnap.data && usnap.data()) || {};
+      const old = legacy.sync;
+      if (old && typeof old === 'object') {
+        await sref.set(old, { merge: true });
+        try { await uref.set({ sync: firebase.firestore.FieldValue.delete() }, { merge: true }); }
+        catch (e) { console.warn('sync migrate cleanup', e && e.code); }
+      }
+      lsSet(key, '1');
+    } catch (e) { console.warn('sync migrate', e && e.code); }
+  }
   function startSync(user){
     if(!fbDb||!user)return;
     stopSync();
     try{
-      syncRef=fbDb.collection('users').doc(user.uid);
+      syncRef=fbDb.collection('syncs').doc(user.uid);
       syncUnsub=syncRef.onSnapshot(snap=>{
         const d=(snap.exists&&snap.data())||{};
-        const remote=d.sync&&typeof d.sync==='object'?d.sync:null;
+        const remote=(d&&typeof d==='object'&&Object.keys(d).length)?d:null;
         if(!syncReady){
           syncReady=true;
           if(remote){
@@ -2130,6 +2245,7 @@ function ttAgeValue(v){
         try{await cred.user.sendEmailVerification();}catch(e){}
         state.profile.age=ageRange;persist();
         try{fbDb.collection('users').doc(cred.user.uid).set({name:name.slice(0,60),email:cred.user.email,ageRange,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>lsSet('ff.pendingAge','')).catch(e=>console.warn(e));}catch(e){console.warn(e);}
+        void saveDirectory(cred.user, { name: name.slice(0, 60), email: cred.user.email, ageRange: ageRange, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         setBusy(form,false);
         setAuthView('verify');
       }else if(kind==='auth-signin'){
@@ -2155,6 +2271,7 @@ function ttAgeValue(v){
   async function authClick(btn){
     const a=btn.dataset.auth;
     if(a==='go-signin')setAuthView('signin');
+    else if(a==='skip-phone'){try{lsSet('ff.phoneSkip.'+String((authUser&&authUser.uid)||''),'1');}catch(e){}authView='app';authForce=true;render();}
     else if(a==='go-signup')setAuthView('signup');
     else if(a==='go-reset')setAuthView('reset');
     else if(a==='reload')location.reload();
@@ -2500,9 +2617,48 @@ function ttAgeValue(v){
   }
   let renderLastView = null;
   // ---------- اسأل إيمو (ask panel: text, dictation, read-aloud) ----------
+  const ASK_MAX_TURNS = 6, ASK_MAX_Q = 500, ASK_MAX_A = 2000, ASK_TIMEOUT_MS = 45000, ASK_MAX_KEEP = 12;
+  const ASK_STORE_PREFIX = 'ff.askThread.';
+  function askStoreKey() {
+    let uid = '';
+    try { uid = String((typeof lsGet === 'function' && lsGet('ff.verifiedUid')) || '').trim(); } catch (e) { uid = ''; }
+    return ASK_STORE_PREFIX + (uid || 'guest');
+  }
+  function askLoad() {
+    try {
+      const raw = localStorage.getItem(askStoreKey());
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      const clean = [];
+      for (const m of arr) {
+        if (!m || (m.role !== 'user' && m.role !== 'ai')) continue;
+        const text = String(m.text || '').slice(0, ASK_MAX_A);
+        if (!text) continue;
+        const item = { role: m.role, text: text };
+        if (m.detail) item.detail = String(m.detail).slice(0, 200);
+        clean.push(item);
+      }
+      return clean.slice(-ASK_MAX_KEEP);
+    } catch (e) { return []; }
+  }
+  function askSave() {
+    try {
+      const rows = askThread.slice(-ASK_MAX_KEEP).map(m => {
+        const row = { role: m.role, text: String(m.text || '').slice(0, ASK_MAX_A) };
+        if (m.detail) row.detail = String(m.detail).slice(0, 200);
+        return row;
+      });
+      localStorage.setItem(askStoreKey(), JSON.stringify(rows));
+    } catch (e) {}
+  }
+  function askClear() {
+    askThread = [];
+    askNote = '';
+    try { localStorage.removeItem(askStoreKey()); } catch (e) {}
+  }
   let askOpen = false, askBusy = false, askDraft = '', askFocus = false;
-  let askThread = [], askListening = false, askSpeaking = -1, askNote = '', askRec = null;
-  const ASK_MAX_TURNS = 6, ASK_MAX_Q = 500, ASK_MAX_A = 2000, ASK_TIMEOUT_MS = 25000;
+  let askThread = askLoad(), askListening = false, askSpeaking = -1, askNote = '', askRec = null;
   function askReady() { return Boolean(AI_PLAN_CONFIG.appCheckSiteKey); }
   function askMicSupported() {
     try { return typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition); } catch (e) { return false; }
@@ -2597,7 +2753,7 @@ function ttAgeValue(v){
     const note = askNote ? '<div class="ask-note">' + fxEsc(askNote) + '</div>' : '';
     const mic = askMicSupported() ? '<button class="ask-mic' + (askListening ? ' on' : '') + '" type="button" data-fx="ask-mic" aria-label="' + (askListening ? t('askListening') : t('askMic')) + '" title="' + (askListening ? t('askListening') : t('askMic')) + '">' + icon('mic') + '</button>' : '';
     return '<div class="ask-sheet" role="dialog" aria-label="' + t('askTitle') + '">'
-      + '<div class="ask-head"><strong>' + icon('spark') + t('askTitle') + '</strong><button class="icon-button" type="button" data-fx="ask-close" aria-label="' + t('close') + '">' + icon('close') + '</button></div>'
+      + '<div class="ask-head"><strong>' + icon('spark') + t('askTitle') + '</strong><span class="ask-head-btns">' + (askThread.length ? '<button class="icon-button" type="button" data-fx="ask-clear" aria-label="' + t('askClear') + '" title="' + t('askClear') + '">' + icon('trash') + '</button>' : '') + '<button class="icon-button" type="button" data-fx="ask-close" aria-label="' + t('close') + '">' + icon('close') + '</button></span></div>'
       + '<div class="ask-body" data-ask-body>' + (rows || '<div class="ask-empty">' + t('askHint') + '</div>') + busy + note + '</div>'
       + '<form class="ask-form" data-form="ask"><input class="field" type="text" name="q" data-ask-input maxlength="500" autocomplete="off" placeholder="' + t('askPlaceholder') + '" aria-label="' + t('askPlaceholder') + '"/>'
       + mic + '<button class="solid-button ask-send" type="submit"' + (askBusy ? ' disabled' : '') + '>' + t('askSend') + '</button></form>'
@@ -2619,19 +2775,19 @@ function ttAgeValue(v){
     askDraft = '';
     if (!q || askBusy) return;
     if (askListening) askHalt();
-    if (!askReady()) { askThread.push({ role: 'ai', text: t('askNotReady') }); askThread = askThread.slice(-ASK_MAX_TURNS); render(); return; }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) { askThread.push({ role: 'ai', text: t('askOffline') }); askThread = askThread.slice(-ASK_MAX_TURNS); render(); return; }
+    if (!askReady()) { askThread.push({ role: 'ai', text: t('askNotReady') }); askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { askThread.push({ role: 'ai', text: t('askOffline') }); askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return; }
     askThread.push({ role: 'user', text: q });
-    askThread = askThread.slice(-ASK_MAX_TURNS);
+    askThread = askThread.slice(-ASK_MAX_KEEP); askSave();
     askBusy = true; askNote = ''; render();
     let answer = '', detail = '';
     try {
-      answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: no answer after 25s')), ASK_TIMEOUT_MS))]);
+      answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: no answer after 45s')), ASK_TIMEOUT_MS))]);
       if (answer) aiMarkOk();
     } catch (e) { const info = aiLogFail('ask', e); detail = aiErrText(info.kind); answer = ''; }
     askBusy = false;
     askThread.push(detail ? { role: 'ai', text: t('askError'), detail } : { role: 'ai', text: answer || t('askError') });
-    askThread = askThread.slice(-ASK_MAX_TURNS);
+    askThread = askThread.slice(-ASK_MAX_KEEP); askSave();
     render();
   }
   function render() {
@@ -2660,6 +2816,7 @@ function ttAgeValue(v){
     positionNavIndicator();
     setupMiniTimer();
     afterAskRender();
+    afterAdminRender();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
   }
@@ -3606,6 +3763,7 @@ function ttAgeValue(v){
     const button = form.querySelector('[data-suggestion-send]');
     const text = String(field && field.value || '').trim().slice(0, 1000);
     if (!text) { suggestionStatus(t('suggestEmpty'), 'error'); return; }
+    if (!phoneValid(phoneOf())) { suggestionStatus(t('suggestPhoneNeeded'), 'error'); return; }
     suggestionBusy = true;
     if (button) button.disabled = true;
     suggestionStatus(t('suggestSending'), 'busy');
@@ -3637,6 +3795,232 @@ function ttAgeValue(v){
     return `<section class="panel settings-card suggestion-card"><div class="settings-heading"><span>${icon('spark')}${t('suggestTitle')}</span><div class="card-subtitle">${t('suggestDesc')}</div></div><form class="suggestion-form" data-form="suggestion"><textarea class="field suggestion-field" data-suggestion-text maxlength="1000" rows="3" placeholder="${t('suggestPlaceholder')}" aria-label="${t('suggestPlaceholder')}"></textarea><div class="suggestion-actions"><button class="solid-button" type="submit" data-suggestion-send>${icon('share')}${t('suggestSend')}</button><p class="suggestion-status" id="suggestion-status" role="status" aria-live="polite"></p></div><p class="pl-note">${t('suggestNote')}</p></form></section>`;
   }
 
+  // ---------- v80: phone number on the account (typed, not SMS-verified) ----------
+  function phoneNormalize(v) {
+    let d = String(v || '').replace(/[^\d+]/g, '');
+    d = d.replace(/(?!^)\+/g, '');
+    if (d.indexOf('+20') === 0) d = '0' + d.slice(3);
+    else if (d.indexOf('0020') === 0) d = '0' + d.slice(4);
+    else if (d.length === 12 && d.indexOf('20') === 0) d = '0' + d.slice(2);
+    return d.replace(/\D/g, '');
+  }
+  function phoneValid(v) { return /^01[0125]\d{8}$/.test(phoneNormalize(v)); }
+  function phoneOf() {
+    try { return phoneNormalize(state.profile && state.profile.phone); } catch (e) { return ''; }
+  }
+  async function submitProfilePhone(form) {
+    const inp = form && form.querySelector('[name="phone"]');
+    const norm = phoneNormalize(inp && inp.value);
+    if (!phoneValid(norm)) { authMsg(t('phoneInvalid')); return; }
+    authMsg('');
+    setBusy(form, true);
+    try {
+      if (fbDb && authUser) {
+        const profileName = String(authUser.displayName || (state.profile && state.profile.name) || '');
+        const payload = { phone: norm, phoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: String(authUser.email || ''), name: profileName };
+        await fbDb.collection('users').doc(authUser.uid).set(payload, { merge: true });
+        await saveDirectory(authUser, { phone: norm, phoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: String(authUser.email || ''), name: profileName });
+      }
+      state.profile.phone = norm;
+      persist();
+      authView = 'app'; authForce = true; render();
+      toast(t('phoneSaved'));
+    } catch (e) {
+      console.warn('phone save', e && (e.code || e.message));
+      authMsg(t('phoneSaveFailed'));
+      setBusy(form, false);
+    }
+  }
+  async function loadAccountPhone(user) {
+    try {
+      if (!fbDb || !user) return;
+      const snap = await fbDb.collection('users').doc(user.uid).get();
+      const d = (snap && snap.exists && snap.data && snap.data()) || {};
+      const ph = phoneNormalize(d.phone);
+      if (ph) { state.profile.phone = ph; persist(); }
+      // بعد "بعدين" مبنرجعش نسأله كل مرة على نفس الجهاز؛ شرط الاقتراح لسه شغال
+      const skipped = String(lsGet('ff.phoneSkip.' + String((user && user.uid) || '')) || '') === '1';
+      if (!phoneOf() && authView === 'app' && !skipped) { authView = 'phone'; authForce = true; render(); }
+      else if (phoneOf() && authView === 'phone') { authView = 'app'; authForce = true; render(); }
+    } catch (e) { /* offline: keep whatever we already have */ }
+  }
+  // ---------- v80: admin view (phones / suggestions / accounts / admins, owner only) ----------
+  const ADMIN_EMAIL = 'hesham0106937@gmail.com';
+  const ADMIN_LIMIT = 200;
+  let adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '';
+  let adminTried = { phones: false, suggestions: false, accounts: false, admins: false };
+  let adminDir = []; // emails from the admins collection; only an admin can read it
+
+  function normEmail(v) { return String(v || '').trim().toLowerCase(); }
+  // إضافة وشيل الأدمنية للأدمن الأساسي بس؛ الأدمن المضاف بيشوف القائمة بس
+  function isRootAdmin() { try { return Boolean(authUser && isRootAdminEmail(authUser.email)); } catch (e) { return false; } }
+  function isRootAdminEmail(email) { return normEmail(email) === ADMIN_EMAIL; }
+  // البوابة على إيميل الحساب المسجل دخوله دلوقتي، ومش بتقرا أي حاجة المستخدم يقدر يكتبها في دوكيومنت نفسه
+  function isAdmin() {
+    try {
+      const email = normEmail(authUser && authUser.email);
+      if (!email) return false;
+      if (isRootAdminEmail(email)) return true;
+      return adminDir.indexOf(email) >= 0;
+    } catch (e) { return false; }
+  }
+  async function loadAdminSelf() {
+    try {
+      if (!fbDb || !authUser) return;
+      const email = normEmail(authUser.email);
+      if (!email || isRootAdminEmail(email)) return;
+      const snap = await fbDb.collection('admins').doc(email).get();
+      if (snap && snap.exists && adminDir.indexOf(email) < 0) { adminDir.push(email); render(); }
+    } catch (e) { /* not an admin: the rules refuse the read */ }
+  }
+  function adminStamp(v) {
+    try {
+      if (!v) return null;
+      if (typeof v.toDate === 'function') return v.toDate();
+      if (typeof v === 'object' && typeof v.seconds === 'number') return new Date(v.seconds * 1000);
+      if (typeof v === 'number') return new Date(v);
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    } catch (e) { return null; }
+  }
+  function adminWhen(v) {
+    const d = adminStamp(v);
+    if (!d) return '';
+    try {
+      return d.toLocaleString(isAr() ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      const p = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+  }
+  function adminTabOf(tab) {
+    return (tab === 'suggestions' || tab === 'accounts' || tab === 'admins') ? tab : 'phones';
+  }
+  async function adminLoad(tab) {
+    tab = adminTabOf(tab);
+    if (!isAdmin() || adminBusy) return;
+    adminTab = tab; adminTried[tab] = true; adminBusy = true; adminErr = ''; adminNote = ''; render();
+    const col = tab === 'suggestions' ? SUGGESTION_COLLECTION : (tab === 'admins' ? 'admins' : 'directory');
+    let rows = [];
+    try {
+      if (!suggestionReady()) throw new Error('firestore-not-ready');
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
+      let timer = 0;
+      const cap = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), 20000); });
+      const snap = await Promise.race([fbDb.collection(col).limit(ADMIN_LIMIT).get(), cap]).finally(() => clearTimeout(timer));
+      snap.forEach(doc => {
+        const d = doc.data() || {};
+        if (tab === 'suggestions') rows.push({ id: String(doc.id || ''), text: String(d.text || ''), at: d.createdAt || null, ver: String(d.appVersion || ''), lang: String(d.lang || ''), uid: String(d.uid || '') });
+        else if (tab === 'admins') rows.push({ id: normEmail(doc.id || d.email), at: d.addedAt || null, by: String(d.addedBy || '') });
+        else rows.push({ id: String(doc.id || ''), name: String(d.name || ''), email: String(d.email || ''), phone: phoneNormalize(d.phone), at: d.createdAt || null });
+      });
+    } catch (e) {
+      adminErr = t('adminFailed');
+      try { console.warn('[admin] read failed:', (e && (e.code || e.message)) || e); } catch (err) {}
+    }
+    rows.sort((a, b) => {
+      const x = adminStamp(a.at), y = adminStamp(b.at);
+      return (y ? y.getTime() : 0) - (x ? x.getTime() : 0);
+    });
+    if (tab === 'admins' && !adminErr) adminDir = rows.map(r => r.id);
+    adminRows = rows; adminTotal = rows.length; adminAt = Date.now(); adminBusy = false; render();
+  }
+  async function adminAdd(form) {
+    if (!isRootAdmin() || adminBusy) return;
+    const inp = form && form.querySelector('[name="email"]');
+    const email = normEmail(inp && inp.value);
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { adminNote = t('adminBadEmail'); render(); return; }
+    if (isRootAdminEmail(email)) { adminNote = t('adminAlready'); render(); return; }
+    adminBusy = true; adminNote = ''; render();
+    try {
+      if (!suggestionReady()) throw new Error('firestore-not-ready');
+      await fbDb.collection('admins').doc(email).set({ email: email, addedAt: firebase.firestore.FieldValue.serverTimestamp(), addedBy: normEmail(authUser && authUser.email) });
+      adminBusy = false; adminTried.admins = false; await adminLoad('admins'); return;
+    } catch (e) {
+      adminBusy = false; adminNote = t('adminAddFailed');
+      try { console.warn('[admin] add failed:', (e && (e.code || e.message)) || e); } catch (err) {}
+      render();
+    }
+  }
+  async function adminDel(email) {
+    if (!isRootAdmin() || adminBusy) return;
+    const em = normEmail(email);
+    if (!em || isRootAdminEmail(em)) return;
+    if (typeof window !== 'undefined' && window.confirm && !window.confirm(t('adminRemoveConfirm'))) return;
+    adminBusy = true; adminNote = ''; render();
+    try {
+      await fbDb.collection('admins').doc(em).delete();
+      adminBusy = false; adminTried.admins = false; await adminLoad('admins');
+    } catch (e) {
+      adminBusy = false; adminNote = t('adminRemoveFailed');
+      try { console.warn('[admin] remove failed:', (e && (e.code || e.message)) || e); } catch (err) {}
+      render();
+    }
+  }
+  function adminTabIcon(key) { return key === 'phones' ? 'user' : key === 'suggestions' ? 'spark' : key === 'accounts' ? 'list' : 'check'; }
+  function adminEmptyKey(tab) { return tab === 'accounts' ? 'adminEmptyAccounts' : tab === 'admins' ? 'adminEmptyAdmins' : tab === 'suggestions' ? 'adminEmptySuggestions' : 'adminEmptyPhones'; }
+  function adminRowHtml(row) {
+    if (adminTab === 'suggestions') {
+      const tags = (row.ver ? '<span class="admin-tag">' + fxEsc(row.ver) + '</span>' : '') + (row.lang ? '<span class="admin-tag">' + fxEsc(row.lang) + '</span>' : '');
+      return '<article class="admin-row"><div class="admin-row-head"><span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span><span class="admin-tags">' + tags + '</span></div>'
+        + '<p class="admin-text">' + fxEsc(row.text) + '</p>'
+        + (row.uid ? '<div class="admin-row-foot"><span class="admin-uid">' + fxEsc(row.uid) + '</span></div>' : '') + '</article>';
+    }
+    if (adminTab === 'admins') {
+      const root = isRootAdminEmail(row.id);
+      return '<article class="admin-row' + (root ? ' is-root' : '') + '">'
+        + '<div class="admin-row-head"><strong class="admin-name" dir="ltr">' + fxEsc(row.id) + '</strong></div>'
+        + '<div class="admin-row-foot">'
+        + (root ? '<span class="admin-tag is-root">' + t('adminRoot') + '</span>' : '')
+        + '<span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span>'
+        + (row.by ? '<span class="admin-when">· ' + t('adminAddedBy') + ' ' + fxEsc(row.by) + '</span>' : '')
+        + ((root || !isRootAdmin()) ? '' : '<button class="admin-del" type="button" data-fx="admin-del" data-email="' + fxEsc(row.id) + '">' + icon('trash') + '<span>' + t('adminRemove') + '</span></button>')
+        + '</div></article>';
+    }
+    const name = row.name ? fxEsc(row.name) : '<span class="admin-muted">' + t('adminNoName') + '</span>';
+    const mail = row.email ? '<span class="admin-mail">' + fxEsc(row.email) + '</span>' : '';
+    const phone = adminTab === 'phones' ? '<span class="admin-phone">' + (row.phone ? fxEsc(row.phone) : '<span class="admin-muted">' + t('adminNoPhone') + '</span>') + '</span>' : '';
+    return '<article class="admin-row">'
+      + '<div class="admin-row-head"><strong class="admin-name">' + name + '</strong><span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span></div>'
+      + ((mail || phone) ? '<div class="admin-row-sub">' + mail + phone + '</div>' : '')
+      + '<div class="admin-row-foot"><span class="admin-uid">' + fxEsc(row.id) + '</span></div>'
+      + '</article>';
+  }
+  function renderAdminCard() {
+    if (!isAdmin()) return '';
+    const tab = adminTab;
+    const chip = (key, label) => '<button class="admin-tab' + (tab === key ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (tab === key ? 'true' : 'false') + '" data-fx="admin-tab" data-tab="' + key + '">' + icon(adminTabIcon(key)) + '<span>' + label + '</span></button>';
+    let list;
+    if (adminBusy) list = '<div class="admin-state is-loading"><span class="admin-state-dot" aria-hidden="true"></span><p>' + t('adminLoading') + '</p></div>';
+    else if (adminErr) list = '<div class="admin-state is-bad"><span class="admin-state-icon">' + icon('close') + '</span><p>' + adminErr + '</p><button class="text-button admin-state-retry" type="button" data-fx="admin-refresh">' + icon('reset') + t('adminRetry') + '</button></div>';
+    else if (!adminRows.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon(adminTabIcon(tab)) + '</span><p>' + t(adminEmptyKey(tab)) + '</p></div>';
+    else list = '<div class="admin-rows">' + adminRows.map(adminRowHtml).join('') + '</div>';
+    const note = adminNote ? '<div class="admin-note admin-note-bad">' + fxEsc(adminNote) + '</div>' : '';
+    const sub = tab === 'suggestions' ? '' : '<div class="admin-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
+    const typed = tab === 'phones' ? '<div class="admin-foot">' + t('adminPhonesAreTyped') + '</div>' : '';
+    const meta = '<span>' + t('adminTotal') + ': ' + adminTotal + '</span>'
+      + (adminTotal >= ADMIN_LIMIT ? '<span>· ' + t('adminCapped') + '</span>' : '')
+      + (adminAt ? '<span>· ' + adminWhen(adminAt) + '</span>' : '');
+    const addForm = (tab === 'admins' && isRootAdmin())
+      ? '<form class="admin-add" data-form="admin-add"><input class="field" name="email" type="email" maxlength="120" dir="ltr" autocomplete="off" placeholder="' + t('adminAddPlaceholder') + '" aria-label="' + t('adminAddPlaceholder') + '"/><button class="solid-button admin-add-btn" type="submit">' + t('adminAddBtn') + '</button></form>'
+      : '';
+    return '<section class="panel settings-card admin-card" data-admin-panel>'
+      + '<div class="admin-hero"><span class="admin-hero-icon">' + icon('user') + '</span><div><strong class="admin-hero-title">' + t('adminTitle') + '</strong><p class="admin-hero-sub">' + t('adminDesc') + '</p></div></div>'
+      + '<div class="admin-bar"><div class="admin-tabs" role="tablist" aria-label="' + t('adminTitle') + '">'
+      + chip('phones', t('adminTabPhones')) + chip('suggestions', t('adminTabSuggestions')) + chip('accounts', t('adminTabAccounts')) + chip('admins', t('adminTabAdmins'))
+      + '</div></div>'
+      + '<div class="admin-sub"><div class="admin-meta">' + meta + '</div>'
+      + '<button class="admin-refresh" type="button" data-fx="admin-refresh" aria-label="' + t('adminRefresh') + '">' + icon('reset') + '<span>' + t('adminRefresh') + '</span></button></div>'
+      + addForm + ((tab === 'admins' && !isRootAdmin()) ? '<div class="admin-foot">' + t('adminRootOnly') + '</div>' : '') + note
+      + '<div class="admin-list">' + list + '</div>'
+      + typed + sub + '</section>';
+  }
+  function afterAdminRender() {
+    if (!isAdmin()) return;
+    if (!document.querySelector('[data-admin-panel]')) return;
+    if (adminBusy || adminErr || adminTried[adminTab]) return;
+    void adminLoad(adminTab);
+  }
   // ---------- event wiring for the new UI ----------
   async function fxAction(b) {
     const a = b.dataset.fx, id = b.dataset.id;
@@ -3668,6 +4052,10 @@ function ttAgeValue(v){
     else if (a === 'plan-cancel') { planEditing = false; render(); }
     else if (a === 'ask-open') { askOpen = true; askFocus = true; render(); }
     else if (a === 'ask-close') { askOpen = false; askNote = ''; askHalt(); render(); }
+    else if (a === 'ask-clear') { askClear(); render(); }
+    else if (a === 'admin-tab') { const tb = adminTabOf(b.dataset.tab); if (tb !== adminTab) { adminTab = tb; adminRows = []; adminTotal = 0; adminErr = ''; adminNote = ''; if (adminTried[tb]) { void adminLoad(tb); } else { render(); } } }
+    else if (a === 'admin-refresh') { void adminLoad(adminTab); }
+    else if (a === 'admin-del') { void adminDel(b.dataset.email); }
     else if (a === 'ask-mic') startAskDictation();
     else if (a === 'ask-speak') askSpeakAnswer(Number(b.dataset.idx));
     else if (a === 'plan-clear') { if (window.confirm(t('planClearConfirm'))) { state.studyPlan = null; planEditing = false; persist(); render(); } }
@@ -3681,6 +4069,53 @@ function ttAgeValue(v){
     else if (a === 'acc-del-confirm') { void accDeleteNow(); }
     else if (a === 'acc-del-signin') { closeFxModal(); setAuthView('signin'); }
   }
+  // ---------- v83: double tap on the logo is a quiet door to the admin panel ----------
+  // للأدمن بس (الأساسي أو اللي في admins). لأي حد تاني: مفيش أي حاجة بتحصل خالص.
+  let adminDoorAt = 0, logoTapAt = 0, logoTapX = 0, logoTapY = 0;
+  function adminDoorBlocked() {
+    try {
+      if (document.getElementById('fx-modal')) return true;
+      if (document.querySelector('.completion-overlay')) return true;
+      const el = document.activeElement;
+      if (el && el !== document.body && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+  function openAdminDoor() {
+    const now = Date.now();
+    if (now - adminDoorAt < 600) return;
+    adminDoorAt = now;
+    // فحص محلي بحت: مفيش قراءة ولا رسم ولا رسالة قبل ما نتأكد إنه أدمن
+    if (!isAdmin()) return;
+    if (adminDoorBlocked()) return;
+    if (activeView !== 'settings') goToView('settings', VIEW_ORDER.indexOf('settings') > VIEW_ORDER.indexOf(activeView) ? 'next' : 'prev');
+    else if (!document.querySelector('[data-admin-panel]')) render();
+    const card = document.querySelector('[data-admin-panel]');
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { try { card.scrollIntoView(); } catch (e2) {} }
+  }
+  document.addEventListener('dblclick', event => {
+    const logo = event.target && event.target.closest ? event.target.closest('.brand-logo') : null;
+    if (!logo) return;
+    if (event.cancelable) event.preventDefault();
+    openAdminDoor();
+  });
+  document.addEventListener('touchend', event => {
+    const logo = event.target && event.target.closest ? event.target.closest('.brand-logo') : null;
+    if (!logo) return;
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!touch) return;
+    const now = Date.now();
+    const near = Math.abs(touch.clientX - logoTapX) < 30 && Math.abs(touch.clientY - logoTapY) < 30;
+    if (now - logoTapAt < 350 && near) {
+      logoTapAt = 0;
+      if (event.cancelable) event.preventDefault();
+      openAdminDoor();
+      return;
+    }
+    logoTapAt = now; logoTapX = touch.clientX; logoTapY = touch.clientY;
+  }, { passive: false });
   document.addEventListener('click', event => {
     const b = event.target.closest('[data-fx]'); if (!b) return;
     if (b.dataset.fx === 'modal-backdrop') { if (event.target === b) closeFxModal(); return; }
@@ -3700,10 +4135,12 @@ function ttAgeValue(v){
     }
   });
   document.addEventListener('submit', event => {
-    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"],[data-form="ask"]'); if (!f) return;
+    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"],[data-form="ask"],[data-form="admin-add"],[data-form="profile-phone"]'); if (!f) return;
     event.preventDefault();
     const kind = f.dataset.form, data = new FormData(f);
     if (kind === 'ask') { void sendAsk(f); return; }
+    if (kind === 'admin-add') { void adminAdd(f); return; }
+    if (kind === 'profile-phone') { void submitProfilePhone(f); return; }
     if (kind === 'pl-create') {
       const name = String(data.get('plname') || '').trim().slice(0, 30); if (!name) return;
       const pl = { id: fxId('pl'), name }; state.playlists.push(pl); state.playlistTracks[pl.id] = []; selectedPlaylist = pl.id; persist(); render(); toast(t('plCreated'));
@@ -3851,7 +4288,7 @@ function ttAgeValue(v){
     const authForm=event.target.closest('[data-form^="auth-"]');
     if(authForm){event.preventDefault();authSubmit(authForm);return;}
     const editProfileForm=event.target.closest('[data-form="edit-profile"]');
-    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;profileEditing=false;persist();render();toast(t('saved'));return;}
+    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;void saveDirectory(currentAuthUser(), { name: p.name, email: p.email });profileEditing=false;persist();render();toast(t('saved'));return;}
     const welcomeForm=event.target.closest('[data-form="welcome"]');
     if(welcomeForm){event.preventDefault();const p=readProfileForm(new FormData(welcomeForm));if(!p)return;state.profile={name:p.name,age:p.age,dob:p.dob,email:p.email,welcomed:false};welcomeStep=1;persist();render();reportSignup(p);toast(isAr()?`أهلاً بيك يا ${String(p.name||'').trim().split(/\s+/)[0]}!`:`Welcome, ${String(p.name||'').trim().split(/\s+/)[0]}!`);return;}
     const prayerForm=event.target.closest('[data-form="prayer-city"]');
