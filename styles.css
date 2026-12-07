@@ -1273,3 +1273,28 @@ main.fx-halves > *:not([data-fx-w="half"]) { grid-column: 1 / -1; }
 
 .timer-tz-button { margin-inline-end: 2px; }
 .timer-tz-button .icon { width: 17px; height: 17px; }
+
+/* ===== v94: التحكم المباشر في المؤقت ===== */
+.timer-panel { touch-action: pan-y; }
+.timer-panel.is-tz-edit { touch-action: none; z-index: 60; outline: 1px dashed color-mix(in srgb, var(--gold) 60%, transparent); outline-offset: 5px; box-shadow: 0 22px 60px rgba(0,0,0,.55); cursor: grab; }
+.timer-panel.is-tz-edit.is-dragging { cursor: grabbing; transition: none; }
+.tz-edit-hint { position: absolute; inset-inline: 0; top: 8px; text-align: center; font-size: 11px; font-weight: 700; color: var(--gold); pointer-events: none; }
+.tz-edit-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(340px, 92vw); z-index: 90; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: rgba(8,12,10,.9); border: 1px solid rgba(223,184,91,.38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.tz-edit-grip { display: inline-flex; color: var(--muted); }
+.tz-edit-grip .icon { width: 16px; height: 16px; }
+.tz-eb { border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tz-eb .icon { width: 14px; height: 14px; }
+.tz-eb-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 46px; text-align: center; }
+.tz-eb-hide { width: auto; padding: 0 10px; gap: 6px; font-size: 12px; margin-inline-start: auto; color: #f0a9a9; border-color: rgba(240,120,120,.35); }
+.tz-eb-done { width: auto; padding: 0 14px; font-size: 12px; background: color-mix(in srgb, var(--gold) 20%, transparent); border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--text); }
+.tz-style-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 2px; padding: 10px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.tz-style-btn .icon { width: 15px; height: 15px; }
+.tz-sheet.is-styles-only .tz-block-pos, .tz-sheet.is-styles-only .tz-block-size { display: none; }
+.tz-prevs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tz-prev { padding: 0; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.02); overflow: hidden; cursor: pointer; display: grid; }
+.tz-prev.is-on { border-color: color-mix(in srgb, var(--gold) 58%, transparent); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.tz-prev-frame { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.05), transparent 70%); }
+.tz-prev-inner { position: absolute; left: 50%; top: 50%; width: 236px; height: 236px; margin: -118px 0 0 -118px; transform: scale(.32); transform-origin: center; display: grid; place-items: center; }
+.tz-prev-inner .timer-ring { min-height: 0; }
+.tz-prev-tag { display: block; padding: 3px 0 5px; font-size: 10px; font-weight: 700; color: var(--muted); text-align: center; }
+.tz-prev.is-on .tz-prev-tag { color: var(--gold); }
