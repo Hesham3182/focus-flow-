@@ -217,6 +217,49 @@
     planWake: 'بصحى الساعة', planSleep: 'بنام الساعة', planTodayMin: 'وقت متاح النهاردة',
     planDayTitle: 'خطة النهاردة بالساعة', planBreakLabel: 'راحة', planDayNote: 'المواعيد دي على حسب ساعاتك انت.',
     planHours: 'ساعاتك في اليوم', planWakeShort: 'بصحى', planSleepShort: 'بنام',
+    sugDelete: 'حذف',
+    sugDeleteConfirm: 'تحذف الاقتراح ده خالص؟',
+    sugDeleted: 'الاقتراح اتحذف.',
+    sugDeleteFailed: 'الاقتراح مش اتحذف، جرب تاني.',
+    sugReply: 'رد بالإيميل',
+    sugReplyTitle: 'رد على صاحب الاقتراح',
+    sugReplyNoEmail: 'مفيش إيميل محفوظ لصاحب الاقتراح ده، فمش هينفع نبعت من هنا.',
+    sugReplyNoEmailTag: 'مفيش إيميل',
+    sugReplySubject: 'الموضوع',
+    sugReplyBody: 'الرسالة',
+    sugReplySend: 'افتح جيميل وابعت',
+    sugReplyCopy: 'انسخ الرسالة',
+    sugReplyCopied: 'الرسالة اتنسخت.',
+    sugReplyCopyFailed: 'النسخ مش شغال، اختار النص وانسخه بإيدك.',
+    sugReplyClose: 'إغلاق',
+    sugReplyNote: 'الرسالة بتفتح في جيميل عندك، فإنت اللي بتبعت.',
+    sugReplySubjectDefault: 'شكرًا على اقتراحك في FOCUS FLOW',
+    sugReplyBodyDefault: 'أهلًا،\n\nشكرًا على اقتراحك. وصلني وقرأته، وهحاول أضيفه في التحديث الجاي.\n\nشكرًا إنك بتساعدني أخلي التطبيق أحسن.',
+    adminRoleOwner: 'المالك',
+    adminRoleGeneral: 'مشرف عام',
+    adminRoleCustom: 'مشرف خاص',
+    adminSectionsCount: 'أقسام',
+    adminPerms: 'الصلاحيات',
+    adminPermsTitle: 'صلاحيات الأدمن',
+    adminPermsDesc: 'إنت اللي بتحدد كل واحد يقدر يفتح إيه، والتغيير بيتحفظ على طول.',
+    adminPermsSave: 'حفظ الصلاحيات',
+    adminPermsClose: 'إلغاء',
+    adminPermsSaved: 'الصلاحيات اتحفظت.',
+    adminPermsFailed: 'الصلاحيات مش اتحفظت، جرب تاني.',
+    adminPermsRootOnly: 'للمالك بس',
+    adminPermsNote: 'اللي مش مفعّل مش هيشوفه في صفحة الإدارة.',
+    adminRoleLabel: 'الدور',
+    adminNoAccess: 'مالكش صلاحية على أي قسم. كلّم صاحب التطبيق.',
+    uiDrag: 'اسحب لتغيير الترتيب',
+    uiLogo: 'اللوجو',
+    uiLogoDesc: 'ارفع صورة تبقى لوجو التطبيق.',
+    uiLogoPick: 'اختار صورة',
+    uiLogoReset: 'رجّع اللوجو الأصلي',
+    uiLogoNote: 'أي صورة بتتصغّر وتتحفظ جوه إعدادات الموقع، فبتشتغل من غير إنترنت.',
+    uiLogoBig: 'الصورة كبيرة. جرب صورة أصغر.',
+    uiLogoType: 'الملف لازم يكون صورة PNG أو JPG أو WebP.',
+    uiLogoFailed: 'الصورة مش اتحمّلت، جرب تانية.',
+    uiLogoSaved: 'اللوجو اتغير. اضغط نشر علشان يظهر للكل.',
     planModeToday: 'خطة النهاردة',
     planModeExam: 'خطة الامتحان',
     todayTitle: 'خطة النهاردة',
@@ -304,6 +347,49 @@
     planWake: 'I wake at', planSleep: 'I sleep at', planTodayMin: 'Time available today',
     planDayTitle: 'Today, hour by hour', planBreakLabel: 'Break', planDayNote: 'These times follow your own hours.',
     planHours: 'Your hours', planWakeShort: 'Wake', planSleepShort: 'Sleep',
+    sugDelete: 'Delete',
+    sugDeleteConfirm: 'Delete this suggestion for good?',
+    sugDeleted: 'Suggestion deleted.',
+    sugDeleteFailed: 'The suggestion was not deleted, try again.',
+    sugReply: 'Reply by email',
+    sugReplyTitle: 'Reply to the sender',
+    sugReplyNoEmail: 'No email is saved for this sender, so it cannot be sent from here.',
+    sugReplyNoEmailTag: 'no email',
+    sugReplySubject: 'Subject',
+    sugReplyBody: 'Message',
+    sugReplySend: 'Open Gmail and send',
+    sugReplyCopy: 'Copy the message',
+    sugReplyCopied: 'Message copied.',
+    sugReplyCopyFailed: 'Copy did not work, select the text and copy it yourself.',
+    sugReplyClose: 'Close',
+    sugReplyNote: 'The message opens in your own Gmail, so you are the one sending it.',
+    sugReplySubjectDefault: 'Thanks for your suggestion for FOCUS FLOW',
+    sugReplyBodyDefault: 'Hi,\n\nThanks for your suggestion. It reached me and I read it, and I will try to add it in the next update.\n\nThanks for helping me make the app better.',
+    adminRoleOwner: 'Owner',
+    adminRoleGeneral: 'General admin',
+    adminRoleCustom: 'Custom admin',
+    adminSectionsCount: 'sections',
+    adminPerms: 'Access',
+    adminPermsTitle: 'Admin access',
+    adminPermsDesc: 'You decide what each person can open. Changes save right away.',
+    adminPermsSave: 'Save access',
+    adminPermsClose: 'Cancel',
+    adminPermsSaved: 'Access saved.',
+    adminPermsFailed: 'Access was not saved, try again.',
+    adminPermsRootOnly: 'Owner only',
+    adminPermsNote: 'Anything switched off stays hidden for them.',
+    adminRoleLabel: 'Role',
+    adminNoAccess: 'No sections are open to you. Ask the owner.',
+    uiDrag: 'Drag to reorder',
+    uiLogo: 'Logo',
+    uiLogoDesc: 'Upload an image to be the app logo.',
+    uiLogoPick: 'Choose an image',
+    uiLogoReset: 'Bring back the original logo',
+    uiLogoNote: 'The image is shrunk and stored inside the site settings, so it works offline.',
+    uiLogoBig: 'That image is too big. Try a smaller one.',
+    uiLogoType: 'The file must be a PNG, JPG or WebP image.',
+    uiLogoFailed: 'The image did not load, try another.',
+    uiLogoSaved: 'Logo changed. Publish so everyone sees it.',
     planModeToday: "Today's plan",
     planModeExam: 'Exam plan',
     todayTitle: "Today's plan",
@@ -1568,7 +1654,7 @@ function ttAgeValue(v){
   }
   function header() {
     const links = uiNavLinks([['focus','timer',t('focus')],['tasks','list',t('tasks')],['timetable','calendar',t('timetableNav')],['insights','chart',t('insights')],['ambience','music',t('musicNav')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]]);
-    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon-192.png" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">${isAr()?'؟':'?'}</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'Switch to Arabic'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
+    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="${logoUrl()}" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">${isAr()?'؟':'?'}</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'Switch to Arabic'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
   }
   function pageHead(title, subtitle, showDate = true) {
     const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
@@ -3915,7 +4001,7 @@ function ttAgeValue(v){
     const glow = x.createRadialGradient(W / 2, 260, 20, W / 2, 260, 620); glow.addColorStop(0, 'rgba(101,201,142,.24)'); glow.addColorStop(1, 'rgba(101,201,142,0)'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
     rr(34, 34, W - 68, H - 68, 56); x.strokeStyle = 'rgba(223,184,91,.55)'; x.lineWidth = 3; x.stroke();
     const th = state.settings.theme || {}, gold = th.accent || '#dfb85b', green = th.accent2 || '#65c98e';
-    const logo = await loadImg('./icon-192.png');
+    const logo = await loadImg(logoUrl());
     if (logo) { x.save(); rr(W / 2 - 80, 78, 160, 160, 38); x.clip(); x.drawImage(logo, W / 2 - 80, 78, 160, 160); x.restore(); }
     x.fillStyle = '#ecf0e9'; x.font = font(66, '800'); x.direction = 'ltr'; x.fillText('FOCUS FLOW', W / 2, 330); x.direction = rtl ? 'rtl' : 'ltr';
     x.fillStyle = '#89958d'; x.font = font(34, '500'); const nm = (state.profile.name || '').trim();
@@ -4274,7 +4360,10 @@ function ttAgeValue(v){
   // ---------- v80: admin view (phones / suggestions / accounts / admins, owner only) ----------
   const ADMIN_EMAIL = 'hesham0106937@gmail.com';
   const ADMIN_LIMIT = 200;
-  let adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '';
+  let adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '', adminNoteOk = false;
+  let adminSelf = null, adminPermsEmail = '', adminPermsDraft = null;
+  let sugReplyId = '', sugReplyUid = '', sugReplySubject = '', sugReplyBody = '';
+  const sugEmailByUid = {}, sugEmailTried = {};
   let adminTried = { phones: false, suggestions: false, accounts: false, admins: false, appearance: true };
   let adminDir = []; // emails from the admins collection; only an admin can read it
 
@@ -4297,7 +4386,11 @@ function ttAgeValue(v){
       const email = normEmail(authUser.email);
       if (!email || isRootAdminEmail(email)) return;
       const snap = await fbDb.collection('admins').doc(email).get();
-      if (snap && snap.exists && adminDir.indexOf(email) < 0) { adminDir.push(email); render(); }
+      if (!snap || !snap.exists) return;
+      const d = snap.data() || {};
+      adminSelf = adminPermsClean(d);
+      if (adminDir.indexOf(email) < 0) adminDir.push(email);
+      render();
     } catch (e) { /* not an admin: the rules refuse the read */ }
   }
   function adminStamp(v) {
@@ -4320,13 +4413,134 @@ function ttAgeValue(v){
       return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
     }
   }
+
+  // ---------- v88: sections and roles are data, not if-chains ----------
+  // كل قسم هنا بيظهر لوحده في التبويبات وفي محرر الصلاحيات. أي قسم جديد بيتضاف بسطر واحد.
+  const ADMIN_SECTIONS = [
+    { id: 'phones', icon: 'user', label: 'adminTabPhones', empty: 'adminEmptyPhones' },
+    { id: 'suggestions', icon: 'spark', label: 'adminTabSuggestions', empty: 'adminEmptySuggestions' },
+    { id: 'accounts', icon: 'list', label: 'adminTabAccounts', empty: 'adminEmptyAccounts' },
+    { id: 'admins', icon: 'check', label: 'adminTabAdmins', empty: 'adminEmptyAdmins' },
+    { id: 'appearance', icon: 'settings', label: 'adminTabAppearance', empty: '' }
+  ];
+  const ADMIN_ROLES = [
+    { id: 'general', label: 'adminRoleGeneral' },
+    { id: 'custom', label: 'adminRoleCustom' }
+  ];
+  // الأدمن اللي لسه معندوش دور محفوظ بيفضل شايف نفس اللي كان شايفه قبل v88
+  const ADMIN_LEGACY_SECTIONS = ['phones', 'suggestions', 'accounts', 'admins'];
+  // القسم ده بيكتب في config/ui، والقواعد بتسمح للمالك بس
+  const ADMIN_ROOT_ONLY_SECTIONS = ['appearance'];
+
+  function adminSectionIds() { return ADMIN_SECTIONS.map(s => s.id); }
+  function adminSectionMeta(id) { return ADMIN_SECTIONS.filter(s => s.id === id)[0] || { id: id, icon: 'list', label: '', empty: '' }; }
+  function adminSectionLabel(id) { const m = adminSectionMeta(id); return m.label ? t(m.label) : id; }
+  function adminPermsClean(raw) {
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    const role = typeof src.role === 'string' ? src.role.trim().toLowerCase().slice(0, 24) : '';
+    const sections = [];
+    (Array.isArray(src.sections) ? src.sections : []).forEach(v => {
+      const id = String(v == null ? '' : v).trim().toLowerCase().slice(0, 32);
+      if (id && sections.indexOf(id) < 0) sections.push(id);
+    });
+    return { role: role, sections: sections };
+  }
+  function adminCanOpen(id, perms) {
+    if (isRootAdmin()) return true;
+    if (ADMIN_ROOT_ONLY_SECTIONS.indexOf(id) >= 0) return false;
+    const p = adminPermsClean(perms);
+    if (!p.role && !p.sections.length) return ADMIN_LEGACY_SECTIONS.indexOf(id) >= 0;
+    if (p.role === 'general') return true;
+    if (p.role && p.role !== 'custom') return p.sections.indexOf(id) >= 0;
+    return p.sections.indexOf(id) >= 0;
+  }
+  function adminMyPerms() { return isRootAdmin() ? { role: 'general', sections: adminSectionIds() } : adminSelf; }
+  function adminSectionsAllowed() { return ADMIN_SECTIONS.filter(s => adminCanOpen(s.id, adminMyPerms())).map(s => s.id); }
+  function adminPermsEditor(email) {
+    const row = adminRows.filter(r => r.id === email)[0] || {};
+    const draft = adminPermsDraft || adminPermsClean(row);
+    const roleId = draft.role === 'custom' ? 'custom' : 'general';
+    const roles = ADMIN_ROLES.map(r => '<button class="admin-perms-role' + (roleId === r.id ? ' is-on' : '') + '" type="button" data-fx="admin-role" data-id="' + r.id + '" aria-pressed="' + (roleId === r.id ? 'true' : 'false') + '">' + t(r.label) + '</button>').join('');
+    const rows = ADMIN_SECTIONS.map(s => {
+      const locked = ADMIN_ROOT_ONLY_SECTIONS.indexOf(s.id) >= 0;
+      const on = !locked && (roleId === 'general' || draft.sections.indexOf(s.id) >= 0);
+      return '<label class="admin-perms-row' + (on ? ' is-on' : '') + (locked ? ' is-locked' : '') + '">'
+        + '<span class="admin-perms-name">' + icon(s.icon) + '<span>' + t(s.label) + '</span></span>'
+        + (locked
+          ? '<span class="admin-tag is-root">' + t('adminPermsRootOnly') + '</span>'
+          : '<input class="switch" type="checkbox" data-fx="admin-section" data-id="' + s.id + '"' + (on ? ' checked' : '') + (roleId === 'general' ? ' disabled' : '') + ' aria-label="' + fxEsc(t(s.label)) + '"/>')
+        + '</label>';
+    }).join('');
+    return '<div class="admin-perms" data-perms="' + fxEsc(email) + '">'
+      + '<div class="admin-perms-head"><strong>' + t('adminPermsTitle') + '</strong><p>' + t('adminPermsDesc') + '</p></div>'
+      + '<div class="admin-perms-roles" role="group" aria-label="' + t('adminRoleLabel') + '">' + roles + '</div>'
+      + '<div class="admin-perms-list">' + rows + '</div>'
+      + '<div class="admin-perms-actions"><button class="solid-button" type="button" data-fx="admin-perms-save" data-email="' + fxEsc(email) + '">' + t('adminPermsSave') + '</button><button class="text-button" type="button" data-fx="admin-perms-close">' + t('adminPermsClose') + '</button></div>'
+      + '<small class="admin-perms-note">' + t('adminPermsNote') + '</small>'
+      + '</div>';
+  }
+  function adminPermsOpen(email) {
+    if (!isRootAdmin()) return;
+    const em = normEmail(email);
+    if (!em || isRootAdminEmail(em)) return;
+    const row = adminRows.filter(r => r.id === em)[0] || {};
+    const draft = adminPermsClean(row);
+    if (!draft.role) draft.role = 'general';
+    adminPermsEmail = em; adminPermsDraft = draft; adminNote = ''; render();
+  }
+  function adminPermsClose() { adminPermsEmail = ''; adminPermsDraft = null; render(); }
+  function adminPermsRole(id) {
+    if (!isRootAdmin() || !adminPermsDraft) return;
+    adminPermsDraft.role = id === 'custom' ? 'custom' : 'general';
+    // لما يختار "مشرف خاص" بنبدأ من كل الأقسام وهو بيشيل اللي مش عايزه
+    if (adminPermsDraft.role === 'custom' && !adminPermsDraft.sections.length) {
+      adminPermsDraft.sections = ADMIN_SECTIONS.filter(s => ADMIN_ROOT_ONLY_SECTIONS.indexOf(s.id) < 0).map(s => s.id);
+    }
+    render();
+  }
+  function adminPermsToggle(id) {
+    if (!isRootAdmin() || !adminPermsDraft) return;
+    const sec = String(id || '');
+    if (!sec || ADMIN_ROOT_ONLY_SECTIONS.indexOf(sec) >= 0) return;
+    if (adminPermsDraft.role !== 'custom') { adminPermsDraft.role = 'custom'; adminPermsDraft.sections = ADMIN_SECTIONS.filter(s => ADMIN_ROOT_ONLY_SECTIONS.indexOf(s.id) < 0).map(s => s.id); }
+    const i = adminPermsDraft.sections.indexOf(sec);
+    if (i >= 0) adminPermsDraft.sections.splice(i, 1); else adminPermsDraft.sections.push(sec);
+    render();
+  }
+  async function adminPermsSave(email) {
+    if (!isRootAdmin() || adminBusy || !adminPermsDraft) return;
+    const em = normEmail(email);
+    if (!em || isRootAdminEmail(em)) return;
+    const draft = adminPermsClean(adminPermsDraft);
+    // أي صلاحية مش معروفة في الصفحة النهاردة بتتحفظ زي ما هي، فمش بنمسح حاجة مستقبلية
+    const unknown = draft.sections.filter(id => adminSectionIds().indexOf(id) < 0);
+    const known = draft.role === 'general' ? [] : draft.sections.filter(id => adminSectionIds().indexOf(id) >= 0 && ADMIN_ROOT_ONLY_SECTIONS.indexOf(id) < 0);
+    adminBusy = true; adminNote = ''; render();
+    try {
+      if (!suggestionReady()) throw new Error('firestore-not-ready');
+      await fbDb.collection('admins').doc(em).set({
+        role: draft.role === 'custom' ? 'custom' : 'general',
+        sections: known.concat(unknown),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: normEmail(authUser && authUser.email)
+      }, { merge: true });
+      adminBusy = false; adminPermsEmail = ''; adminPermsDraft = null; adminTried.admins = false;
+      await adminLoad('admins');
+      adminNoteOk = true; adminNote = t('adminPermsSaved'); render();
+      return;
+    } catch (e) {
+      adminBusy = false; adminNoteOk = false; adminNote = t('adminPermsFailed');
+      try { console.warn('[admin] perms failed:', (e && (e.code || e.message)) || e); } catch (err) {}
+      render();
+    }
+  }
   function adminTabOf(tab) {
-    if (tab === 'appearance' && !isRootAdmin()) return 'phones';
-    return (tab === 'suggestions' || tab === 'accounts' || tab === 'admins' || tab === 'appearance') ? tab : 'phones';
+    const allowed = adminSectionsAllowed();
+    return allowed.indexOf(tab) >= 0 ? tab : (allowed[0] || '');
   }
   async function adminLoad(tab) {
     tab = adminTabOf(tab);
-    if (!isAdmin() || adminBusy) return;
+    if (!tab || !isAdmin() || adminBusy) return;
     if (tab === 'appearance') { adminTab = tab; adminRows = []; adminTotal = 0; adminErr = ''; render(); return; }
     adminTab = tab; adminTried[tab] = true; adminBusy = true; adminErr = ''; adminNote = ''; render();
     const col = tab === 'suggestions' ? SUGGESTION_COLLECTION : (tab === 'admins' ? 'admins' : 'directory');
@@ -4340,7 +4554,7 @@ function ttAgeValue(v){
       snap.forEach(doc => {
         const d = doc.data() || {};
         if (tab === 'suggestions') rows.push({ id: String(doc.id || ''), text: String(d.text || ''), at: d.createdAt || null, ver: String(d.appVersion || ''), lang: String(d.lang || ''), uid: String(d.uid || '') });
-        else if (tab === 'admins') rows.push({ id: normEmail(doc.id || d.email), at: d.addedAt || null, by: String(d.addedBy || '') });
+        else if (tab === 'admins') rows.push({ id: normEmail(doc.id || d.email), at: d.addedAt || null, by: String(d.addedBy || ''), role: String(d.role || ''), sections: Array.isArray(d.sections) ? d.sections.map(String) : [] });
         else rows.push({ id: String(doc.id || ''), name: String(d.name || ''), email: String(d.email || ''), phone: phoneNormalize(d.phone), at: d.createdAt || null });
       });
     } catch (e) {
@@ -4363,7 +4577,7 @@ function ttAgeValue(v){
     adminBusy = true; adminNote = ''; render();
     try {
       if (!suggestionReady()) throw new Error('firestore-not-ready');
-      await fbDb.collection('admins').doc(email).set({ email: email, addedAt: firebase.firestore.FieldValue.serverTimestamp(), addedBy: normEmail(authUser && authUser.email) });
+      await fbDb.collection('admins').doc(email).set({ email: email, role: 'general', sections: [], addedAt: firebase.firestore.FieldValue.serverTimestamp(), addedBy: normEmail(authUser && authUser.email) });
       adminBusy = false; adminTried.admins = false; await adminLoad('admins'); return;
     } catch (e) {
       adminBusy = false; adminNote = t('adminAddFailed');
@@ -4386,25 +4600,127 @@ function ttAgeValue(v){
       render();
     }
   }
-  function adminTabIcon(key) { return key === 'phones' ? 'user' : key === 'suggestions' ? 'spark' : key === 'accounts' ? 'list' : key === 'appearance' ? 'settings' : 'check'; }
-  function adminEmptyKey(tab) { return tab === 'accounts' ? 'adminEmptyAccounts' : tab === 'admins' ? 'adminEmptyAdmins' : tab === 'suggestions' ? 'adminEmptySuggestions' : 'adminEmptyPhones'; }
+  function adminTabIcon(key) { return adminSectionMeta(key).icon; }
+  function adminEmptyKey(tab) { return adminSectionMeta(tab).empty || 'adminEmptyPhones'; }
+
+  // ---------- v88: delete a suggestion, or reply to its sender from his own Gmail ----------
+  function sugMailto(email) {
+    const to = String(email || '').trim();
+    if (!to) return '';
+    const subject = String(sugReplySubject || '').slice(0, 120);
+    const body = String(sugReplyBody || '').slice(0, 600);
+    return 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+  function sugSyncMail() {
+    try {
+      const a = document.querySelector('[data-sug-reply-send]');
+      const email = sugEmailByUid[sugReplyUid] || '';
+      if (a && email) a.setAttribute('href', sugMailto(email));
+    } catch (e) {}
+  }
+  async function sugLoadEmail(uid) {
+    const key = String(uid || '');
+    if (!key || sugEmailTried[key]) return;
+    sugEmailTried[key] = true;
+    try {
+      if (!fbDb) return;
+      const snap = await fbDb.collection('directory').doc(key).get();
+      const d = snap && snap.exists ? (snap.data() || {}) : {};
+      const email = normEmail(d.email || '');
+      sugEmailByUid[key] = email;
+    } catch (e) { sugEmailByUid[key] = ''; }
+    if (sugReplyUid === key) render();
+  }
+  function sugReplyOpen(id, uid) {
+    const sid = String(id || '');
+    if (!sid) return;
+    if (sugReplyId === sid) { sugReplyId = ''; render(); return; }
+    sugReplyId = sid; sugReplyUid = String(uid || '');
+    sugReplySubject = t('sugReplySubjectDefault');
+    sugReplyBody = t('sugReplyBodyDefault');
+    render();
+    if (sugReplyUid) void sugLoadEmail(sugReplyUid);
+  }
+  function sugReplyClose() { sugReplyId = ''; sugReplyUid = ''; render(); }
+  async function sugCopy() {
+    const text = String(sugReplySubject || '') + '\n\n' + String(sugReplyBody || '');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); toast(t('sugReplyCopied')); return; }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast(t('sugReplyCopied'));
+    } catch (e) { toast(t('sugReplyCopyFailed')); }
+  }
+  async function sugDel(id) {
+    if (!isAdmin() || adminBusy || !id) return;
+    if (window.confirm && !window.confirm(t('sugDeleteConfirm'))) return;
+    adminBusy = true; adminNote = ''; render();
+    try {
+      if (!suggestionReady()) throw new Error('firestore-not-ready');
+      await fbDb.collection(SUGGESTION_COLLECTION).doc(String(id)).delete();
+      adminBusy = false; sugReplyId = ''; adminTried.suggestions = false;
+      await adminLoad('suggestions');
+      adminNoteOk = true; adminNote = t('sugDeleted'); render();
+      return;
+    } catch (e) {
+      adminBusy = false; adminNoteOk = false; adminNote = t('sugDeleteFailed');
+      try { console.warn('[admin] suggestion delete failed:', (e && (e.code || e.message)) || e); } catch (err) {}
+      render();
+    }
+  }
+  function sugReplyHtml(row) {
+    const key = String(row.uid || '');
+    const email = sugEmailByUid[key] || '';
+    const href = email ? sugMailto(email) : '';
+    return '<div class="admin-reply" data-reply="' + fxEsc(row.id) + '">'
+      + '<div class="admin-reply-head"><strong>' + t('sugReplyTitle') + '</strong><p>' + (email ? fxEsc(email) : t('sugReplyNoEmail')) + '</p></div>'
+      + '<label class="admin-reply-field"><span>' + t('sugReplySubject') + '</span><input class="field" type="text" maxlength="120" data-sug-reply-subject value="' + fxEsc(sugReplySubject) + '"/></label>'
+      + '<label class="admin-reply-field"><span>' + t('sugReplyBody') + '</span><textarea class="field admin-reply-body" rows="4" maxlength="600" data-sug-reply-body>' + fxEsc(sugReplyBody) + '</textarea></label>'
+      + '<div class="admin-reply-actions">'
+      + (email
+        ? '<a class="solid-button admin-reply-send" data-sug-reply-send href="' + fxEsc(href) + '" rel="noopener">' + icon('share') + t('sugReplySend') + '</a>'
+        : '<span class="admin-tag">' + t('sugReplyNoEmailTag') + '</span>')
+      + '<button class="text-button" type="button" data-fx="sug-copy">' + t('sugReplyCopy') + '</button>'
+      + '<button class="text-button" type="button" data-fx="sug-reply-close">' + t('sugReplyClose') + '</button>'
+      + '</div>'
+      + '<small class="admin-reply-note">' + t('sugReplyNote') + '</small>'
+      + '</div>';
+  }
   function adminRowHtml(row) {
     if (adminTab === 'suggestions') {
       const tags = (row.ver ? '<span class="admin-tag">' + fxEsc(row.ver) + '</span>' : '') + (row.lang ? '<span class="admin-tag">' + fxEsc(row.lang) + '</span>' : '');
+      const panel = sugReplyId === row.id ? sugReplyHtml(row) : '';
       return '<article class="admin-row"><div class="admin-row-head"><span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span><span class="admin-tags">' + tags + '</span></div>'
         + '<p class="admin-text">' + fxEsc(row.text) + '</p>'
-        + (row.uid ? '<div class="admin-row-foot"><span class="admin-uid">' + fxEsc(row.uid) + '</span></div>' : '') + '</article>';
+        + '<div class="admin-row-foot">'
+        + (row.uid ? '<span class="admin-uid">' + fxEsc(row.uid) + '</span>' : '')
+        + '<button class="admin-perms-btn" type="button" data-fx="sug-reply" data-id="' + fxEsc(row.id) + '" data-uid="' + fxEsc(row.uid || '') + '">' + icon('share') + '<span>' + t('sugReply') + '</span></button>'
+        + '<button class="admin-del" type="button" data-fx="sug-del" data-id="' + fxEsc(row.id) + '">' + icon('trash') + '<span>' + t('sugDelete') + '</span></button>'
+        + '</div>' + panel + '</article>';
     }
     if (adminTab === 'admins') {
       const root = isRootAdminEmail(row.id);
+      const perms = adminPermsClean(row);
+      const roleLabel = root ? t('adminRoleOwner') : (perms.role === 'custom' ? t('adminRoleCustom') : (perms.role && perms.role !== 'general' ? perms.role : t('adminRoleGeneral')));
+      const openCount = perms.role === 'custom'
+        ? perms.sections.filter(x => adminSectionIds().indexOf(x) >= 0).length
+        : ADMIN_SECTIONS.filter(s => ADMIN_ROOT_ONLY_SECTIONS.indexOf(s.id) < 0).length;
+      const editor = adminPermsEmail === row.id ? adminPermsEditor(row.id) : '';
       return '<article class="admin-row' + (root ? ' is-root' : '') + '">'
         + '<div class="admin-row-head"><strong class="admin-name" dir="ltr">' + fxEsc(row.id) + '</strong></div>'
         + '<div class="admin-row-foot">'
-        + (root ? '<span class="admin-tag is-root">' + t('adminRoot') + '</span>' : '')
+        + '<span class="admin-tag' + (root ? ' is-root' : '') + '">' + fxEsc(roleLabel) + '</span>'
+        + (root ? '' : '<span class="admin-tag">' + openCount + ' ' + t('adminSectionsCount') + '</span>')
         + '<span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span>'
         + (row.by ? '<span class="admin-when">· ' + t('adminAddedBy') + ' ' + fxEsc(row.by) + '</span>' : '')
+        + ((root || !isRootAdmin()) ? '' : '<button class="admin-perms-btn" type="button" data-fx="admin-perms" data-email="' + fxEsc(row.id) + '">' + icon('settings') + '<span>' + t('adminPerms') + '</span></button>')
         + ((root || !isRootAdmin()) ? '' : '<button class="admin-del" type="button" data-fx="admin-del" data-email="' + fxEsc(row.id) + '">' + icon('trash') + '<span>' + t('adminRemove') + '</span></button>')
-        + '</div></article>';
+        + '</div>' + editor + '</article>';
     }
     const name = row.name ? fxEsc(row.name) : '<span class="admin-muted">' + t('adminNoName') + '</span>';
     const mail = row.email ? '<span class="admin-mail">' + fxEsc(row.email) + '</span>' : '';
@@ -4417,17 +4733,16 @@ function ttAgeValue(v){
   }
   function uiRowHtml(list, id, label, locked) {
     const cfg = uiCfg || uiDefaults();
-    const key = list === 'nav' ? 'navOrder' : 'cardsOrder';
     const hidden = (list === 'nav' ? cfg.navHidden : cfg.cardsHidden).indexOf(id) >= 0;
-    const arr = cfg[key], i = arr.indexOf(id);
-    return '<div class="ui-row' + (hidden ? ' is-off' : '') + '">'
+    return '<div class="ui-row' + (hidden ? ' is-off' : '') + '" data-ui-id="' + fxEsc(id) + '" data-ui-list="' + fxEsc(list) + '">'
+      + (locked
+        ? '<span class="ui-row-grip is-locked" aria-hidden="true">' + icon('grip') + '</span>'
+        : '<button class="ui-row-grip" type="button" data-fx="ui-grip" data-list="' + fxEsc(list) + '" data-id="' + fxEsc(id) + '" aria-label="' + t('uiDrag') + '" title="' + t('uiDrag') + '">' + icon('grip') + '</button>')
       + '<span class="ui-row-name">' + fxEsc(label) + '</span>'
       + '<div class="ui-row-ctl">'
       + (locked
         ? '<span class="admin-tag is-root">' + t('uiLocked') + '</span>'
-        : '<button class="ui-move ui-up" type="button" data-fx="ui-move" data-list="' + list + '" data-id="' + id + '" data-dir="up" aria-label="' + t('uiUp') + '"' + (i <= 0 ? ' disabled' : '') + '>' + icon('arrow') + '</button>'
-          + '<button class="ui-move ui-down" type="button" data-fx="ui-move" data-list="' + list + '" data-id="' + id + '" data-dir="down" aria-label="' + t('uiDown') + '"' + (i >= arr.length - 1 ? ' disabled' : '') + '>' + icon('arrow') + '</button>'
-          + '<input class="switch ui-switch" type="checkbox" data-fx="ui-toggle" data-list="' + list + '" data-id="' + id + '"' + (hidden ? '' : ' checked') + ' aria-label="' + fxEsc(label) + '"/>')
+        : '<input class="switch ui-switch" type="checkbox" data-fx="ui-toggle" data-list="' + list + '" data-id="' + id + '"' + (hidden ? '' : ' checked') + ' aria-label="' + fxEsc(label) + '"/>')
       + '</div></div>';
   }
   function uiSwatchHtml() {
@@ -4442,6 +4757,52 @@ function ttAgeValue(v){
   }
   function uiCornerLabel(id) { return id === 'sharp' ? t('uiCornerSharp') : id === 'soft' ? t('uiCornerSoft') : t('uiCornerRound'); }
   function uiDensityLabel(id) { return id === 'compact' ? t('uiDensityCompact') : t('uiDensityComfortable'); }
+  function uiLogoHtml() {
+    const cur = logoUrl(), custom = cur !== './icon-192.png';
+    return '<div class="ui-logo">'
+      + '<div class="ui-logo-preview"><img src="' + cur + '" alt="" width="64" height="64"/></div>'
+      + '<div class="ui-logo-body">'
+      + '<button class="solid-button ui-logo-pick" type="button" data-fx="ui-logo-pick">' + icon('image') + t('uiLogoPick') + '</button>'
+      + (custom ? '<button class="text-button ui-logo-clear" type="button" data-fx="ui-logo-clear">' + t('uiLogoReset') + '</button>' : '')
+      + '<small class="ui-logo-note">' + t('uiLogoNote') + '</small>'
+      + '</div></div>'
+      + '<input class="ui-logo-input" id="ui-logo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden/>';
+  }
+  function uiLogoSquash(file) {
+    return new Promise((resolve, reject) => {
+      let url = '';
+      try { url = URL.createObjectURL(file); } catch (e) { reject(e); return; }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const box = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = box; canvas.height = box;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.min(box / (img.width || 1), box / (img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale)), h = Math.max(1, Math.round((img.height || 1) * scale));
+          ctx.drawImage(img, Math.round((box - w) / 2), Math.round((box - h) / 2), w, h);
+          let out = canvas.toDataURL('image/webp', 0.86);
+          if (out.indexOf('data:image/webp') !== 0) out = canvas.toDataURL('image/png');
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          resolve(out);
+        } catch (e) { try { URL.revokeObjectURL(url); } catch (err) {} reject(e); }
+      };
+      img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error('img')); };
+      img.src = url;
+    });
+  }
+  async function uiLogoFile(file) {
+    if (!isRootAdmin() || !file) return;
+    if (!/^image\/(png|jpeg|webp)$/i.test(String(file.type || ''))) { uiNote = t('uiLogoType'); render(); return; }
+    let dataUrl = '';
+    try { dataUrl = await uiLogoSquash(file); } catch (e) { dataUrl = ''; }
+    if (!dataUrl) { uiNote = t('uiLogoFailed'); render(); return; }
+    if (dataUrl.length > UI_LOGO_MAX) { uiNote = t('uiLogoBig'); render(); return; }
+    const cfg = uiDraftCfg();
+    cfg.logo = dataUrl; uiDraft = cfg; uiNote = t('uiLogoSaved');
+    uiTouch();
+  }
   function uiPanelHtml() {
     const cfg = uiCfg || uiDefaults();
     const kind = uiStatusKind();
@@ -4450,9 +4811,10 @@ function ttAgeValue(v){
     const cardRows = cfg.cardsOrder.map(id => uiRowHtml('cards', id, uiCardLabel(id), UI_CARD_LOCKED.indexOf(id) >= 0)).join('');
     return '<div class="ui-panel">'
       + status
-      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiSections') + '</strong><p>' + t('uiSectionsDesc') + '</p></div><div class="ui-list">' + navRows + '</div><div class="admin-foot">' + t('uiLockedNote') + '</div></div>'
-      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCards') + '</strong><p>' + t('uiCardsDesc') + '</p></div><div class="ui-list">' + cardRows + '</div></div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiSections') + '</strong><p>' + t('uiSectionsDesc') + '</p></div><div class="ui-list" data-ui-list="nav">' + navRows + '</div><div class="admin-foot">' + t('uiLockedNote') + '</div></div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCards') + '</strong><p>' + t('uiCardsDesc') + '</p></div><div class="ui-list" data-ui-list="cards">' + cardRows + '</div></div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiAccent') + '</strong><p>' + t('uiAccentDesc') + '</p></div>' + uiSwatchHtml() + '</div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiLogo') + '</strong><p>' + t('uiLogoDesc') + '</p></div>' + uiLogoHtml() + '</div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCorners') + '</strong><p>' + t('uiCornersDesc') + '</p></div>' + uiSegHtml('radius', UI_RADII, cfg.radius, uiCornerLabel) + '</div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiDensity') + '</strong><p>' + t('uiDensityDesc') + '</p></div>' + uiSegHtml('density', UI_DENSITIES, cfg.density, uiDensityLabel) + '</div>'
       + '<div class="ui-actions"><button class="solid-button ui-publish-btn" type="button" data-fx="ui-publish">' + icon('check') + t('uiPublish') + '</button><button class="text-button ui-reset-btn" type="button" data-fx="ui-reset">' + t('uiReset') + '</button></div>'
@@ -4462,15 +4824,17 @@ function ttAgeValue(v){
   }
   function renderAdminPage() {
     if (!isAdmin()) return renderFocus();
-    const tab = adminTab;
+    const allowed = adminSectionsAllowed();
+    const tab = adminTabOf(adminTab) || 'phones';
     const chip = (key, label) => '<button class="adm-tab' + (tab === key ? ' is-on' : '') + '" type="button" role="tab" aria-selected="' + (tab === key ? 'true' : 'false') + '" data-fx="admin-tab" data-tab="' + key + '">' + icon(adminTabIcon(key)) + '<span>' + label + '</span></button>';
     let list;
-    if (tab === 'appearance') list = '<div class="adm-appearance">' + uiPanelHtml() + '</div>';
+    if (!allowed.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon('user') + '</span><p>' + t('adminNoAccess') + '</p></div>';
+    else if (tab === 'appearance') list = '<div class="adm-appearance">' + uiPanelHtml() + '</div>';
     else if (adminBusy) list = '<div class="admin-state is-loading"><span class="admin-state-dot" aria-hidden="true"></span><p>' + t('adminLoading') + '</p></div>';
     else if (adminErr) list = '<div class="admin-state is-bad"><span class="admin-state-icon">' + icon('close') + '</span><p>' + adminErr + '</p><button class="text-button admin-state-retry" type="button" data-fx="admin-refresh">' + icon('reset') + t('adminRetry') + '</button></div>';
     else if (!adminRows.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon(adminTabIcon(tab)) + '</span><p>' + t(adminEmptyKey(tab)) + '</p></div>';
     else list = '<div class="admin-rows">' + adminRows.map(adminRowHtml).join('') + '</div>';
-    const note = adminNote ? '<div class="admin-note admin-note-bad">' + fxEsc(adminNote) + '</div>' : '';
+    const note = adminNote ? '<div class="admin-note' + (adminNoteOk ? '' : ' admin-note-bad') + '">' + fxEsc(adminNote) + '</div>' : '';
     const sub = (tab === 'suggestions' || tab === 'appearance') ? '' : '<div class="adm-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
     const typed = tab === 'phones' ? '<div class="adm-foot">' + t('adminPhonesAreTyped') + '</div>' : '';
     const meta = tab === 'appearance'
@@ -4484,7 +4848,7 @@ function ttAgeValue(v){
       : '';
     const rootNote = (tab === 'admins' && !isRootAdmin()) ? '<div class="adm-foot">' + t('adminRootOnly') + '</div>' : '';
     const tabs = '<div class="adm-tabs" role="tablist" aria-label="' + t('adminTitle') + '">'
-      + chip('phones', t('adminTabPhones')) + chip('suggestions', t('adminTabSuggestions')) + chip('accounts', t('adminTabAccounts')) + chip('admins', t('adminTabAdmins')) + (isRootAdmin() ? chip('appearance', t('adminTabAppearance')) : '')
+      + ADMIN_SECTIONS.filter(s => allowed.indexOf(s.id) >= 0).map(s => chip(s.id, t(s.label))).join('')
       + '</div>';
     const bar = tab === 'appearance' ? '' : '<div class="adm-bar"><div class="admin-meta">' + meta + '</div>' + refresh + '</div>';
     return '<section class="adm-page" data-admin-panel data-admin-tab="' + tab + '">'
@@ -4518,8 +4882,21 @@ function ttAgeValue(v){
   const UI_DENSITIES = [{ id: 'comfortable' }, { id: 'compact' }];
   let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0;
 
+  const UI_LOGO_MAX = 120000;
+  function uiLogoClean(v) {
+    const s = typeof v === 'string' ? v.trim() : '';
+    if (!s || s.length > UI_LOGO_MAX) return '';
+    return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+  }
+  function logoUrl() {
+    try {
+      const cfg = uiCfg;
+      if (cfg && typeof cfg.logo === 'string' && cfg.logo.indexOf('data:image/') === 0) return cfg.logo;
+    } catch (e) {}
+    return './icon-192.png';
+  }
   function uiDefaults() {
-    return { navOrder: UI_NAV_IDS.slice(), navHidden: [], cardsOrder: UI_CARD_IDS.slice(), cardsHidden: [], accent: 'gold', radius: 'round', density: 'comfortable' };
+    return { navOrder: UI_NAV_IDS.slice(), navHidden: [], cardsOrder: UI_CARD_IDS.slice(), cardsHidden: [], accent: 'gold', radius: 'round', density: 'comfortable', logo: '' };
   }
   function uiOrderList(list, ids) {
     const out = [];
@@ -4543,7 +4920,8 @@ function ttAgeValue(v){
       cardsHidden: uiHiddenList(src.cardsHidden, UI_CARD_IDS, UI_CARD_LOCKED),
       accent: pick(src.accent, UI_ACCENTS),
       radius: pick(src.radius, UI_RADII),
-      density: pick(src.density, UI_DENSITIES)
+      density: pick(src.density, UI_DENSITIES),
+      logo: uiLogoClean(src.logo)
     };
   }
   function uiActive() { return uiSanitize((isRootAdmin() && uiDraft) ? uiDraft : uiPublished); }
@@ -4558,6 +4936,7 @@ function ttAgeValue(v){
     try {
       const cfg = uiActive();
       uiCfg = cfg;
+      try { document.querySelectorAll('.brand-logo').forEach(el => { const src = logoUrl(); if (el.getAttribute('src') !== src) el.setAttribute('src', src); }); } catch (e) {}
       const rs = document.documentElement.style;
       // الافتراضي بيسيب استوديو التصميم بتاع الجهاز يشتغل زي ما هو؛ أول ما يبقى فيه إعداد محفوظ هو اللي يحكم
       if (uiHasConfig()) {
@@ -4751,6 +5130,17 @@ function ttAgeValue(v){
     else if (a === 'ui-density') { uiSet('density', b.dataset.id); }
     else if (a === 'ui-publish') { void uiPublish(); }
     else if (a === 'ui-reset') { void uiReset(); }
+    else if (a === 'admin-perms') { adminPermsOpen(b.dataset.email); }
+    else if (a === 'admin-role') { adminPermsRole(b.dataset.id); }
+    else if (a === 'admin-section') { adminPermsToggle(b.dataset.id); }
+    else if (a === 'admin-perms-save') { void adminPermsSave(b.dataset.email); }
+    else if (a === 'admin-perms-close') { adminPermsClose(); }
+    else if (a === 'sug-del') { void sugDel(b.dataset.id); }
+    else if (a === 'sug-reply') { sugReplyOpen(b.dataset.id, b.dataset.uid); }
+    else if (a === 'sug-reply-close') { sugReplyClose(); }
+    else if (a === 'sug-copy') { void sugCopy(); }
+    else if (a === 'ui-logo-pick') { const el = document.getElementById('ui-logo-file'); if (el) el.click(); }
+    else if (a === 'ui-logo-clear') { const cfg = uiDraftCfg(); cfg.logo = ''; uiDraft = cfg; uiNote = ''; uiTouch(); }
     else if (a === 'ask-mic') startAskDictation();
     else if (a === 'ask-speak') askSpeakAnswer(Number(b.dataset.idx));
     else if (a === 'plan-clear') { if (window.confirm(t('planClearConfirm'))) { state.studyPlan = null; planEditing = false; persist(); render(); } }
@@ -4827,8 +5217,85 @@ function ttAgeValue(v){
     void fxAction(b);
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.getElementById('fx-modal')) closeFxModal(); });
+
+  // ---------- v88: drag a row by its grip to change the order ----------
+  let uiDragState = null;
+  function uiListOrderFromDom(list) {
+    const box = document.querySelector('.ui-list[data-ui-list="' + list + '"]');
+    if (!box) return null;
+    return [].slice.call(box.querySelectorAll('.ui-row')).map(el => el.dataset.uiId).filter(Boolean);
+  }
+  function uiReorder(list, ids) {
+    if (!isRootAdmin()) return false;
+    const cfg = uiDraftCfg(), key = list === 'nav' ? 'navOrder' : 'cardsOrder';
+    const base = list === 'nav' ? UI_NAV_IDS : UI_CARD_IDS;
+    const out = [];
+    (ids || []).forEach(id => { if (base.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id); });
+    base.forEach(id => { if (out.indexOf(id) < 0) out.push(id); });
+    if (out.join('|') === (cfg[key] || []).join('|')) return false;
+    cfg[key] = out; uiDraft = cfg; uiTouch();
+    return true;
+  }
+  function uiDragMoveTo(row, box, y) {
+    const others = [].slice.call(box.querySelectorAll('.ui-row')).filter(el => el !== row);
+    let before = null;
+    for (const el of others) {
+      const r = el.getBoundingClientRect();
+      if (y < r.top + r.height / 2) { before = el; break; }
+    }
+    if (before) { if (row.nextElementSibling !== before) box.insertBefore(row, before); }
+    else if (box.lastElementChild !== row) box.appendChild(row);
+  }
+  document.addEventListener('pointerdown', event => {
+    const grip = event.target && event.target.closest ? event.target.closest('[data-fx="ui-grip"]') : null;
+    if (!grip || !isRootAdmin()) return;
+    const row = grip.closest('.ui-row'), box = row && row.closest('.ui-list');
+    if (!row || !box) return;
+    uiDragState = { row: row, box: box, list: grip.dataset.list || box.dataset.uiList || 'nav', pointerId: event.pointerId, y: event.clientY, moved: false };
+    row.classList.add('is-drag');
+    try { grip.setPointerCapture(event.pointerId); } catch (e) {}
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+  document.addEventListener('pointermove', event => {
+    const st = uiDragState;
+    if (!st || event.pointerId !== st.pointerId) return;
+    if (Math.abs(event.clientY - st.y) > 3) st.moved = true;
+    if (!st.moved) return;
+    uiDragMoveTo(st.row, st.box, event.clientY);
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+  function uiDragFinish(event) {
+    const st = uiDragState;
+    if (!st) return;
+    if (event && event.pointerId !== undefined && event.pointerId !== st.pointerId) return;
+    uiDragState = null;
+    try { st.row.classList.remove('is-drag'); } catch (e) {}
+    if (!st.moved) return;
+    const ids = uiListOrderFromDom(st.list);
+    if (ids) uiReorder(st.list, ids);
+  }
+  document.addEventListener('pointerup', uiDragFinish);
+  document.addEventListener('pointercancel', uiDragFinish);
+  document.addEventListener('keydown', event => {
+    const grip = event.target && event.target.closest ? event.target.closest('[data-fx="ui-grip"]') : null;
+    if (!grip) return;
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const list = grip.dataset.list, id = grip.dataset.id;
+    uiMove(list, id, event.key === 'ArrowUp' ? 'up' : 'down');
+    const again = document.querySelector('[data-fx="ui-grip"][data-list="' + list + '"][data-id="' + id + '"]');
+    if (again) { try { again.focus(); } catch (e) {} }
+  });
+
+  document.addEventListener('input', event => {
+    const el = event.target;
+    if (!el || !el.matches) return;
+    if (el.matches('[data-sug-reply-subject]')) { sugReplySubject = String(el.value || '').slice(0, 120); sugSyncMail(); return; }
+    if (el.matches('[data-sug-reply-body]')) { sugReplyBody = String(el.value || '').slice(0, 600); sugSyncMail(); return; }
+  });
   document.addEventListener('change', event => {
     const c = event.target;
+    if (c.matches('#ui-logo-file')) { const file = (c.files || [])[0]; c.value = ''; if (file) void uiLogoFile(file); return; }
     if (c.matches('#pl-audio-file')) { const files = [...(c.files || [])], cur = currentPlaylist(); c.value = ''; if (files.length && cur) void saveAmbienceFiles(files, cur.id); return; }
     if (c.matches('#user-video-file')) { const file = (c.files || [])[0]; c.value = ''; if (file) void saveUserVideo(file); return; }
     if (c.matches('[data-fx-subject]')) { state.settings.studySubject = c.value; persist(); return; }
