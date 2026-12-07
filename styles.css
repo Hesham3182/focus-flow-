@@ -1089,3 +1089,39 @@ main.fx-halves > *:not([data-fx-w="half"]) { grid-column: 1 / -1; }
 .ui-pos-cell.is-on { border-color: color-mix(in srgb, var(--gold) 48%, transparent); background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .ui-pos-cell.is-on i { background: var(--gold); opacity: 1; }
 @media (max-width: 420px) { .ui-pos-grid { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 27px); } }
+
+/* ===== v90: صفحة الإعدادات على الموبايل + شرائط التمرير ===== */
+.range-line { min-width: 0; }
+.range-line input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; height: 28px; margin: 0; padding: 0; background: transparent; accent-color: var(--gold); cursor: pointer; }
+.range-line input[type="range"]::-webkit-slider-runnable-track { height: 7px; border-radius: 999px; background: linear-gradient(to right, var(--gold) 0 var(--range-fill, 0%), rgba(234,241,233,.16) var(--range-fill, 0%)); }
+[dir="rtl"] .range-line input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--gold) 0 var(--range-fill, 0%), rgba(234,241,233,.16) var(--range-fill, 0%)); }
+.range-line input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -5.5px; border-radius: 50%; background: var(--gold); border: 2px solid #0b100e; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.range-line input[type="range"]::-moz-range-track { height: 7px; border-radius: 999px; background: rgba(234,241,233,.16); }
+.range-line input[type="range"]::-moz-range-progress { height: 7px; border-radius: 999px; background: var(--gold); }
+.range-line input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--gold); border: 2px solid #0b100e; }
+.range-line .range-value { flex: 0 0 auto; }
+.account-row strong.account-email, .account-row strong.account-value { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 66%; }
+
+/* على شاشة ضيقة كل كارت بياخد السطر كله — النص مش بيتقطع في نص الكلمة */
+@media (max-width: 700px) {
+  .settings-layout, .settings-layout.fx-halves, main.fx-halves, .fx-halves { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+  .fx-halves > [data-fx-w="half"], .fx-halves > [data-fx-w="full"] { grid-column: 1 / -1 !important; }
+  .settings-card { padding: 16px; }
+  .settings-heading { margin-bottom: 12px; }
+  .settings-heading .card-subtitle { line-height: 1.65; }
+  .setting-row { min-height: 56px; gap: 10px; padding: 4px 0; }
+  .setting-row > *, .setting-name { min-width: 0; }
+  .duration-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .duration-control label { font-size: 9.5px; line-height: 1.45; min-height: 0; margin-bottom: 6px; }
+  .duration-control .field { min-width: 0; text-align: center; font-size: 13px; padding: 0 6px; }
+  .account-row { gap: 10px; }
+  .account-row .account-email { font-size: 10.5px; }
+  .settings-actions { gap: 8px; }
+  .settings-actions .solid-button { min-width: 0; flex: 1 1 100%; justify-content: center; }
+  .custom-audio-row { gap: 10px; }
+}
+@media (max-width: 380px) {
+  .settings-card { padding: 14px; }
+  .range-line { gap: 8px; }
+  .account-row .account-email { font-size: 10px; max-width: 62%; }
+}

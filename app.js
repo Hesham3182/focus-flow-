@@ -2227,8 +2227,8 @@ function ttAgeValue(v){
         <label class="tt-field"><span>${isAr() ? 'تاريخ الميلاد' : 'Date of birth'}</span><input class="field" name="dob" type="date" value="${escapeHtml(state.profile.dob || '')}" max="${new Date().toISOString().slice(0,10)}" aria-label="${isAr() ? 'تاريخ الميلاد' : 'Date of birth'}"/></label>
         <div class="settings-actions"><button class="solid-button" type="submit">${icon('check')}${isAr() ? 'حفظ' : 'Save'}</button><button class="text-button" type="button" data-action="edit-profile">${t('close')}</button></div>
       </form>` : `<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name || '—')}</strong></div>
-      <div class="account-row"><span>${t('yourEmail')}</span><strong dir="ltr">${escapeHtml(state.profile.email || '—')}</strong></div>
-      <div class="account-row"><span>${t('phoneLabel')}</span><strong dir="ltr">${escapeHtml(state.profile.phone || (isAr() ? 'مش متسجل' : 'not set'))}</strong></div>
+      <div class="account-row"><span>${t('yourEmail')}</span><strong dir="ltr" class="account-email">${escapeHtml(state.profile.email || '—')}</strong></div>
+      <div class="account-row"><span>${t('phoneLabel')}</span><strong dir="ltr" class="account-value">${escapeHtml(state.profile.phone || (isAr() ? 'مش متسجل' : 'not set'))}</strong></div>
       <div class="account-row"><span>${isAr() ? 'العمر' : 'Age'}</span><strong>${ageText ? escapeHtml(String(ageText)) : '—'}</strong></div>
       <button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${icon('settings')}${isAr() ? 'تعديل البيانات' : 'Edit details'}</button>`}
     </section>`;
@@ -3260,6 +3260,22 @@ function ttAgeValue(v){
     askThread = askThread.slice(-ASK_MAX_KEEP); askSave();
     render();
   }
+  // v90: كل شريط تمرير بياخد لونه من قيمته
+  function fxRangeFill(el) {
+    try {
+      if (!el || el.type !== 'range') return;
+      const min = Number(el.min) || 0, max = Number(el.max) || 100, v = Number(el.value) || 0;
+      const pct = max > min ? Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100)) : 0;
+      el.style.setProperty('--range-fill', pct.toFixed(2) + '%');
+    } catch (e) {}
+  }
+  function fxRangeFillAll() {
+    try { document.querySelectorAll('input[type="range"]').forEach(fxRangeFill); } catch (e) {}
+  }
+  document.addEventListener('input', function (ev) {
+    const el = ev.target;
+    if (el && el.matches && el.matches('input[type="range"]')) fxRangeFill(el);
+  }, true);
   function render() {
     const keepScroll = renderLastView === activeView;
     const prevY = keepScroll ? window.scrollY : 0;
@@ -3291,6 +3307,7 @@ function ttAgeValue(v){
     afterAdminRender();
     fxLayoutApply();
     fxTimerApply();
+    fxRangeFillAll();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
   }
@@ -3350,7 +3367,7 @@ function ttAgeValue(v){
   Object.assign(TEXT.ar, { ttAlt:'لو فاتك', ttAltLong:'ميعاد احتياطي لو فاتك الفجر' });
   Object.assign(TEXT.en, { ttAlt:'If missed', ttAltLong:'Backup time if you miss dawn' });
   Object.assign(TEXT.en, { timetableNav:'Week', timetableTitle:'Weekly timetable', timetableDesc:'Your lessons and study blocks for the whole week, each subject in its colour.', ttLesson:'Lesson', ttStudy:'Prep', ttRev:'Review', ttWard:'Memorise', ttLegend:'Subject colours', ttWeekTitle:'This week', ttScrollHint:'Swipe left for the rest of the week', ttRestTitle:'Left today', ttNoneLeft:'Nothing left today — take a break.', ambSeek:'Progress', ambSpeed:'Speed', videoSeek:'Video progress', ambHeroNow:'Current sound', ambHeroPlaying:'Playing now', ambHeroIdle:'Paused — pick a sound and start', videoSoundOn:'🔊 Sound on, tap to mute', videoSoundOff:'🔇 Sound off, tap to turn on' });
-  function volSlider(sec,label){const v=Math.round((Number.isFinite(Number(state.settings['vol'+sec]))?clamp(Number(state.settings['vol'+sec]),0,1):1)*100);return `<div class="setting-row"><div class="setting-name">${label}</div><div class="range-line"><input data-vol-sec="${sec}" type="range" min="0" max="100" step="1" value="${v}" aria-label="${label}"/><span class="range-value" data-vol-value="${sec}">${v}%</span></div></div>`;}
+  function volSlider(sec,label){const v=Math.round((Number.isFinite(Number(state.settings['vol'+sec]))?clamp(Number(state.settings['vol'+sec]),0,1):1)*100);return `<div class="setting-row"><div class="setting-name">${label}</div><div class="range-line"><input data-vol-sec="${sec}" type="range" min="0" max="100" step="1" value="${v}" style="--range-fill:${v}%" aria-label="${label}"/><span class="range-value" data-vol-value="${sec}">${v}%</span></div></div>`;}
   // ---- short previews while dragging a volume slider ----
   let previewPlayer=null,previewTimer=null,previewStopTimer=null,previewLast=0,previewAmb=false,previewSilentToast=0;
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ambMemNow(); });
@@ -3874,7 +3891,7 @@ function ttAgeValue(v){
         : `<div class="pl-title"><h2>${fxEsc(cur.name)}</h2><div class="pl-title-actions"><button class="text-button" type="button" data-fx="pl-rename">${t('plRename')}</button><button class="text-button pl-del" type="button" data-fx="pl-delete">${t('plDelete')}</button></div></div>`;
       panel = `<section class="panel content-panel pl-panel">${head}<div class="pl-controls"><button class="primary-control pl-main" type="button" data-fx="pl-play" data-id="${fxEsc(cur.id)}">${icon(playing ? 'pause' : 'play')}<span>${playing ? t('plPause') : t('plPlay')}</span></button><button class="secondary-control" type="button" data-fx="pl-skip" data-id="${fxEsc(cur.id)}" aria-label="${t('plSkip')}" title="${t('plSkip')}">${icon('skip')}</button><button class="secondary-control ${state.settings.shuffle ? 'on' : ''}" type="button" data-fx="shuffle" aria-pressed="${!!state.settings.shuffle}" aria-label="${t('plShuffle')}" title="${t('plShuffle')}">${icon('shuffle')}</button></div>${settingRow(t('plAutoplay'), t('plAutoplayNote'), `<input class="switch" data-fx-auto="${fxEsc(cur.id)}" type="checkbox" ${state.autoPlaylist === cur.id ? 'checked' : ''} aria-label="${t('plAutoplay')}"/>`)}<div class="playlist-track-list pl-tracks">${rows || `<div class="playlist-empty">${customAudioPlaylist.length || list.length ? t('plEmpty') : t('plMissingHere')}</div>`}</div><div class="pl-add"><button class="solid-button" type="button" data-fx="pl-add-files">${icon('plus')}${t('plAddFiles')}</button><input class="audio-file-input" id="pl-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('plAddFiles')}"/></div>${libRow}<p class="pl-note">${t('plLocalNote')}</p></section>`;
     }
-    return `${pageHead(t('musicTitle'), t('musicDesc'), false)}${fxCard('ambience','hero',ambienceHero())}<section class="panel content-panel pl-list-panel" data-fx-card="ambience:playlists"><div class="section-title-row"><div><h2>${t('plNew')}</h2></div><span class="card-icon">${icon('music')}</span></div><form class="pl-create" data-form="pl-create"><input class="field" name="plname" maxlength="30" required placeholder="${t('plNamePh')}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${icon('plus')}${t('plCreate')}</button></form><div class="pl-chips">${chips || `<div class="playlist-empty">${t('plNone')}</div>`}</div></section>${fxCard('ambience','playlist',panel)}${fxCard('ambience','yt',ytCard)}${fxCard('ambience','library',libraryCard)}${fxCard('ambience','videos',videoCard)}${fxCard('ambience','sleep',sleepCardHtml())}<section class="panel content-panel pl-presets" data-fx-card="ambience:presets"><div class="section-title-row"><div><h2>${t('plPresets')}</h2></div><span class="card-icon">${icon('sound')}</span></div><div class="color-scenes">${presetBtns}</div><div class="setting-row"><div class="setting-name">${t('volumeMaster')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${state.settings.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(state.settings.volume * 200)}%</span></div></div>${volSlider('Amb',t('volAmb'))}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying ? 'pause' : 'play')}${state.ambiencePlaying ? t('stopAmbience') : t('playAmbience')}</button></div></section>`;
+    return `${pageHead(t('musicTitle'), t('musicDesc'), false)}${fxCard('ambience','hero',ambienceHero())}<section class="panel content-panel pl-list-panel" data-fx-card="ambience:playlists"><div class="section-title-row"><div><h2>${t('plNew')}</h2></div><span class="card-icon">${icon('music')}</span></div><form class="pl-create" data-form="pl-create"><input class="field" name="plname" maxlength="30" required placeholder="${t('plNamePh')}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${icon('plus')}${t('plCreate')}</button></form><div class="pl-chips">${chips || `<div class="playlist-empty">${t('plNone')}</div>`}</div></section>${fxCard('ambience','playlist',panel)}${fxCard('ambience','yt',ytCard)}${fxCard('ambience','library',libraryCard)}${fxCard('ambience','videos',videoCard)}${fxCard('ambience','sleep',sleepCardHtml())}<section class="panel content-panel pl-presets" data-fx-card="ambience:presets"><div class="section-title-row"><div><h2>${t('plPresets')}</h2></div><span class="card-icon">${icon('sound')}</span></div><div class="color-scenes">${presetBtns}</div><div class="setting-row"><div class="setting-name">${t('volumeMaster')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${state.settings.volume}" style="--range-fill:${Math.round(clamp(Number(state.settings.volume)||0,0,0.5)*200)}%" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(state.settings.volume * 200)}%</span></div></div>${volSlider('Amb',t('volAmb'))}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying ? 'pause' : 'play')}${state.ambiencePlaying ? t('stopAmbience') : t('playAmbience')}</button></div></section>`;
   }
 
   // ---------- study plan ----------
