@@ -1780,7 +1780,7 @@ function ttAgeValue(v){
       for(const [key] of PRAYERS){const match=String(payload.data.timings[key]||'').match(/\d{1,2}:\d{2}/);if(match)timings[key]=match[0].padStart(5,'0');}
       if(Object.keys(timings).length!==PRAYERS.length)throw new Error('Incomplete prayer times');
       {const sr=String(payload.data.timings.Sunrise||'').match(/\d{1,2}:\d{2}/);if(sr)timings.Sunrise=sr[0].padStart(5,'0');}
-      state.prayerData={date:day,timings,hijri:payload.data.date?.hijri||null,locationName:location?.name||location?.city||'Cairo'};
+      state.prayerData={date:day,timings,hijri:payload.data.date?.hijri||null,locationName:location?.name||location?.city||'Cairo',tz:String(payload.data.meta?.timezone||'')};
       state.settings.prayerLocation=location; prayerLoadError=false; persist();
     }catch{
       prayerLoadError=true;
@@ -1823,6 +1823,20 @@ function ttAgeValue(v){
       state.prayerApproachLastAlert=alertKey;persist();showPrayerApproach(key,lead);return;
     }
   }
+  // v102: أوقات الصلاة بتوقيت المدينة نفسها، ومش لازم تطابق الدقيقة بالظبط
+  function prayerTzMinutes() {
+    const tz = state.prayerData && state.prayerData.tz;
+    try {
+      if (tz) {
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+        const h = Number((parts.find(p => p.type === 'hour') || {}).value);
+        const m = Number((parts.find(p => p.type === 'minute') || {}).value);
+        if (isFinite(h) && isFinite(m)) return h * 60 + m;
+      }
+    } catch (e) {}
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
   function checkPrayerAdhan() {
     if(state.prayerData?.date!==localDateKey()){
       if((state.settings.adhanEnabled||hasPrayerApproachReminders()||activeView==='muslim')&&prayerFetchAttemptDate!==localDateKey()&&!prayerFetchBusy)void fetchPrayerTimes();
@@ -1830,9 +1844,12 @@ function ttAgeValue(v){
     }
     checkPrayerApproach();
     if(!state.settings.adhanEnabled||!state.prayerData?.timings)return;
-    const now=new Date(), minute=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const nowMin=prayerTzMinutes();
     for(const [key] of PRAYERS){
-      if(state.prayerData.timings[key]!==minute)continue;
+      const t=String(state.prayerData.timings[key]||''), mm=t.match(/^(\d{1,2}):(\d{2})$/);
+      if(!mm)continue;
+      const late=nowMin-(Number(mm[1])*60+Number(mm[2]));
+      if(late<0||late>2)continue;
       const alertKey=`${localDateKey()}-${key}`;
       if(state.prayerLastAlert===alertKey)return;
       state.prayerLastAlert=alertKey; persist();
@@ -1869,7 +1886,7 @@ function ttAgeValue(v){
     const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
     const quote = currentInspiration();
     const quoteSource=isAr()?quote.arSource:quote.enSource;
-    return `<div class="page-head"><div class="page-copy"><section class="daily-quote" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
+    return `<div class="page-head"><div class="page-copy"><section class="daily-quote" data-fx="quote-toggle" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
   }
   // v99: لو أي حاجة في الرسم رمت، ما نسيبهاش شاشة فاضية
   function renderCrashScreen(err) {
@@ -1891,8 +1908,8 @@ function ttAgeValue(v){
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
       ${fxCard('focus','cdtop',countdownWidget('top'))}<div class="focus-layout"><section class="panel timer-panel" data-fx-card="focus:timer" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
         <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="tz-arrange-btn${tzArrange ? ' is-on' : ''}" type="button" data-fx="tz-arrange" aria-pressed="${tzArrange}">${icon('grip')}<span>${tzArrange ? (isAr() ? 'تم' : 'Done') : (isAr() ? 'ترتيب' : 'Arrange')}</span></button><button class="icon-button timer-tz-button" type="button" data-fx="tz-open" aria-label="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}" title="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}">${icon('timer')}</button><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
-        <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
-        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}${tzArrange ? '<p class="tz-hint">' + (isAr() ? 'اسحب الساعة أو صف الأزرار لأي مكان جوه الكارت، وكبّر من الأركان. لما تخلص اضغط «تم».' : 'Drag the clock or the buttons anywhere inside the card, and resize from the corners. Press Done when finished.') + '</p>' : ''}<div class="timer-body"><div class="tz-el tz-el-clock" data-tz-el="clock">${renderClockVisual(remaining,progress)}<span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span></div>
+        ${tzArrange ? '<div class="tz-bar" role="status"><span class="tz-bar-text">' + (isAr() ? 'وضع الترتيب — حرّك الساعة أو كبّرها' : 'Arrange mode — move or resize the clock') + '</span><button class="tz-bar-done" type="button" data-tz-done>' + (isAr() ? 'تم' : 'Done') + '</button></div>' : ''}<div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
+        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body"><div class="tz-el tz-el-clock" data-tz-el="clock">${renderClockVisual(remaining,progress)}<span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span></div>
           <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="tz-el tz-el-actions" data-tz-el="actions"><span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
       <button class="tz-style-btn" type="button" data-fx="tz-styles">${icon('brush')}<span>${isAr()?'تغيير الشكل':'Change style'}</span></button></section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card" data-fx-card="focus:today"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
         ${fxCard('focus','todayplan',planTodayCard())}${fxCard('focus','rest',remainingTodayCard())}<div class="quick-stats" data-fx-card="focus:stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section></div>
@@ -3484,7 +3501,7 @@ function ttAgeValue(v){
     const scroller = document.querySelector('.tt-scroll'); if (!scroller) return;
     if (ttFocusToday) {
       const col = scroller.querySelector('.tt-day.is-today');
-      if (col) col.scrollIntoView({ block: 'nearest', inline: 'start' });
+      if (col) col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       ttFocusToday = false;
     }
   }
@@ -5302,6 +5319,7 @@ function ttAgeValue(v){
   const UI_RADII = [{ id: 'sharp', px: 10 }, { id: 'soft', px: 16 }, { id: 'round', px: 22 }];
   const UI_DENSITIES = [{ id: 'comfortable' }, { id: 'compact' }];
   let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0, tzSheetOpen = false, tzSheetMode = 'zone', tzArrange = false;
+  let tzSel = null, tzHold = null, tzHoldDelay = null;
 
   const UI_LOGO_MAX = 120000;
   function uiLogoClean(v) {
@@ -5589,6 +5607,7 @@ function ttAgeValue(v){
     else if (a === 'ask-open') { askOpen = true; askFocus = true; render(); }
     else if (a === 'ask-close') { askOpen = false; askNote = ''; askHalt(); render(); }
     else if (a === 'ask-clear') { askClear(); render(); }
+    else if (a === 'quote-toggle') { const q = b.closest('.daily-quote') || b; q.classList.toggle('is-open'); }
     else if (a === 'admin-tab') { const tb = adminTabOf(b.dataset.tab); if (tb !== adminTab) { adminTab = tb; adminRows = []; adminTotal = 0; adminErr = ''; adminNote = ''; if (adminTried[tb]) { void adminLoad(tb); } else { render(); } } }
     else if (a === 'admin-back') { closeAdminPage(); }
     else if (a === 'admin-refresh') { void adminLoad(adminTab); }
@@ -6040,6 +6059,7 @@ function ttAgeValue(v){
         el.style.removeProperty('--tz-x'); el.style.removeProperty('--tz-y'); el.style.removeProperty('--tz-s');
       }
     });
+    try { tzArrangeUi(); } catch (e) {}
   }
   function tzBox() { const b = document.querySelector('.timer-body'); return b ? b.getBoundingClientRect() : null; }
   function tzClampPct(v) { return Math.min(0.94, Math.max(0.06, v)); }
@@ -6051,6 +6071,7 @@ function ttAgeValue(v){
     const el = ev.target.closest ? ev.target.closest('.tz-el') : null;
     if (!el) return;
     const name = el.getAttribute('data-tz-el');
+    if (tzSel !== name) { tzSel = name; try { tzArrangeUi(); } catch (e) {} }
     const box = tzBox(); if (!box) return;
     const r = el.getBoundingClientRect();
     const lay = tzLayout() || {};
@@ -6134,6 +6155,164 @@ function ttAgeValue(v){
   document.addEventListener('pointermove', function (ev) { if (tzGrab) tzGrabMove(ev); }, { passive: false });
   document.addEventListener('pointerup', function (ev) { if (tzGrab) tzGrabEnd(ev); });
   document.addEventListener('pointercancel', function (ev) { if (tzGrab) tzGrabEnd(ev); });
+
+  // ===== v104: تحكم باللمس — أسهم وتكبير من غير أي سحب =====
+  let tzPinnedH = 0, tzScrolledFor = null;
+  function tzSelName() { return tzSel && tzElOf(tzSel) ? tzSel : null; }
+  function tzMaterialize() {
+    const lay = tzLayout() || {}, box = tzBox();
+    if (!box) return;
+    const todo = ['clock', 'actions'].filter(function (n) { return !lay[n] && tzElOf(n); });
+    if (!todo.length) return;
+    const got = {};
+    todo.forEach(function (n) {
+      const r = tzElOf(n).getBoundingClientRect();
+      got[n] = { x: tzClampPct((r.left + r.width / 2 - box.left) / box.width), y: tzClampPct((r.top + r.height / 2 - box.top) / box.height), sc: 1 };
+    });
+    todo.forEach(function (n) { tzWrite(n, got[n]); });
+  }
+  function tzArrangeUi() {
+    const body = document.querySelector('.timer-body');
+    if (!body) return;
+    const old = document.querySelector('[data-tz-cluster]');
+    if (old) old.remove();
+    document.querySelectorAll('.tz-el.is-sel').forEach(function (el) { el.classList.remove('is-sel'); });
+    if (!tzArrange) { body.style.minHeight = ''; tzPinnedH = 0; return; }
+    if (!tzSel || !tzElOf(tzSel)) tzSel = 'clock';
+    const sel = tzElOf(tzSel);
+    if (!sel) return;
+    if (!tzPinnedH) { const h0 = Math.round(body.getBoundingClientRect().height); if (h0 > 0) { tzPinnedH = h0; body.style.minHeight = h0 + 'px'; } }
+    try { tzMaterialize(); } catch (e) {}
+    sel.classList.add('is-sel');
+    const ar = isAr();
+    const cluster = document.createElement('div');
+    cluster.className = 'tz-cluster';
+    cluster.setAttribute('data-tz-cluster', '');
+    cluster.innerHTML = '<div class="tz-pad">'
+      + '<button class="tz-nub tz-nub-up" type="button" data-tz-move="up" aria-label="' + (ar ? 'فوق' : 'Up') + '">▲</button>'
+      + '<button class="tz-nub tz-nub-left" type="button" data-tz-move="left" aria-label="' + (ar ? 'شمال' : 'Left') + '">◀</button>'
+      + '<button class="tz-nub tz-nub-down" type="button" data-tz-move="down" aria-label="' + (ar ? 'تحت' : 'Down') + '">▼</button>'
+      + '<button class="tz-nub tz-nub-right" type="button" data-tz-move="right" aria-label="' + (ar ? 'يمين' : 'Right') + '">▶</button>'
+      + '</div><div class="tz-zoom">'
+      + '<button class="tz-nub" type="button" data-tz-scale="-1" aria-label="' + (ar ? 'أصغر' : 'Smaller') + '">−</button>'
+      + '<button class="tz-nub" type="button" data-tz-scale="1" aria-label="' + (ar ? 'أكبر' : 'Bigger') + '">+</button>'
+      + '<button class="tz-nub tz-nub-done" type="button" data-tz-done>' + (ar ? 'تم' : 'Done') + '</button>'
+      + '</div>';
+    body.appendChild(cluster);
+    tzPlaceCluster();
+  }
+  function tzPlaceCluster() {
+    const body = document.querySelector('.timer-body');
+    const cluster = document.querySelector('[data-tz-cluster]');
+    const sel = tzSel ? tzElOf(tzSel) : null;
+    if (!body || !cluster || !sel) return;
+    const docked = window.innerWidth < 900;
+    cluster.classList.toggle('is-docked', docked);
+    if (docked) {
+      cluster.style.left = ''; cluster.style.top = '';
+      if (tzScrolledFor !== tzSel) { tzScrolledFor = tzSel; try { sel.scrollIntoView({ block: 'center' }); } catch (e) {} }
+      return;
+    }
+    const bb = body.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+    const cw = cluster.offsetWidth || 160, ch = cluster.offsetHeight || 112;
+    const gapL = sr.left - bb.left, gapR = bb.right - sr.right;
+    const midY = (sr.top - bb.top) + (sr.height - ch) / 2;
+    let left, top;
+    if (gapL >= cw + 24 || gapR >= cw + 24) {
+      left = gapL >= cw + 24 ? gapL - cw - 16 : (sr.right - bb.left) + 16;
+      top = midY;
+    } else {
+      left = (sr.left - bb.left) + (sr.width - cw) / 2;
+      top = (sr.bottom - bb.top) + 14;
+      if (top + ch > bb.height - 2) top = Math.max(2, (sr.top - bb.top) - ch - 14);
+    }
+    left = Math.max(2, Math.min(Math.max(2, bb.width - cw - 2), left));
+    top = Math.max(2, Math.min(Math.max(2, bb.height - ch - 2), top));
+    cluster.style.left = Math.round(left) + 'px';
+    cluster.style.top = Math.round(top) + 'px';
+  }
+  function tzCurOf(name) {
+    const el = tzElOf(name), box = tzBox();
+    if (!el || !box) return null;
+    const lay = tzLayout() || {};
+    const it = lay[name];
+    if (it) return { x: it.x, y: it.y, sc: it.sc };
+    const r = el.getBoundingClientRect();
+    return { x: (r.left + r.width / 2 - box.left) / box.width, y: (r.top + r.height / 2 - box.top) / box.height, sc: 1 };
+  }
+  function tzWrite(name, next) {
+    const el = tzElOf(name); if (!el) return;
+    const base = (state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
+    const layout = Object.assign({}, (base.layout && typeof base.layout === 'object') ? base.layout : {});
+    layout[name] = next;
+    state.uiOwn = Object.assign({}, base, { layout: layout });
+    el.classList.add('is-placed');
+    el.style.setProperty('--tz-x', (next.x * 100).toFixed(2) + '%');
+    el.style.setProperty('--tz-y', (next.y * 100).toFixed(2) + '%');
+    el.style.setProperty('--tz-s', String(next.sc));
+    try { persist(); } catch (e) {}
+    try { tzPlaceCluster(); } catch (e) {}
+  }
+  function tzStep(name, dx, dy, dsc) {
+    const cur = tzCurOf(name), box = tzBox(), el = tzElOf(name);
+    if (!cur || !box || !el) return null;
+    const nx = cur.x + (dx || 0) / box.width, ny = cur.y + (dy || 0) / box.height;
+    const next = {
+      x: tzClampPct(nx),
+      y: tzClampPct(ny),
+      sc: Math.min(1.8, Math.max(0.5, Math.round((cur.sc + (dsc || 0)) * 1000) / 1000))
+    };
+    tzWrite(name, next);
+    return next;
+  }
+  function tzArrangeDone() {
+    tzHoldStop(); tzArrange = false; tzSel = null; tzScrolledFor = null; tzPinnedH = 0;
+    const b = document.querySelector('.timer-body'); if (b) b.style.minHeight = '';
+    try { render(); } catch (e) {}
+  }
+  function tzAct(kind, val) {
+    const name = tzSelName(); if (!name) return;
+    const STEP = 8;
+    if (kind === 'move') tzStep(name, val === 'left' ? -STEP : val === 'right' ? STEP : 0, val === 'up' ? -STEP : val === 'down' ? STEP : 0, 0);
+    else if (kind === 'scale') tzStep(name, 0, 0, (Number(val) || 1) * 0.08);
+    else if (kind === 'done') tzArrangeDone();
+  }
+  function tzHoldStop() {
+    if (tzHoldDelay) { clearTimeout(tzHoldDelay); tzHoldDelay = null; }
+    if (tzHold) { clearInterval(tzHold); tzHold = null; }
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    if (!tzArrange) return;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-tz-move],[data-tz-scale],[data-tz-done]') : null;
+    if (!b) return;
+    if (ev.cancelable) ev.preventDefault();
+    if (b.hasAttribute('data-tz-done')) { tzArrangeDone(); return; }
+    const mv = b.getAttribute('data-tz-move'), sc = b.getAttribute('data-tz-scale');
+    const run = function () { if (mv) tzAct('move', mv); else if (sc) tzAct('scale', sc); };
+    run();
+    tzHoldStop();
+    tzHoldDelay = setTimeout(function () { tzHoldDelay = null; tzHold = setInterval(run, 90); }, 400);
+  }, { passive: false });
+  document.addEventListener('pointerup', tzHoldStop, { passive: true });
+  document.addEventListener('pointercancel', tzHoldStop, { passive: true });
+  document.addEventListener('keydown', function (ev) {
+    if (!tzArrange) return;
+    const name = tzSelName(); if (!name) return;
+    const tag = (ev.target && ev.target.tagName) || '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+    const k = ev.key, STEP = ev.shiftKey ? 24 : 8;
+    let dx = 0, dy = 0, ds = 0;
+    if (k === 'ArrowLeft') dx = -STEP;
+    else if (k === 'ArrowRight') dx = STEP;
+    else if (k === 'ArrowUp') dy = -STEP;
+    else if (k === 'ArrowDown') dy = STEP;
+    else if (k === '+' || k === '=') ds = 0.08;
+    else if (k === '-' || k === '_') ds = -0.08;
+    else if (k === 'Escape') { ev.preventDefault(); tzArrangeDone(); return; }
+    else return;
+    ev.preventDefault();
+    tzStep(name, dx, dy, ds);
+  });
 
   function tzSheetHtml() {
     if (!tzSheetOpen) return '';
