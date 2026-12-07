@@ -177,6 +177,12 @@
     askError: 'مش قادر أرد دلوقتي. جرّب تاني بعد شوية.', askOffline: 'إيمو محتاج نت. جرّب لما النت يرجع.',
     askClear: 'امسح الشات',
     adminTitle: 'الإدارة', adminDesc: 'أرقام الهواتف والاقتراحات والحسابات. الصفحة دي بتظهرلك إنت بس.',
+    adminBack: 'رجوع',
+    adminPageKicker: 'لوحة التحكم',
+    adminPageSub: 'كل حاجة خاصة بالإدارة في مكان واحد: الأرقام والاقتراحات والحسابات والأدمنية والمظهر.',
+    adminOwnerBadge: 'مالك التطبيق',
+    adminAdminBadge: 'أدمن',
+    adminPageTip: 'الصفحة دي مش في القائمة ومش في الإعدادات. بتفتحها بدبل كليك على اللوجو.',
     adminTabPhones: 'أرقام الهواتف', adminTabSuggestions: 'الاقتراحات', adminTabAccounts: 'الحسابات', adminTabAdmins: 'الأدمنية',
     adminRefresh: 'تحديث', adminLoading: 'بيحمّل…', adminRetry: 'حدّث',
     adminEmptyPhones: 'مفيش أرقام لسه.', adminEmptySuggestions: 'مفيش اقتراحات لسه.', adminEmptyAccounts: 'مفيش حسابات لسه.', adminEmptyAdmins: 'مفيش أدمنية زيادة.',
@@ -235,6 +241,12 @@
     askError: 'I cannot answer right now. Try again in a bit.', askOffline: 'IMO needs internet. Try when you are back online.',
     askClear: 'Clear chat',
     adminTitle: 'Admin', adminDesc: 'Phones, suggestions and accounts. Only you can see this page.',
+    adminBack: 'Back',
+    adminPageKicker: 'Control panel',
+    adminPageSub: 'Everything admin in one place: phones, suggestions, accounts, admins and appearance.',
+    adminOwnerBadge: 'App owner',
+    adminAdminBadge: 'Admin',
+    adminPageTip: 'This page is not in the menu and not in Settings. Open it by double tapping the logo.',
     adminTabPhones: 'Phones', adminTabSuggestions: 'Suggestions', adminTabAccounts: 'Accounts', adminTabAdmins: 'Admins',
     adminRefresh: 'Refresh', adminLoading: 'Loading…', adminRetry: 'Refresh',
     adminEmptyPhones: 'No phone numbers yet.', adminEmptySuggestions: 'No suggestions yet.', adminEmptyAccounts: 'No accounts yet.', adminEmptyAdmins: 'No extra admins.',
@@ -797,6 +809,60 @@ function ttAgeValue(v){
   let customEffectPlayers = new Set();
   const root = $('#app');
   const toastEl = $('#toast');
+  Object.assign(TEXT.ar, {
+    adminTabAppearance: 'المظهر والترتيب',
+    uiDesc: 'رتّب أقسام التطبيق وكروت الإعدادات، وغيّر لون التمييز وشكل الكروت. أي تعديل هنا بتشوفه إنت بس لحد ما تنشره للكل.',
+    uiStatusDefault: 'الشكل الافتراضي', uiStatusDefaultNote: 'مفيش شكل منشور لحد دلوقتي، وكل الناس شايفين الشكل الافتراضي.',
+    uiStatusDraft: 'مسودة عندك بس', uiStatusDraftNote: 'التعديلات دي شايفها إنت بس. اضغط «نشر للكل» عشان تبقى للكل.',
+    uiStatusPublished: 'منشور للكل', uiStatusPublishedNote: 'كل الناس شايفين الشكل ده دلوقتي.',
+    uiSections: 'أقسام التطبيق', uiSectionsDesc: 'الترتيب والظهور في الشريط الرئيسي.',
+    uiCards: 'كروت الإعدادات', uiCardsDesc: 'ترتيب الكروت في صفحة الإعدادات وظهورها.',
+    uiAccent: 'لون التمييز', uiAccentDesc: 'اللون اللي بيظهر في الأزرار والتفاصيل.',
+    uiCorners: 'شكل الكروت', uiCornersDesc: 'استدارة أركان الكروت.',
+    uiDensity: 'كثافة العرض', uiDensityDesc: 'المسافات داخل الكروت.',
+    uiCornerSharp: 'حاد', uiCornerSoft: 'متوسط', uiCornerRound: 'دائري',
+    uiDensityComfortable: 'مريح', uiDensityCompact: 'مضغوط',
+    uiAccentGold: 'ذهبي', uiAccentGreen: 'أخضر', uiAccentBlue: 'أزرق', uiAccentPurple: 'بنفسجي', uiAccentRose: 'وردي', uiAccentTeal: 'فيروزي',
+    uiPublish: 'نشر للكل', uiReset: 'رجوع للافتراضي',
+    uiResetConfirm: 'ترجع كل حاجة للشكل الافتراضي؟ ده هيشيل المسودة ويطبّق الافتراضي على الكل.',
+    uiPublished: 'اتنشر للكل', uiResetDone: 'رجعت للافتراضي',
+    uiPublishFailed: 'مش قادر أنشر. جرّب تاني.', uiResetFailed: 'مش قادر أرجع للافتراضي. جرّب تاني.',
+    uiSaveFailed: 'مش قادر أحفظ المسودة على حسابك. جرّب تاني.',
+    uiLocked: 'ثابت', uiLockedNote: 'القسمين دول مش بيتشالوا: «تركيز» فيه المؤقت، و«الإعدادات» آخر قسم في الشريط.',
+    uiUp: 'لأعلى', uiDown: 'لأخير',
+    welcomeHi: 'أهلاً بيك في FOCUS FLOW',
+    welcomeBody: 'أنا إيمو. عملت التطبيق ده عشان يساعدك تذاكر بهدوء وتخلّص اللي وراك.',
+    welcomeLine2: 'ابدأ جلسة تركيز، سجّل مهامك، وتابع تقدمك يوم بيوم.',
+    welcomeLine3: 'ولو حبيت حاجة تتغير، ابعت اقتراحك من الإعدادات.',
+    welcomeStart: 'يلا نبدأ', welcomeClose: 'إغلاق'
+  });
+  Object.assign(TEXT.en, {
+    adminTabAppearance: 'Appearance',
+    uiDesc: 'Order the app sections and the settings cards, and pick the accent colour and card shape. Your edits stay yours until you publish them.',
+    uiStatusDefault: 'Default look', uiStatusDefaultNote: 'Nothing is published yet, so everyone sees the default look.',
+    uiStatusDraft: 'Draft, only you', uiStatusDraftNote: 'Only you can see these edits. Tap publish to give them to everyone.',
+    uiStatusPublished: 'Published for everyone', uiStatusPublishedNote: 'Everyone sees this look now.',
+    uiSections: 'App sections', uiSectionsDesc: 'Order and visibility in the main bar.',
+    uiCards: 'Settings cards', uiCardsDesc: 'Order and visibility on the settings page.',
+    uiAccent: 'Accent colour', uiAccentDesc: 'The colour used on buttons and details.',
+    uiCorners: 'Card corners', uiCornersDesc: 'How rounded the cards are.',
+    uiDensity: 'Density', uiDensityDesc: 'Space inside the cards.',
+    uiCornerSharp: 'Sharp', uiCornerSoft: 'Medium', uiCornerRound: 'Round',
+    uiDensityComfortable: 'Comfortable', uiDensityCompact: 'Compact',
+    uiAccentGold: 'Gold', uiAccentGreen: 'Green', uiAccentBlue: 'Blue', uiAccentPurple: 'Purple', uiAccentRose: 'Rose', uiAccentTeal: 'Teal',
+    uiPublish: 'Publish to everyone', uiReset: 'Back to default',
+    uiResetConfirm: 'Reset everything to the default look? This clears the draft and applies the default for everyone.',
+    uiPublished: 'Published to everyone', uiResetDone: 'Back to default',
+    uiPublishFailed: 'Could not publish. Try again.', uiResetFailed: 'Could not reset. Try again.',
+    uiSaveFailed: 'Could not save the draft to your account. Try again.',
+    uiLocked: 'Fixed', uiLockedNote: 'These two stay: Focus holds the timer, and Settings is the last section in the bar.',
+    uiUp: 'Move up', uiDown: 'Move down',
+    welcomeHi: 'Welcome to FOCUS FLOW',
+    welcomeBody: 'I am IMO. I built this app to help you study calmly and finish what is on your plate.',
+    welcomeLine2: 'Start a focus session, write down your tasks, and follow your progress day by day.',
+    welcomeLine3: 'And if you want something changed, send me a suggestion from settings.',
+    welcomeStart: 'Let\u2019s start', welcomeClose: 'Close'
+  });
   const t = key => TEXT[state.settings.lang][key] || TEXT.en[key] || key;
   const isAr = () => state.settings.lang === 'ar';
   const currentRemaining = () => state.timer.running ? Math.max(0, state.timer.deadline - Date.now()) : state.timer.remainingMs;
@@ -1375,7 +1441,7 @@ function ttAgeValue(v){
     for (let ago = 6; ago >= 0; ago--) { const date = new Date(today); date.setDate(today.getDate() - ago); const key = localDateKey(date); out.push({ key, day: labels[date.getDay()], minutes: state.sessions.filter(item => item.date === key).reduce((sum,item) => sum + (Number(item.minutes)||0),0), today: ago === 0 }); } return out;
   }
   function header() {
-    const links = [['focus','timer',t('focus')],['tasks','list',t('tasks')],['timetable','calendar',t('timetableNav')],['insights','chart',t('insights')],['ambience','music',t('musicNav')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]];
+    const links = uiNavLinks([['focus','timer',t('focus')],['tasks','list',t('tasks')],['timetable','calendar',t('timetableNav')],['insights','chart',t('insights')],['ambience','music',t('musicNav')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]]);
     return `<header class="topbar"><div class="brand"><img class="brand-logo" src="./icon-192.png" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">${isAr()?'؟':'?'}</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'Switch to Arabic'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
   }
   function pageHead(title, subtitle, showDate = true) {
@@ -1803,7 +1869,8 @@ function ttAgeValue(v){
     const shareCard = `<section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
     const dataCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
     const bottomCard = `<section class="panel settings-card danger-zone-card settings-bottom"><div class="settings-heading"><span>${icon('trash')}${t('dangerZone')}</span><div class="card-subtitle">${t('dangerZoneDesc')}</div></div><div class="settings-actions settings-bottom-actions"><button class="solid-button signout-button" type="button" data-auth="signout">${icon('user')}${t('signOut')}</button><button class="solid-button danger-button delete-account-button" type="button" data-action="delete-account">${icon('trash')}${t('deleteAccount')}</button></div></section>`;
-    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${accountCard}${timerCard}${appearanceCard}${renderCountdownSettings()}${soundCard}${renderAlertSettings()}${shareCard}${renderSuggestionCard()}${renderAdminCard()}${dataCard}${bottomCard}</div>`;
+    const cards = { account: accountCard, timer: timerCard, appearance: appearanceCard, countdown: renderCountdownSettings(), sound: soundCard, alerts: renderAlertSettings(), share: shareCard, suggestions: renderSuggestionCard(), data: dataCard, bottom: bottomCard };
+    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${uiCardList(cards)}</div>`;
   }
   function renderAlertSettings() {
     const effects=[['focusStart',t('focusStartSound')],['focusEnd',t('focusEndSound')],['longBreak',t('longBreakSound')]];
@@ -2037,6 +2104,7 @@ function ttAgeValue(v){
         // the age range chosen at signup lives on the account document; copy it into the profile
         // so حسابي shows a real value instead of a dash for people who never opened the edit form
         const data=snap.data()||{};
+        if (data.welcomeSeen === true) { try { lsSet(welcomeSeenKey(user.uid), '1'); } catch (e) {} }
         const range=String(data.ageRange||'').slice(0,12);
         if(range&&!state.profile.age){state.profile.age=range;persist();try{render();}catch(e){}}
         return;
@@ -2054,12 +2122,16 @@ function ttAgeValue(v){
     state.profile.email=user.email||'';
     authView='app';
     const welcomeVideoPending=!lsGet(WELCOME_VIDEO_KEY);
-    if(!state.profile.welcomed&&welcomeStep===0&&!welcomeVideoPending)welcomeStep=1;
+    const newAccountWelcome=welcomeEligible();
+    if(newAccountWelcome)welcomeStep=0;
+    else if(!state.profile.welcomed&&welcomeStep===0&&!welcomeVideoPending)welcomeStep=1;
     persist();render();
     ensureUserDoc(user);
     migrateLegacySync(user).then(()=>migrateDirectory(user)).then(()=>startSync(user),()=>startSync(user));
     void loadAccountPhone(user);
     void loadAdminSelf();
+    void uiLoad();
+    setTimeout(() => { try { maybeShowWelcomeScreen(); } catch (e) {} }, 1600);
     if(welcomeVideoPending)setTimeout(()=>{try{maybeShowWelcomeVideo();}catch(e){}},80);
   }
   // ---------- cross-device sync ----------
@@ -2278,7 +2350,7 @@ function ttAgeValue(v){
     else if(a==='signout'){
       if(authBusy)return;
       try{if(fbAuth)await fbAuth.signOut();}catch(e){}
-      authUser=null;stopSync();lsSet('ff.verifiedUid','');lsSet('ff.owner','');setAuthView('signin');
+      authUser=null;stopSync();lsSet('ff.verifiedUid','');lsSet('ff.owner','');welcomeChecked=false;welcomeScreenOpen=false;setAuthView('signin');
     }else if(a==='resend'){
       if(!authUser){authMsg(t('authErrSigninFirst'));return;}
       try{await authUser.sendEmailVerification();authMsg(t('authResent'),true);}catch(e){authMsg(authErrorText(e));}
@@ -2302,6 +2374,7 @@ function ttAgeValue(v){
     return `<div class="completion-overlay"><section class="completion-dialog font-dialog" role="dialog" aria-modal="true"><h2>${t('fontSize')}</h2><p>${t('fontPreviewDesc')}</p><div class="font-preview"><strong>${t('fontPreviewTitle')}</strong><p>${t('fontPreviewText')}</p></div><div class="range-line"><input data-setting="fontScale" type="range" min="80" max="200" step="5" value="${state.settings.fontScale}" aria-label="${t('fontSize')}"/><span class="range-value" id="font-scale-value">${state.settings.fontScale}%</span></div><button class="solid-button" type="button" data-action="font-done">${t('fontDone')}</button></section></div>`;
   }
   function goToView(id, dir) {
+    if (!uiViewAllowed(id)) id = 'focus';
     if (!VIEW_ORDER.includes(id) || id === activeView) return;
     endPageTour();
     activeView = id;
@@ -2796,14 +2869,16 @@ function ttAgeValue(v){
     const prevTt = keepScroll ? document.querySelector('.tt-scroll') : null;
     const prevTtLeft = prevTt ? prevTt.scrollLeft : 0;
     applyTheme();
+    uiApply();
+    if(!uiViewAllowed(activeView)) activeView='focus';
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr';
     if(authGateActive()){const cur=root.firstElementChild;if(!(cur&&cur.dataset&&cur.dataset.gate===authView&&!authForce)){root.innerHTML=authGateHtml();}authForce=false;return;}
     root.classList.toggle('perf-mode',!!state.settings.perfMode);
     root.classList.toggle('is-running',!!state.timer.running);
     root.classList.toggle('ff-fullscreen',fullscreenTimer);
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
-    document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView)} — FOCUS FLOW`;
-    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():renderSettings();
+    document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView==='admin'?'adminTitle':activeView)} — FOCUS FLOW`;
+    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():activeView==='admin'?renderAdminPage():renderSettings();
     root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     root.querySelector('.install-button')?.remove();
     if (keepScroll) {
@@ -3645,6 +3720,7 @@ function ttAgeValue(v){
     if (markSeen) lsSet(WELCOME_VIDEO_KEY, '1');
     // the tour starts only after the video is gone, so the two never stack
     if (!state.profile.welcomed && welcomeStep === 0) { welcomeStep = 1; render(); }
+    setTimeout(() => { try { maybeShowWelcomeScreen(); } catch (e) {} }, 500);
   }
   function maybeShowWelcomeVideo() {
     if (authView !== 'app' || welcomeVideoOpen || lsGet(WELCOME_VIDEO_KEY)) return;
@@ -3665,6 +3741,47 @@ function ttAgeValue(v){
     v.addEventListener('timeupdate', () => { if (v.currentTime > 0) playBtn.hidden = true; });
     v.addEventListener('loadeddata', () => { playBtn.hidden = true; v.play().catch(() => { playBtn.hidden = false; }); });
     welcomeVideoTimer = setTimeout(() => { if (!v.readyState) bail(); }, 7000);
+  }
+  // ---------- v84: one welcome screen per brand-new account ----------
+  let welcomeScreenOpen = false, welcomeChecked = false;
+  function welcomeSeenKey(uid) { return 'ff.welcomeSeen.' + String(uid || ''); }
+  // حساب جديد بس: متأكد من الإيميل، لسه مفيش فيه أي بيانات، ومعدّاش عليه أكتر من 30 يوم
+  function welcomeEligible() {
+    try {
+      if (authView !== 'app' || !authUser || !authUser.emailVerified) return false;
+      if (welcomeVideoOpen) return false;
+      if (state.profile.welcomed) return false;
+      if (lsGet(welcomeSeenKey(authUser.uid))) return false;
+      const meta = authUser.metadata || {};
+      const created = meta.creationTime ? Date.parse(meta.creationTime) : 0;
+      if (!created || Date.now() - created > 30 * 86400e3) return false;
+      if ((state.tasks || []).length || (state.sessions || []).length) return false;
+      if (String(state.studyNotes || '').trim()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function maybeShowWelcomeScreen() {
+    if (welcomeChecked || welcomeScreenOpen) return;
+    welcomeChecked = true;
+    if (!welcomeEligible() || document.getElementById('fx-welcome')) return;
+    welcomeScreenOpen = true;
+    const first = String((state.profile && state.profile.name) || (authUser && authUser.displayName) || '').trim().split(/\s+/)[0];
+    const hi = first ? (isAr() ? 'أهلاً بيك يا ' + fxEsc(first) : 'Welcome, ' + fxEsc(first)) : t('welcomeHi');
+    document.body.insertAdjacentHTML('beforeend', '<div class="fx-welcome-overlay" id="fx-welcome"><section class="fx-welcome-card" role="dialog" aria-modal="true" aria-labelledby="fx-welcome-title"><button class="fx-welcome-close" type="button" data-welcome="close" aria-label="' + t('welcomeClose') + '">' + icon('close') + '</button><span class="fx-welcome-badge">FOCUS FLOW</span><h2 id="fx-welcome-title">' + hi + '</h2><p class="fx-welcome-lead">' + t('welcomeBody') + '</p><ul class="fx-welcome-list"><li>' + t('welcomeLine2') + '</li><li>' + t('welcomeLine3') + '</li></ul><button class="solid-button fx-welcome-go" type="button" data-welcome="start">' + t('welcomeStart') + '</button></section></div>');
+    const wrap = document.getElementById('fx-welcome');
+    if (!wrap) { welcomeScreenOpen = false; return; }
+    wrap.querySelectorAll('[data-welcome]').forEach(b => b.addEventListener('click', () => closeWelcomeScreen()));
+  }
+  // أي إغلاق معناه إنه اتشاف خلاص: مش هيتعرض تاني لا على الجهاز ده ولا على أي جهاز تاني
+  function closeWelcomeScreen() {
+    welcomeScreenOpen = false;
+    const wrap = document.getElementById('fx-welcome');
+    if (wrap) wrap.remove();
+    try { lsSet(welcomeSeenKey(authUser && authUser.uid), '1'); } catch (e) {}
+    try {
+      if (fbDb && authUser) fbDb.collection('users').doc(authUser.uid).set({ welcomeSeen: true }, { merge: true }).catch(() => {});
+    } catch (e) {}
+    if (!state.profile.welcomed && welcomeStep === 0) { welcomeStep = 1; render(); }
   }
   // ---------- countdown ----------
   let occCache = null, hijriFmt;
@@ -3848,7 +3965,7 @@ function ttAgeValue(v){
   const ADMIN_EMAIL = 'hesham0106937@gmail.com';
   const ADMIN_LIMIT = 200;
   let adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '';
-  let adminTried = { phones: false, suggestions: false, accounts: false, admins: false };
+  let adminTried = { phones: false, suggestions: false, accounts: false, admins: false, appearance: true };
   let adminDir = []; // emails from the admins collection; only an admin can read it
 
   function normEmail(v) { return String(v || '').trim().toLowerCase(); }
@@ -3894,11 +4011,13 @@ function ttAgeValue(v){
     }
   }
   function adminTabOf(tab) {
-    return (tab === 'suggestions' || tab === 'accounts' || tab === 'admins') ? tab : 'phones';
+    if (tab === 'appearance' && !isRootAdmin()) return 'phones';
+    return (tab === 'suggestions' || tab === 'accounts' || tab === 'admins' || tab === 'appearance') ? tab : 'phones';
   }
   async function adminLoad(tab) {
     tab = adminTabOf(tab);
     if (!isAdmin() || adminBusy) return;
+    if (tab === 'appearance') { adminTab = tab; adminRows = []; adminTotal = 0; adminErr = ''; render(); return; }
     adminTab = tab; adminTried[tab] = true; adminBusy = true; adminErr = ''; adminNote = ''; render();
     const col = tab === 'suggestions' ? SUGGESTION_COLLECTION : (tab === 'admins' ? 'admins' : 'directory');
     let rows = [];
@@ -3957,7 +4076,7 @@ function ttAgeValue(v){
       render();
     }
   }
-  function adminTabIcon(key) { return key === 'phones' ? 'user' : key === 'suggestions' ? 'spark' : key === 'accounts' ? 'list' : 'check'; }
+  function adminTabIcon(key) { return key === 'phones' ? 'user' : key === 'suggestions' ? 'spark' : key === 'accounts' ? 'list' : key === 'appearance' ? 'settings' : 'check'; }
   function adminEmptyKey(tab) { return tab === 'accounts' ? 'adminEmptyAccounts' : tab === 'admins' ? 'adminEmptyAdmins' : tab === 'suggestions' ? 'adminEmptySuggestions' : 'adminEmptyPhones'; }
   function adminRowHtml(row) {
     if (adminTab === 'suggestions') {
@@ -3986,40 +4105,281 @@ function ttAgeValue(v){
       + '<div class="admin-row-foot"><span class="admin-uid">' + fxEsc(row.id) + '</span></div>'
       + '</article>';
   }
-  function renderAdminCard() {
-    if (!isAdmin()) return '';
+  function uiRowHtml(list, id, label, locked) {
+    const cfg = uiCfg || uiDefaults();
+    const key = list === 'nav' ? 'navOrder' : 'cardsOrder';
+    const hidden = (list === 'nav' ? cfg.navHidden : cfg.cardsHidden).indexOf(id) >= 0;
+    const arr = cfg[key], i = arr.indexOf(id);
+    return '<div class="ui-row' + (hidden ? ' is-off' : '') + '">'
+      + '<span class="ui-row-name">' + fxEsc(label) + '</span>'
+      + '<div class="ui-row-ctl">'
+      + (locked
+        ? '<span class="admin-tag is-root">' + t('uiLocked') + '</span>'
+        : '<button class="ui-move ui-up" type="button" data-fx="ui-move" data-list="' + list + '" data-id="' + id + '" data-dir="up" aria-label="' + t('uiUp') + '"' + (i <= 0 ? ' disabled' : '') + '>' + icon('arrow') + '</button>'
+          + '<button class="ui-move ui-down" type="button" data-fx="ui-move" data-list="' + list + '" data-id="' + id + '" data-dir="down" aria-label="' + t('uiDown') + '"' + (i >= arr.length - 1 ? ' disabled' : '') + '>' + icon('arrow') + '</button>'
+          + '<input class="switch ui-switch" type="checkbox" data-fx="ui-toggle" data-list="' + list + '" data-id="' + id + '"' + (hidden ? '' : ' checked') + ' aria-label="' + fxEsc(label) + '"/>')
+      + '</div></div>';
+  }
+  function uiSwatchHtml() {
+    const cfg = uiCfg || uiDefaults();
+    return '<div class="ui-swatches">' + UI_ACCENTS.map(a =>
+      '<button class="ui-swatch' + (cfg.accent === a.id ? ' is-on' : '') + '" type="button" data-fx="ui-accent" data-id="' + a.id + '" aria-pressed="' + (cfg.accent === a.id ? 'true' : 'false') + '">'
+      + '<span class="ui-swatch-dot" style="background:' + a.hex + '"></span><span>' + t('uiAccent' + a.id.charAt(0).toUpperCase() + a.id.slice(1)) + '</span></button>').join('') + '</div>';
+  }
+  function uiSegHtml(kind, opts, cur, labelOf) {
+    return '<div class="ui-seg" role="group">' + opts.map(o =>
+      '<button class="ui-seg-btn' + (cur === o.id ? ' is-on' : '') + '" type="button" data-fx="ui-' + kind + '" data-id="' + o.id + '" aria-pressed="' + (cur === o.id ? 'true' : 'false') + '">' + labelOf(o.id) + '</button>').join('') + '</div>';
+  }
+  function uiCornerLabel(id) { return id === 'sharp' ? t('uiCornerSharp') : id === 'soft' ? t('uiCornerSoft') : t('uiCornerRound'); }
+  function uiDensityLabel(id) { return id === 'compact' ? t('uiDensityCompact') : t('uiDensityComfortable'); }
+  function uiPanelHtml() {
+    const cfg = uiCfg || uiDefaults();
+    const kind = uiStatusKind();
+    const status = '<div class="ui-status is-' + kind + '"><div class="ui-status-body"><strong><span class="ui-status-dot" aria-hidden="true"></span>' + t(kind === 'draft' ? 'uiStatusDraft' : kind === 'published' ? 'uiStatusPublished' : 'uiStatusDefault') + '</strong><p>' + t(kind === 'draft' ? 'uiStatusDraftNote' : kind === 'published' ? 'uiStatusPublishedNote' : 'uiStatusDefaultNote') + '</p></div></div>';
+    const navRows = cfg.navOrder.map(id => uiRowHtml('nav', id, uiNavLabel(id), UI_NAV_LOCKED.indexOf(id) >= 0)).join('');
+    const cardRows = cfg.cardsOrder.map(id => uiRowHtml('cards', id, uiCardLabel(id), UI_CARD_LOCKED.indexOf(id) >= 0)).join('');
+    return '<div class="ui-panel">'
+      + status
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiSections') + '</strong><p>' + t('uiSectionsDesc') + '</p></div><div class="ui-list">' + navRows + '</div><div class="admin-foot">' + t('uiLockedNote') + '</div></div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCards') + '</strong><p>' + t('uiCardsDesc') + '</p></div><div class="ui-list">' + cardRows + '</div></div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiAccent') + '</strong><p>' + t('uiAccentDesc') + '</p></div>' + uiSwatchHtml() + '</div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCorners') + '</strong><p>' + t('uiCornersDesc') + '</p></div>' + uiSegHtml('radius', UI_RADII, cfg.radius, uiCornerLabel) + '</div>'
+      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiDensity') + '</strong><p>' + t('uiDensityDesc') + '</p></div>' + uiSegHtml('density', UI_DENSITIES, cfg.density, uiDensityLabel) + '</div>'
+      + '<div class="ui-actions"><button class="solid-button ui-publish-btn" type="button" data-fx="ui-publish">' + icon('check') + t('uiPublish') + '</button><button class="text-button ui-reset-btn" type="button" data-fx="ui-reset">' + t('uiReset') + '</button></div>'
+      + (uiNote ? '<div class="admin-note">' + fxEsc(uiNote) + '</div>' : '')
+      + '<div class="admin-foot">' + t('uiDesc') + '</div>'
+      + '</div>';
+  }
+  function renderAdminPage() {
+    if (!isAdmin()) return renderFocus();
     const tab = adminTab;
-    const chip = (key, label) => '<button class="admin-tab' + (tab === key ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (tab === key ? 'true' : 'false') + '" data-fx="admin-tab" data-tab="' + key + '">' + icon(adminTabIcon(key)) + '<span>' + label + '</span></button>';
+    const chip = (key, label) => '<button class="adm-tab' + (tab === key ? ' is-on' : '') + '" type="button" role="tab" aria-selected="' + (tab === key ? 'true' : 'false') + '" data-fx="admin-tab" data-tab="' + key + '">' + icon(adminTabIcon(key)) + '<span>' + label + '</span></button>';
     let list;
-    if (adminBusy) list = '<div class="admin-state is-loading"><span class="admin-state-dot" aria-hidden="true"></span><p>' + t('adminLoading') + '</p></div>';
+    if (tab === 'appearance') list = '<div class="adm-appearance">' + uiPanelHtml() + '</div>';
+    else if (adminBusy) list = '<div class="admin-state is-loading"><span class="admin-state-dot" aria-hidden="true"></span><p>' + t('adminLoading') + '</p></div>';
     else if (adminErr) list = '<div class="admin-state is-bad"><span class="admin-state-icon">' + icon('close') + '</span><p>' + adminErr + '</p><button class="text-button admin-state-retry" type="button" data-fx="admin-refresh">' + icon('reset') + t('adminRetry') + '</button></div>';
     else if (!adminRows.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon(adminTabIcon(tab)) + '</span><p>' + t(adminEmptyKey(tab)) + '</p></div>';
     else list = '<div class="admin-rows">' + adminRows.map(adminRowHtml).join('') + '</div>';
     const note = adminNote ? '<div class="admin-note admin-note-bad">' + fxEsc(adminNote) + '</div>' : '';
-    const sub = tab === 'suggestions' ? '' : '<div class="admin-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
-    const typed = tab === 'phones' ? '<div class="admin-foot">' + t('adminPhonesAreTyped') + '</div>' : '';
-    const meta = '<span>' + t('adminTotal') + ': ' + adminTotal + '</span>'
-      + (adminTotal >= ADMIN_LIMIT ? '<span>· ' + t('adminCapped') + '</span>' : '')
-      + (adminAt ? '<span>· ' + adminWhen(adminAt) + '</span>' : '');
+    const sub = (tab === 'suggestions' || tab === 'appearance') ? '' : '<div class="adm-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
+    const typed = tab === 'phones' ? '<div class="adm-foot">' + t('adminPhonesAreTyped') + '</div>' : '';
+    const meta = tab === 'appearance'
+      ? '<span>' + t('adminTabAppearance') + '</span>'
+      : '<span>' + t('adminTotal') + ': ' + adminTotal + '</span>'
+        + (adminTotal >= ADMIN_LIMIT ? '<span>· ' + t('adminCapped') + '</span>' : '')
+        + (adminAt ? '<span>· ' + adminWhen(adminAt) + '</span>' : '');
+    const refresh = tab === 'appearance' ? '' : '<button class="admin-refresh" type="button" data-fx="admin-refresh" aria-label="' + t('adminRefresh') + '">' + icon('reset') + '<span>' + t('adminRefresh') + '</span></button>';
     const addForm = (tab === 'admins' && isRootAdmin())
       ? '<form class="admin-add" data-form="admin-add"><input class="field" name="email" type="email" maxlength="120" dir="ltr" autocomplete="off" placeholder="' + t('adminAddPlaceholder') + '" aria-label="' + t('adminAddPlaceholder') + '"/><button class="solid-button admin-add-btn" type="submit">' + t('adminAddBtn') + '</button></form>'
       : '';
-    return '<section class="panel settings-card admin-card" data-admin-panel>'
-      + '<div class="admin-hero"><span class="admin-hero-icon">' + icon('user') + '</span><div><strong class="admin-hero-title">' + t('adminTitle') + '</strong><p class="admin-hero-sub">' + t('adminDesc') + '</p></div></div>'
-      + '<div class="admin-bar"><div class="admin-tabs" role="tablist" aria-label="' + t('adminTitle') + '">'
-      + chip('phones', t('adminTabPhones')) + chip('suggestions', t('adminTabSuggestions')) + chip('accounts', t('adminTabAccounts')) + chip('admins', t('adminTabAdmins'))
-      + '</div></div>'
-      + '<div class="admin-sub"><div class="admin-meta">' + meta + '</div>'
-      + '<button class="admin-refresh" type="button" data-fx="admin-refresh" aria-label="' + t('adminRefresh') + '">' + icon('reset') + '<span>' + t('adminRefresh') + '</span></button></div>'
-      + addForm + ((tab === 'admins' && !isRootAdmin()) ? '<div class="admin-foot">' + t('adminRootOnly') + '</div>' : '') + note
-      + '<div class="admin-list">' + list + '</div>'
-      + typed + sub + '</section>';
+    const rootNote = (tab === 'admins' && !isRootAdmin()) ? '<div class="adm-foot">' + t('adminRootOnly') + '</div>' : '';
+    const tabs = '<div class="adm-tabs" role="tablist" aria-label="' + t('adminTitle') + '">'
+      + chip('phones', t('adminTabPhones')) + chip('suggestions', t('adminTabSuggestions')) + chip('accounts', t('adminTabAccounts')) + chip('admins', t('adminTabAdmins')) + (isRootAdmin() ? chip('appearance', t('adminTabAppearance')) : '')
+      + '</div>';
+    const bar = tab === 'appearance' ? '' : '<div class="adm-bar"><div class="admin-meta">' + meta + '</div>' + refresh + '</div>';
+    return '<section class="adm-page" data-admin-panel data-admin-tab="' + tab + '">'
+      + '<div class="adm-hero">'
+      + '<div class="adm-hero-top"><button class="adm-back" type="button" data-fx="admin-back"><span class="adm-back-glyph" aria-hidden="true">' + (isAr() ? '→' : '←') + '</span><span>' + t('adminBack') + '</span></button><span class="adm-badge">' + (isRootAdmin() ? t('adminOwnerBadge') : t('adminAdminBadge')) + '</span></div>'
+      + '<div class="adm-hero-main"><span class="adm-hero-icon">' + icon('user') + '</span><div class="adm-hero-text"><span class="adm-kicker">' + t('adminPageKicker') + '</span><h1 class="adm-title">' + t('adminTitle') + '</h1></div></div>'
+      + '<p class="adm-hero-sub">' + t('adminPageSub') + '</p>'
+      + '</div>'
+      + tabs
+      + '<div class="adm-panel">' + bar + addForm + rootNote + note + '<div class="adm-list">' + list + '</div>' + typed + sub + '</div>'
+      + '<p class="adm-hint">' + t('adminPageTip') + '</p>'
+      + '</section>';
   }
   function afterAdminRender() {
     if (!isAdmin()) return;
     if (!document.querySelector('[data-admin-panel]')) return;
     if (adminBusy || adminErr || adminTried[adminTab]) return;
     void adminLoad(adminTab);
+  }
+  // ---------- v84: appearance config — a private draft for the root admin, one published doc for everyone ----------
+  const UI_NAV_IDS = ['focus', 'tasks', 'timetable', 'insights', 'ambience', 'muslim', 'settings'];
+  const UI_CARD_IDS = ['account', 'timer', 'appearance', 'countdown', 'sound', 'alerts', 'share', 'suggestions', 'data', 'bottom'];
+  // focus and settings can never be hidden; the admin page is its own page now, not a card
+  const UI_NAV_LOCKED = ['focus', 'settings'];
+  const UI_CARD_LOCKED = ['bottom'];
+  const UI_ACCENTS = [
+    { id: 'gold', hex: '#dfb85b' }, { id: 'green', hex: '#65c98e' }, { id: 'blue', hex: '#7aa7ff' },
+    { id: 'purple', hex: '#b48cff' }, { id: 'rose', hex: '#f08fa8' }, { id: 'teal', hex: '#4fd1c5' }
+  ];
+  const UI_RADII = [{ id: 'sharp', px: 10 }, { id: 'soft', px: 16 }, { id: 'round', px: 22 }];
+  const UI_DENSITIES = [{ id: 'comfortable' }, { id: 'compact' }];
+  let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0;
+
+  function uiDefaults() {
+    return { navOrder: UI_NAV_IDS.slice(), navHidden: [], cardsOrder: UI_CARD_IDS.slice(), cardsHidden: [], accent: 'gold', radius: 'round', density: 'comfortable' };
+  }
+  function uiOrderList(list, ids) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(v => { if (typeof v === 'string' && ids.indexOf(v) >= 0 && out.indexOf(v) < 0) out.push(v); });
+    ids.forEach(id => { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function uiHiddenList(list, ids, locked) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(v => { if (typeof v === 'string' && ids.indexOf(v) >= 0 && locked.indexOf(v) < 0 && out.indexOf(v) < 0) out.push(v); });
+    return out;
+  }
+  // أي مفتاح غريب أو ناقص بيرجع للافتراضي، ومفيش إعداد يقدر يخفي المؤقت أو لوحة الإدارة
+  function uiSanitize(raw) {
+    const d = uiDefaults(), src = (raw && typeof raw === 'object') ? raw : {};
+    const pick = (v, opts) => opts.some(o => o.id === v) ? v : d[opts === UI_ACCENTS ? 'accent' : opts === UI_RADII ? 'radius' : 'density'];
+    return {
+      navOrder: uiOrderList(src.navOrder, UI_NAV_IDS),
+      navHidden: uiHiddenList(src.navHidden, UI_NAV_IDS, UI_NAV_LOCKED),
+      cardsOrder: uiOrderList(src.cardsOrder, UI_CARD_IDS),
+      cardsHidden: uiHiddenList(src.cardsHidden, UI_CARD_IDS, UI_CARD_LOCKED),
+      accent: pick(src.accent, UI_ACCENTS),
+      radius: pick(src.radius, UI_RADII),
+      density: pick(src.density, UI_DENSITIES)
+    };
+  }
+  function uiActive() { return uiSanitize((isRootAdmin() && uiDraft) ? uiDraft : uiPublished); }
+  function uiHasConfig() { return Boolean((isRootAdmin() && (uiDraft || uiPublished)) || uiPublished); }
+  function uiStatusKind() {
+    const pub = uiPublished ? uiSanitize(uiPublished) : null;
+    const draft = uiDraft ? uiSanitize(uiDraft) : null;
+    if (draft && JSON.stringify(draft) !== JSON.stringify(pub || uiDefaults())) return 'draft';
+    return pub ? 'published' : 'default';
+  }
+  function uiApply() {
+    try {
+      const cfg = uiActive();
+      uiCfg = cfg;
+      const rs = document.documentElement.style;
+      // الافتراضي بيسيب استوديو التصميم بتاع الجهاز يشتغل زي ما هو؛ أول ما يبقى فيه إعداد محفوظ هو اللي يحكم
+      if (uiHasConfig()) {
+        const accent = UI_ACCENTS.filter(a => a.id === cfg.accent)[0] || UI_ACCENTS[0];
+        const radius = UI_RADII.filter(r => r.id === cfg.radius)[0] || UI_RADII[2];
+        rs.setProperty('--gold', accent.hex);
+        rs.setProperty('--radius', radius.px + 'px');
+      }
+      document.documentElement.setAttribute('data-fx-density', cfg.density);
+      document.documentElement.setAttribute('data-fx-accent', cfg.accent);
+    } catch (e) {}
+  }
+  function uiViewAllowed(id) {
+    if (id === 'admin') return isAdmin();
+    const cfg = uiCfg || uiDefaults();
+    return UI_NAV_IDS.indexOf(id) >= 0 && cfg.navHidden.indexOf(id) < 0;
+  }
+  function uiNavLinks(all) {
+    const cfg = uiCfg || uiDefaults(), byId = {};
+    all.forEach(l => { byId[l[0]] = l; });
+    return cfg.navOrder.filter(id => byId[id] && cfg.navHidden.indexOf(id) < 0).map(id => byId[id]);
+  }
+  function uiCardList(cards) {
+    const cfg = uiCfg || uiDefaults();
+    return cfg.cardsOrder.filter(id => cards[id] && cfg.cardsHidden.indexOf(id) < 0).map(id => cards[id]).join('');
+  }
+  function uiNavLabel(id) {
+    return id === 'focus' ? t('focus') : id === 'tasks' ? t('tasks') : id === 'timetable' ? t('timetableNav') : id === 'insights' ? t('insights')
+      : id === 'ambience' ? t('musicNav') : id === 'muslim' ? t('muslimCorner') : t('settings');
+  }
+  function uiCardLabel(id) {
+    return id === 'account' ? t('myAccount') : id === 'timer' ? t('timerSettings') : id === 'appearance' ? t('appearance')
+      : id === 'countdown' ? t('cdTitle') : id === 'sound' ? t('soundTitle') : id === 'alerts' ? t('alertSoundsTitle')
+        : id === 'share' ? t('shareTitle') : id === 'suggestions' ? t('suggestTitle') : id === 'admin' ? t('adminTitle')
+          : id === 'data' ? t('dataTitle') : t('dangerZone');
+  }
+  async function uiLoad() {
+    if (!fbDb || !authUser) return;
+    try {
+      const snap = await fbDb.collection('config').doc('ui').get();
+      uiPublished = (snap && snap.exists && snap.data()) || null;
+    } catch (e) {
+      uiPublished = null;
+      try { console.warn('[ui] config read', e && (e.code || e.message)); } catch (err) {}
+    }
+    if (isRootAdmin()) {
+      try {
+        const us = await fbDb.collection('users').doc(authUser.uid).get();
+        const d = (us && us.exists && us.data()) || {};
+        uiDraft = d.uiDraft || null;
+      } catch (e) {}
+    }
+    uiApply();
+    try { render(); } catch (e) {}
+  }
+  function uiDraftCfg() {
+    if (!uiDraft) uiDraft = uiSanitize(uiActive());
+    return uiSanitize(uiDraft);
+  }
+  function uiTouch() {
+    uiApply();
+    try { render(); } catch (e) {}
+    uiSaveDraft();
+  }
+  function uiSaveDraft() {
+    if (!isRootAdmin() || !fbDb || !authUser) return;
+    clearTimeout(uiSaveTimer);
+    uiSaveTimer = setTimeout(() => {
+      try {
+        fbDb.collection('users').doc(authUser.uid).set({ uiDraft: uiSanitize(uiDraft) }, { merge: true })
+          .catch(e => { uiNote = t('uiSaveFailed'); try { render(); } catch (err) {} });
+      } catch (e) { uiNote = t('uiSaveFailed'); }
+    }, 600);
+  }
+  function uiMove(list, id, dir) {
+    if (!isRootAdmin()) return;
+    const cfg = uiDraftCfg(), key = list === 'nav' ? 'navOrder' : 'cardsOrder';
+    const arr = cfg[key], i = arr.indexOf(id);
+    if (i < 0) return;
+    const j = dir === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= arr.length) return;
+    arr.splice(i, 1); arr.splice(j, 0, id);
+    uiDraft = cfg; uiTouch();
+  }
+  function uiToggle(list, id) {
+    if (!isRootAdmin()) return;
+    const cfg = uiDraftCfg(), key = list === 'nav' ? 'navHidden' : 'cardsHidden';
+    const locked = list === 'nav' ? UI_NAV_LOCKED : UI_CARD_LOCKED;
+    if (locked.indexOf(id) >= 0) return;
+    const i = cfg[key].indexOf(id);
+    if (i >= 0) cfg[key].splice(i, 1); else cfg[key].push(id);
+    uiDraft = cfg; uiTouch();
+  }
+  function uiSet(key, id) {
+    if (!isRootAdmin()) return;
+    const cfg = uiDraftCfg();
+    cfg[key] = id; uiDraft = cfg; uiTouch();
+  }
+  async function uiPublish() {
+    if (!isRootAdmin() || uiBusy) return;
+    const cfg = uiSanitize(uiDraft || uiPublished || uiDefaults());
+    uiBusy = true; uiNote = '';
+    try {
+      await fbDb.collection('config').doc('ui').set(Object.assign({}, cfg, {
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: normEmail(authUser && authUser.email)
+      }), { merge: true });
+      uiPublished = cfg; uiDraft = cfg; uiNote = t('uiPublished');
+    } catch (e) {
+      uiNote = t('uiPublishFailed');
+      try { console.warn('[ui] publish', e && (e.code || e.message)); } catch (err) {}
+    }
+    uiBusy = false; uiApply(); render();
+  }
+  async function uiReset() {
+    if (!isRootAdmin() || uiBusy) return;
+    if (!window.confirm(t('uiResetConfirm'))) return;
+    const cfg = uiDefaults();
+    uiBusy = true; uiNote = '';
+    try {
+      await fbDb.collection('config').doc('ui').set(Object.assign({}, cfg, {
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: normEmail(authUser && authUser.email)
+      }), { merge: true });
+      uiPublished = cfg;
+      try { await fbDb.collection('users').doc(authUser.uid).set({ uiDraft: firebase.firestore.FieldValue.delete() }, { merge: true }); } catch (e) {}
+      uiDraft = null; uiNote = t('uiResetDone');
+    } catch (e) {
+      uiNote = t('uiResetFailed');
+      try { console.warn('[ui] reset', e && (e.code || e.message)); } catch (err) {}
+    }
+    uiBusy = false; uiApply(); render();
   }
   // ---------- event wiring for the new UI ----------
   async function fxAction(b) {
@@ -4054,8 +4414,16 @@ function ttAgeValue(v){
     else if (a === 'ask-close') { askOpen = false; askNote = ''; askHalt(); render(); }
     else if (a === 'ask-clear') { askClear(); render(); }
     else if (a === 'admin-tab') { const tb = adminTabOf(b.dataset.tab); if (tb !== adminTab) { adminTab = tb; adminRows = []; adminTotal = 0; adminErr = ''; adminNote = ''; if (adminTried[tb]) { void adminLoad(tb); } else { render(); } } }
+    else if (a === 'admin-back') { closeAdminPage(); }
     else if (a === 'admin-refresh') { void adminLoad(adminTab); }
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
+    else if (a === 'ui-move') { uiMove(b.dataset.list, b.dataset.id, b.dataset.dir); }
+    else if (a === 'ui-toggle') { uiToggle(b.dataset.list, b.dataset.id); }
+    else if (a === 'ui-accent') { uiSet('accent', b.dataset.id); }
+    else if (a === 'ui-radius') { uiSet('radius', b.dataset.id); }
+    else if (a === 'ui-density') { uiSet('density', b.dataset.id); }
+    else if (a === 'ui-publish') { void uiPublish(); }
+    else if (a === 'ui-reset') { void uiReset(); }
     else if (a === 'ask-mic') startAskDictation();
     else if (a === 'ask-speak') askSpeakAnswer(Number(b.dataset.idx));
     else if (a === 'plan-clear') { if (window.confirm(t('planClearConfirm'))) { state.studyPlan = null; planEditing = false; persist(); render(); } }
@@ -4071,7 +4439,7 @@ function ttAgeValue(v){
   }
   // ---------- v83: double tap on the logo is a quiet door to the admin panel ----------
   // للأدمن بس (الأساسي أو اللي في admins). لأي حد تاني: مفيش أي حاجة بتحصل خالص.
-  let adminDoorAt = 0, logoTapAt = 0, logoTapX = 0, logoTapY = 0;
+  let adminDoorAt = 0, logoTapAt = 0, logoTapX = 0, logoTapY = 0, adminReturnView = '';
   function adminDoorBlocked() {
     try {
       if (document.getElementById('fx-modal')) return true;
@@ -4081,6 +4449,21 @@ function ttAgeValue(v){
     } catch (e) { return true; }
     return false;
   }
+  function openAdminPage() {
+    if (!isAdmin()) return;
+    if (activeView !== 'admin') adminReturnView = (activeView && uiViewAllowed(activeView)) ? activeView : 'focus';
+    if (activeView === 'admin' && document.querySelector('[data-admin-panel]')) { window.scrollTo(0, 0); return; }
+    activeView = 'admin';
+    render();
+    window.scrollTo(0, 0);
+  }
+  function closeAdminPage() {
+    const back = (adminReturnView && adminReturnView !== 'admin' && uiViewAllowed(adminReturnView)) ? adminReturnView : 'focus';
+    adminReturnView = '';
+    activeView = back;
+    render();
+    window.scrollTo(0, 0);
+  }
   function openAdminDoor() {
     const now = Date.now();
     if (now - adminDoorAt < 600) return;
@@ -4088,12 +4471,7 @@ function ttAgeValue(v){
     // فحص محلي بحت: مفيش قراءة ولا رسم ولا رسالة قبل ما نتأكد إنه أدمن
     if (!isAdmin()) return;
     if (adminDoorBlocked()) return;
-    if (activeView !== 'settings') goToView('settings', VIEW_ORDER.indexOf('settings') > VIEW_ORDER.indexOf(activeView) ? 'next' : 'prev');
-    else if (!document.querySelector('[data-admin-panel]')) render();
-    const card = document.querySelector('[data-admin-panel]');
-    if (!card) return;
-    try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    catch (e) { try { card.scrollIntoView(); } catch (e2) {} }
+    openAdminPage();
   }
   document.addEventListener('dblclick', event => {
     const logo = event.target && event.target.closest ? event.target.closest('.brand-logo') : null;
@@ -4360,7 +4738,7 @@ function ttAgeValue(v){
   }
   document.addEventListener('touchstart', event => {
     swipeLocked = false; indDragStart = null;
-    if (pageTour || state.settings.perfMode || document.querySelector('.completion-overlay')) { swiping = false; return; }
+    if (pageTour || state.settings.perfMode || activeView === 'admin' || document.querySelector('.completion-overlay')) { swiping = false; return; }
     if (!event.target.closest('main, .main-nav')) { swiping = false; return; }
     if (event.target.closest('input,textarea,select,[data-task-drag],[data-playlist-drag],[data-pl-drag],.range-line,.tt-scroll,.tt-toolbar,.tt-onboard')) { swiping = false; return; }
     swiping = true; swipeX = event.touches[0].clientX; swipeY = event.touches[0].clientY;
