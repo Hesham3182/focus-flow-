@@ -155,6 +155,7 @@
   const CD_DEFAULT = { enabled: false, kind: 'occasion', occasion: 'fitr', date: '', time: '00:00', name: '', position: 'middle', size: 'medium' };
   let planEditing = false, selectedPlaylist = '', playlistRenaming = false;
   let ambienceQueue = null, ambienceQueuePl = null, ambiencePaused = false;
+  let ambInterrupted = false;
   let cardBlob = null, cardUrl = '';
   let userVideos = [], userVideoUrl = '', suggestionBusy = false;
   Object.assign(TEXT.ar, {
@@ -196,9 +197,10 @@
     adminRemove: 'شيل', adminRemoveConfirm: 'أشيل الأدمن ده؟', adminRemoveFailed: 'مش قادر أشيل الأدمن.',
     adminRoot: 'الأدمن الأساسي', adminAddedBy: 'أضافه',
     adminRootOnly: 'إضافة وشيل الأدمنية من حساب الأدمن الأساسي بس.',
-    phoneTitle: 'برجاء إدخال رقم هاتفك', phoneBody: 'الرقم بيساعدنا نتواصل معاك. مش هيظهر لحد في التطبيق.',
+    phoneTitle: 'رقم تليفونك ناقص', phoneBody: 'لازم تحط رقم تليفونك عشان تكمّل. الرقم بيوصلنا عليه، ومش بيظهر لحد في التطبيق.', phoneGateNote: 'من التحديث ده، الرقم مطلوب في كل حساب — مفيش تخطي.',
     phonePlaceholder: '01xxxxxxxxx', phoneSave: 'حفظ', phoneLater: 'بعدين',
     phoneInvalid: 'اكتب رقم موبايل مصري صحيح، مثال 01012345678.', phoneSaved: 'تم حفظ الرقم.',
+    authErrPhoneRequired: 'رقم الموبايل مطلوب عشان تكمّل. اكتبه زي ما هو: 01xxxxxxxxx.', phoneLabel: 'رقم الموبايل', phoneOptional: 'رقم الموبايل (اختياري)', phoneAddTitle: 'ضيف رقمك',
     phoneSaveFailed: 'مش قادر أحفظ الرقم. جرّب تاني.',
     suggestPhoneNeeded: 'حط رقم هاتفك الأول قبل ما تبعت اقتراح. من صفحة الرقم اللي بتظهر بعد تسجيل الدخول.',
     askErrSetup: 'الذكاء الاصطناعي لسه مش متفعّل في المشروع. ده إعداد في Firebase.',
@@ -326,9 +328,10 @@
     adminRemove: 'Remove', adminRemoveConfirm: 'Remove this admin?', adminRemoveFailed: 'Could not remove that admin.',
     adminRoot: 'Root admin', adminAddedBy: 'Added by',
     adminRootOnly: 'Only the root admin can add or remove admins.',
-    phoneTitle: 'Please enter your phone number', phoneBody: 'It helps us reach you. It is not shown to anyone in the app.',
+    phoneTitle: 'Your phone number is missing', phoneBody: 'Add your phone number to continue. We reach you on it, and it is not shown to anyone in the app.', phoneGateNote: 'From this update the number is required on every account. There is no skipping it.',
     phonePlaceholder: '01xxxxxxxxx', phoneSave: 'Save', phoneLater: 'Later',
     phoneInvalid: 'Enter a valid Egyptian mobile number, for example 01012345678.', phoneSaved: 'Number saved.',
+    authErrPhoneRequired: 'A phone number is required to continue. Enter it as 01xxxxxxxxx.', phoneLabel: 'Phone number', phoneOptional: 'Phone number (optional)', phoneAddTitle: 'Add your number',
     phoneSaveFailed: 'Could not save the number. Try again.',
     suggestPhoneNeeded: 'Add your phone number before sending a suggestion. It is on the page shown after sign-in.',
     askErrSetup: 'The AI is not switched on for this project yet. That is a Firebase setting.',
@@ -927,7 +930,7 @@
     if (ok) toast(t('planAiReady'));
   }
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
   function readState() {
     try {
@@ -1323,6 +1326,122 @@ function ttAgeValue(v){
     activeAmbienceTrackId = null;
     state.ambiencePlaying = false; ambiencePaused = false;
   }
+
+  // =====================================================================
+  // v89: ذاكرة الأجواء — إيه اللي كان شغال، وفين وقف
+  // الغلط اللي كان قبل كده: زرار التشغيل في الكارت الكبير كان بيبدأ من أول ملف
+  // في المكتبة مش من اللي هو واقف عليه، وزرار الوقف كان بيمسح المشغل خالص
+  // ويرجّع الصوت من الصفر. دلوقتي: وقفة حقيقية، ورجوع من نفس المكان.
+  // =====================================================================
+  function ambMemKey() {
+    try { const uid = (authUser && authUser.uid) || ''; return 'ff.ambience' + (uid ? '.' + uid : ''); } catch (e) { return 'ff.ambience'; }
+  }
+  function ambMemRead() {
+    try {
+      const raw = localStorage.getItem(ambMemKey());
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return null;
+      return { key: typeof o.key === 'string' ? o.key : '', trackId: typeof o.trackId === 'string' ? o.trackId : '', playlistId: typeof o.playlistId === 'string' ? o.playlistId : '', at: Math.max(0, Number(o.at) || 0) };
+    } catch (e) { return null; }
+  }
+  function ambMemWrite(patch) {
+    try {
+      const cur = ambMemRead() || { key: '', trackId: '', playlistId: '', at: 0 };
+      const next = {
+        key: patch.key !== undefined ? String(patch.key || '') : cur.key,
+        trackId: patch.trackId !== undefined ? String(patch.trackId || '') : cur.trackId,
+        playlistId: patch.playlistId !== undefined ? String(patch.playlistId || '') : cur.playlistId,
+        at: patch.at !== undefined ? Math.max(0, Number(patch.at) || 0) : cur.at
+      };
+      localStorage.setItem(ambMemKey(), JSON.stringify(next));
+    } catch (e) {}
+  }
+  function ambMemNow() { const p = customAudioElement; if (p) ambMemWrite({ at: Number(p.currentTime) || 0 }); }
+  // وقفة حقيقية: المشغل بيفضل موجود ومكانه محفوظ، فالتشغيل بعدها بيكمّل من نفس اللحظة
+  function ambiencePause() {
+    ambInterrupted = false;
+    const p = customAudioElement;
+    if (p && activeAmbienceTrackId) {
+      ambMemWrite({ key: 'custom', trackId: activeAmbienceTrackId, playlistId: ambienceQueuePl || '', at: Number(p.currentTime) || 0 });
+      try { p.pause(); } catch (e) {}
+      state.ambiencePlaying = false; ambiencePaused = true;
+      return;
+    }
+    try { sound.stopAmbience(); } catch (e) {}
+    const key = state.settings.ambience;
+    if (key && key !== 'custom' && key !== 'none') ambMemWrite({ key: key, trackId: '', playlistId: '', at: 0 });
+    state.ambiencePlaying = false; ambiencePaused = false;
+  }
+  function ambienceResumeElement() {
+    const p = customAudioElement;
+    if (!p || !activeAmbienceTrackId) return false;
+    try {
+      const result = p.play();
+      if (result && result.then) result.then(() => { state.ambiencePlaying = true; ambiencePaused = false; render(); }).catch(() => { toast(t('audioPlayError')); });
+      else { state.ambiencePlaying = true; ambiencePaused = false; render(); }
+    } catch (e) { return false; }
+    return true;
+  }
+
+  // ---------- v89: الصوت بتاع حد تاني ----------
+  // لما مكالمة أو تطبيق تاني ياخد الصوت، الأجواء بتسيب مكانها فورًا، ومفيش أي حاجة
+  // بتحاول تشغّلها تاني من ورا ظهره. الرجوع بس لما هو يضغط تشغيل.
+  function ambMark(stateText) {
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = stateText; } catch (e) {}
+  }
+  function ambienceInterrupt() {
+    if (ambInterrupted) return;
+    ambInterrupted = true;
+    const p = customAudioElement;
+    if (p && activeAmbienceTrackId) {
+      ambMemWrite({ key: 'custom', trackId: activeAmbienceTrackId, playlistId: ambienceQueuePl || '', at: Number(p.currentTime) || 0 });
+      try { p.pause(); } catch (e) {}
+    } else {
+      try { sound.stopAmbience(); } catch (e) {}
+    }
+    state.ambiencePlaying = false; ambiencePaused = true;
+    ambMark('paused');
+    try { render(); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      ambMemNow();
+      if (state.ambiencePlaying) ambienceInterrupt();
+    }
+  });
+  async function ambienceResumeSaved() {
+    const mem = ambMemRead();
+    if (mem && mem.key === 'custom' && mem.trackId) {
+      const queue = (mem.playlistId && plTracks(mem.playlistId).length) ? plTracks(mem.playlistId) : null;
+      const list = queue || customAudioPlaylist;
+      if (!list.length) { toast(t('noAudioFile')); return; }
+      let idx = list.findIndex(x => x.id === mem.trackId);
+      if (idx < 0) idx = 0;
+      stopAmbiencePlayback();
+      ambienceQueue = queue; ambienceQueuePl = queue ? mem.playlistId : null;
+      state.settings.ambience = 'custom'; persist();
+      await startAmbienceTrack(idx, mem.at);
+      return;
+    }
+    if (mem && ['rain', 'fire', 'wind', 'noise'].indexOf(mem.key) >= 0) { presetPlay(mem.key); return; }
+    if (state.settings.ambience === 'custom') {
+      if (!customAudioPlaylist.length) { toast(t('noAudioFile')); return; }
+      stopAmbiencePlayback(); ambienceQueue = null; ambienceQueuePl = null;
+      await startAmbienceTrack(0, 0);
+      return;
+    }
+    if (state.settings.ambience === 'none') { toast(t('noAmbience')); return; }
+    presetPlay(state.settings.ambience);
+  }
+  // المسار الوحيد لزرار التشغيل/الوقف في قسم الأجواء
+  async function ambienceToggleSmart() {
+    if (state.settings.silent) { toast(t('silentOn')); return; }
+    if (state.ambiencePlaying) { ambiencePause(); ambMark('paused'); render(); return; }
+    ambInterrupted = false; ambienceSkipCount = 0;
+    if (ambienceResumeElement()) { ambMark('playing'); return; }
+    await ambienceResumeSaved();
+  }
   async function saveSelectedAudio(file, kind = 'custom-audio') {
     if (!fileIsAudio(file)) { toast(t('invalidAudio')); return; }
     try {
@@ -1415,7 +1534,7 @@ function ttAgeValue(v){
     const nextIndex = ambienceQueue ? nextQueueIndex(activeAmbienceTrackId) : nextAmbienceTrackIndex(activeAmbienceTrackId);
     setTimeout(() => { void startAmbienceTrack(nextIndex >= 0 ? nextIndex : 0); }, 300);
   }
-  async function startAmbienceTrack(index) {
+  async function startAmbienceTrack(index, seekTo) {
     const queue = ambienceQueue || customAudioPlaylist;
     if (!queue.length || index < 0 || index >= queue.length) { stopAmbiencePlayback(); render(); return; }
     if (state.settings.silent) { stopAmbiencePlayback(); render(); toast(t('silentOn')); return; }
@@ -1434,28 +1553,56 @@ function ttAgeValue(v){
     player.defaultPlaybackRate = ambRate;
     player.playbackRate = ambRate;
     player.volume = secVol('Amb'); player.muted = state.settings.silent;
+    const resumeAt = Math.max(0, Number(seekTo) || 0);
+    ambMemWrite({ key: 'custom', trackId: track.id, playlistId: ambienceQueuePl || '', at: resumeAt });
     let started = false;
     const kick = () => {
       if (customAudioElement !== player || started) return;
-      try { const result = player.play(); if (result && result.catch) result.catch(() => {}); } catch {}
+      try {
+        const result = player.play();
+        // رفض التشغيل مش معناه إن الملف باظ: معناه إن المتصفح مستني لمسة من المستخدم.
+        // بنسيب المكان وبنستنى هو، بدل ما نعدّي المقطع ونسيب القايمة كلها.
+        if (result && result.catch) result.catch(err => { if (customAudioElement === player) ambienceInterrupt(); });
+      } catch (e) { if (customAudioElement === player) ambienceInterrupt(); }
     };
     // The 'playing' event, not the play() promise, decides that a track really started.
     player.addEventListener('playing', () => {
       if (customAudioElement !== player) return;
       try { player.playbackRate = Number(state.settings.ambSpeed) || 1; } catch {}
-      started = true; ambienceSkipCount = 0;
+      started = true; ambienceSkipCount = 0; ambWatchdogTries = 0; ambInterrupted = false;
       if (!state.ambiencePlaying) { state.ambiencePlaying = true; render(); }
+    });
+    player.addEventListener('pause', () => {
+      if (customAudioElement !== player) return;
+      setTimeout(() => {
+        if (customAudioElement !== player) return;
+        if (!state.ambiencePlaying || ambiencePaused) return;
+        ambienceInterrupt();
+      }, 250);
+    });
+    player.addEventListener('playing', () => { ambMark('playing'); });
+    player.addEventListener('loadedmetadata', () => {
+      if (customAudioElement !== player) return;
+      try { if (resumeAt > 0 && Number.isFinite(player.duration) && resumeAt < player.duration - 0.5) player.currentTime = resumeAt; } catch (e) {}
     });
     player.addEventListener('canplay', kick);
     player.onended = () => {
       if (customAudioElement !== player || activeAmbienceTrackId !== track.id) return;
-      const nextIndex = ambienceQueue ? nextQueueIndex(track.id) : nextAmbienceTrackIndex(track.id);
-      void startAmbienceTrack(nextIndex >= 0 ? nextIndex : 0);
+      const list = ambienceQueue || customAudioPlaylist;
+      const at = list.findIndex(x => x.id === track.id);
+      const next = at < 0 ? 0 : at + 1;
+      if (next < list.length) { ambienceSkipCount = 0; void startAmbienceTrack(next); return; }
+      if (state.settings.ambienceRepeat) { ambienceSkipCount = 0; void startAmbienceTrack(0); return; }
+      // خلصت القايمة فعلًا: وقفة هادية عند الآخر، والمكان بيتسجل
+      state.ambiencePlaying = false; ambiencePaused = true;
+      ambMemWrite({ key: 'custom', trackId: '', playlistId: ambienceQueuePl || '', at: 0 });
+      try { toast(t('ambQueueEnd')); } catch (e) {}
+      render();
     };
     player.onerror = () => { if (customAudioElement === player) advanceAmbienceAfterFailure(); };
     try { player.src = url; player.load(); } catch {}
     kick(); setTimeout(kick, 300); setTimeout(kick, 1200);
-    setTimeout(() => { if (customAudioElement === player && !started) advanceAmbienceAfterFailure(); }, 9000);
+    setTimeout(() => { if (customAudioElement === player && !started) ambienceInterrupt(); }, 9000);
   }
   function nextAmbienceTrackIndex(currentId, playlist = customAudioPlaylist) {
     if (!playlist.length) return -1;
@@ -1465,16 +1612,24 @@ function ttAgeValue(v){
   }
   // Watchdog: if ambience ever falls silent while it should be playing (a stalled or
   // rejected element, a background hiccup), restart it instead of leaving it stopped.
+  let ambWatchdogTries = 0;
   setInterval(() => {
-    if (!state.ambiencePlaying || ambiencePaused || state.settings.silent) return;
+    if (!state.ambiencePlaying || ambiencePaused || state.settings.silent || ambInterrupted) return;
+    if (document.visibilityState === 'hidden') return;
     const player = customAudioElement;
     if (!player || !player.src) return;
+    ambMemNow();
     if (player.ended) {
       const nextIndex = ambienceQueue ? nextQueueIndex(activeAmbienceTrackId) : nextAmbienceTrackIndex(activeAmbienceTrackId);
       void startAmbienceTrack(nextIndex >= 0 ? nextIndex : 0);
       return;
     }
-    if (player.paused) { const result = player.play(); if (result && result.catch) result.catch(() => {}); }
+    if (player.paused) {
+      if (ambWatchdogTries >= 3) { ambienceInterrupt(); return; }
+      ambWatchdogTries++;
+      const result = player.play();
+      if (result && result.catch) result.catch(() => { ambienceInterrupt(); });
+    }
   }, 4000);
   async function toggleAmbience() {
     if (state.ambiencePlaying) { stopAmbiencePlayback(); render(); return; }
@@ -1671,14 +1826,14 @@ function ttAgeValue(v){
     const firstName=String(state.profile.name||'').trim().split(/\s+/)[0]||'';
     const greeting=firstName?(isAr()?`أهلًا يا ${escapeHtml(firstName)} 👋`:`Hey ${escapeHtml(firstName)} 👋`):null;
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
-      ${countdownWidget('top')}<div class="focus-layout"><section class="panel timer-panel" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
+      ${fxCard('focus','cdtop',countdownWidget('top'))}<div class="focus-layout"><section class="panel timer-panel" data-fx-card="focus:timer" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
         <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
         ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body">${renderClockVisual(remaining,progress)}
           <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
-      </section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
-        ${planTodayCard()}${remainingTodayCard()}<div class="quick-stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section></div>
-        <section class="panel scenes-card"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):(state.tasks.length===1?'task':'tasks')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div>${countdownWidget('middle')}<section class="panel study-notes-panel"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>${countdownWidget('bottom')}`;
+      </section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card" data-fx-card="focus:today"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
+        ${fxCard('focus','todayplan',planTodayCard())}${fxCard('focus','rest',remainingTodayCard())}<div class="quick-stats" data-fx-card="focus:stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section></div>
+        <section class="panel scenes-card" data-fx-card="focus:scenes"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):(state.tasks.length===1?'task':'tasks')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div>${fxCard('focus','cdmid',countdownWidget('middle'))}<section class="panel study-notes-panel" data-fx-card="focus:notes"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>${fxCard('focus','cdbottom',countdownWidget('bottom'))}`;
   }
 
   // ===== v63: أسبوعه (دروس + مذاكرة) =====
@@ -2010,7 +2165,7 @@ function ttAgeValue(v){
     </div>`;
     const summary = total ? `<p class="tt-summary">${isAr() ? `خلصت ${ttDigits(doneTotal)} من ${ttDigits(total)} حصة الأسبوع ده` : `${doneTotal} of ${total} done this week`}</p>` : '';
     const emptyCard = empty ? `<div class="tt-onboard"><h3>${isAr() ? 'الجدول فاضي، وده جدولك انت' : 'Your timetable is empty'}</h3><p>${isAr() ? 'ضيف حصصك ودروسك بنفسك، أو استوردها من جوجل كالندر. الجدول مش مربوط بحد تاني، كل حساب ليه جدوله.' : 'Add your own lessons and study slots, or import them from Google Calendar. The timetable belongs to your account only.'}</p><div class="tt-onboard-actions"><button class="solid-button" type="button" data-action="tt-add-open">${icon('plus')}${isAr() ? 'ضيف أول حصة' : 'Add your first slot'}</button><button class="secondary-control" type="button" data-action="tt-import-open">${icon('download')}${isAr() ? 'استورد من جوجل كالندر' : 'Import from Google Calendar'}</button></div></div>` : '';
-    return `${pageHead(t('timetableTitle'), t('timetableDesc'), true)}<section class="panel content-panel tt-panel ${ttEditMode ? 'tt-edit' : ''}"><div class="section-title-row"><div><h2>${t('ttWeekTitle')}</h2><p>${t('ttScrollHint')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${toolbar}${summary}${emptyCard}<div class="tt-scroll"><div class="tt-grid">${cols}</div></div><div class="tt-keyrow"><span class="tt-key tt-key-lesson"><i class="tt-swatch"></i>${t('ttLesson')}</span><span class="tt-key tt-key-study"><i class="tt-swatch"></i>${t('ttStudy')}</span><span class="tt-key tt-key-rev"><i class="tt-swatch"></i>${t('ttRev')}</span><span class="tt-key tt-key-ward"><i class="tt-swatch"></i>${t('ttWard')}</span><span class="tt-key tt-key-alt" title="${t('ttAltLong')}"><i class="tt-swatch"></i>${t('ttAlt')}</span></div>${legend ? `<h3 class="tt-legend-title">${t('ttLegend')}</h3><div class="tt-legend">${legend}</div>` : ''}</section>`;
+    return `${pageHead(t('timetableTitle'), t('timetableDesc'), true)}<section class="panel content-panel tt-panel ${ttEditMode ? 'tt-edit' : ''}" data-fx-card="timetable:week"><div class="section-title-row"><div><h2>${t('ttWeekTitle')}</h2><p>${t('ttScrollHint')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${toolbar}${summary}${emptyCard}<div class="tt-scroll"><div class="tt-grid">${cols}</div></div><div class="tt-keyrow"><span class="tt-key tt-key-lesson"><i class="tt-swatch"></i>${t('ttLesson')}</span><span class="tt-key tt-key-study"><i class="tt-swatch"></i>${t('ttStudy')}</span><span class="tt-key tt-key-rev"><i class="tt-swatch"></i>${t('ttRev')}</span><span class="tt-key tt-key-ward"><i class="tt-swatch"></i>${t('ttWard')}</span><span class="tt-key tt-key-alt" title="${t('ttAltLong')}"><i class="tt-swatch"></i>${t('ttAlt')}</span></div>${legend ? `<h3 class="tt-legend-title">${t('ttLegend')}</h3><div class="tt-legend">${legend}</div>` : ''}</section>`;
   }
   function remainingTodayCard(){
     const day = ttDays()[ttTodayIndex()];
@@ -2036,7 +2191,7 @@ function ttAgeValue(v){
   }
   function renderTasks() {
     const rows = state.tasks.map((task,index)=>`<div class="task-row ${task.done?'done':''}" data-task-id="${escapeHtml(task.id)}" style="--task-index:${Math.min(index,12)}"><button class="task-check ${task.done?'done':''}" type="button" data-action="toggle-task" data-id="${escapeHtml(task.id)}" aria-label="${task.done?t('undoTask'):t('markTaskDone')}" aria-pressed="${task.done}">${task.done?icon('check'):''}</button><div class="task-copy"><strong class="${task.done?'is-done':''}">${escapeHtml(task.title)}</strong><div class="task-meta"><i class="priority ${escapeHtml(task.priority||'low')}"></i><span>${subjectName(task.subject)}</span><span>·</span><span>${task.done?t('completed'):t(task.priority||'low')}</span></div></div><div class="task-row-actions"><button class="task-drag-handle" type="button" data-task-drag="${escapeHtml(task.id)}" aria-label="${t('dragTask')}" title="${t('dragTask')}">${icon('grip')}</button><button class="delete-task" type="button" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
-    return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}${renderPlanPanel()}<section class="panel content-panel"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':(state.tasks.filter(x=>!x.done).length===1?'task remaining':'tasks remaining')}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
+    return `${pageHead(t('tasksTitle'),t('tasksDesc'),false)}${fxCard('tasks','plan',renderPlanPanel())}<section class="panel content-panel" data-fx-card="tasks:tasks"><div class="section-title-row"><div><h2>${t('tasksTitle')}</h2><p>${state.tasks.filter(x=>!x.done).length} ${isAr()?'مهام متبقية':(state.tasks.filter(x=>!x.done).length===1?'task remaining':'tasks remaining')}</p></div><span class="card-icon">${icon('list')}</span></div><form class="task-form" data-form="add-task"><input class="field" name="title" maxlength="120" required placeholder="${t('taskPlaceholder')}" aria-label="${t('taskPlaceholder')}"/><div class="subject-field-wrap"><select class="select-field" name="subject" aria-label="${t('subject')}">${subjectOptions()}</select><button class="subject-manage-button" type="button" data-action="manage-subjects" aria-label="${t('manageSubjects')}" title="${t('manageSubjects')}">${icon('settings')}</button></div><select class="select-field" name="priority" aria-label="${t('priority')}"><option value="low">${t('low')}</option><option value="medium">${t('medium')}</option><option value="high">${t('high')}</option></select><button class="solid-button" type="submit">${icon('plus')}${t('addTask')}</button></form><div class="task-list">${rows||`<div class="empty-state">${t('noTaskList')}</div>`}</div></section>`;
   }
   function renderSubjectManager() {
     if (!subjectsModalOpen) return '';
@@ -2055,7 +2210,7 @@ function ttAgeValue(v){
     const grouped={}; for(const item of state.sessions) grouped[item.weekday]=(grouped[item.weekday]||0)+item.minutes;
     const best=Object.entries(grouped).sort((a,b)=>b[1]-a[1])[0], weekdayNames=isAr()?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     const rows=state.sessions.slice(0,12).map(item=>`<div class="history-row"><div class="history-left"><div class="history-symbol">${icon('timer')}</div><div class="history-copy"><strong>${subjectName(item.subject)} · ${t('focusSession')}</strong><span>${fmtMinutes(item.minutes)} · ${fmtDate(item.date,{month:'short',day:'numeric',year:'numeric'})}</span></div></div><span class="history-time">${fmtClock(item.completedAt)}</span></div>`).join('');
-    return `${pageHead(t('insightsTitle'),t('insightsDesc'),false)}<div class="summary-grid"><section class="panel summary-card"><div class="stat-top">${t('totalFocus')}${icon('timer')}</div><div class="stat-value">${fmtMinutes(total)}</div></section><section class="panel summary-card"><div class="stat-top">${t('completedSessions')}${icon('check')}</div><div class="stat-value">${state.sessions.length}</div></section><section class="panel summary-card"><div class="stat-top">${t('streak')}${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section><section class="panel summary-card"><div class="stat-top">${t('average')}${icon('chart')}</div><div class="stat-value">${fmtMinutes(average)}</div></section></div><div class="insights-grid"><section class="panel chart-card"><div class="card-title">${t('thisWeek')}</div><div class="card-subtitle">${isAr()?'إجمالي الوقت: ':'Total: '}${fmtMinutes(week.reduce((sum,day)=>sum+day.minutes,0))}</div><div class="chart">${week.map(day=>`<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar ${day.today?'today':''}" style="height:${Math.max(day.minutes?7:3,day.minutes/max*100)}%" title="${fmtMinutes(day.minutes)}"></div></div><span>${day.day}</span></div>`).join('')}</div></section><section class="panel streak-card"><div class="card-title">${t('bestDay')}</div><div class="streak-number">${best?escapeHtml(weekdayNames[best[0]]):'—'}</div><div class="streak-note">${best?fmtMinutes(best[1]):t('noHistory')}</div></section></div>${renderReportPanel()}<section class="panel history-card"><div class="section-title-row"><div><h2>${t('history')}</h2><p>${state.sessions.length} ${t('completedSessions')}</p></div></div>${rows||`<div class="empty-state">${t('noHistory')}</div>`}</section>`;
+    return `${pageHead(t('insightsTitle'),t('insightsDesc'),false)}<div class="summary-grid" data-fx-card="insights:summary"><section class="panel summary-card"><div class="stat-top">${t('totalFocus')}${icon('timer')}</div><div class="stat-value">${fmtMinutes(total)}</div></section><section class="panel summary-card"><div class="stat-top">${t('completedSessions')}${icon('check')}</div><div class="stat-value">${state.sessions.length}</div></section><section class="panel summary-card"><div class="stat-top">${t('streak')}${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section><section class="panel summary-card"><div class="stat-top">${t('average')}${icon('chart')}</div><div class="stat-value">${fmtMinutes(average)}</div></section></div><div class="insights-grid" data-fx-card="insights:charts"><section class="panel chart-card"><div class="card-title">${t('thisWeek')}</div><div class="card-subtitle">${isAr()?'إجمالي الوقت: ':'Total: '}${fmtMinutes(week.reduce((sum,day)=>sum+day.minutes,0))}</div><div class="chart">${week.map(day=>`<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar ${day.today?'today':''}" style="height:${Math.max(day.minutes?7:3,day.minutes/max*100)}%" title="${fmtMinutes(day.minutes)}"></div></div><span>${day.day}</span></div>`).join('')}</div></section><section class="panel streak-card"><div class="card-title">${t('bestDay')}</div><div class="streak-number">${best?escapeHtml(weekdayNames[best[0]]):'—'}</div><div class="streak-note">${best?fmtMinutes(best[1]):t('noHistory')}</div></section></div>${fxCard('insights','report',renderReportPanel())}<section class="panel history-card" data-fx-card="insights:history"><div class="section-title-row"><div><h2>${t('history')}</h2><p>${state.sessions.length} ${t('completedSessions')}</p></div></div>${rows||`<div class="empty-state">${t('noHistory')}</div>`}</section>`;
   }
   function settingRow(label,note,control) { return `<div class="setting-row"><div><div class="setting-name">${label}</div>${note?`<div class="setting-note">${note}</div>`:''}</div>${control}</div>`; }
   function renderSettings() {
@@ -2063,25 +2218,27 @@ function ttAgeValue(v){
     const duration = (key, label, max) => `<div class="duration-control"><label for="setting-${key}">${label}</label><input id="setting-${key}" class="field" data-duration="${key}" type="number" min="1" max="${max}" value="${s[key]}" inputmode="numeric"/></div>`;
     const scenes = SCENES.filter(scene => scene !== 'custom' || state.settings.customScene).map(scene => `<button class="scene-option ${s.scene === scene ? 'active' : ''}" type="button" data-action="scene" data-scene="${scene}">${SCENE_NAME[s.lang][scene]}</button>`).join('');
     const ageText = state.profile.dob ? ageFromDob(state.profile.dob) : String(state.profile.age || '');
-    const accountCard = `<section class="panel settings-card account-card">
+    const accountCard = `<section class="panel settings-card account-card" data-fx-card="settings:account">
       <div class="settings-heading"><span>${icon('user')}${t('myAccount')}</span><div class="card-subtitle">${t('myAccountDesc')}</div></div>
       ${profileEditing ? `<form class="account-edit-form" data-form="edit-profile">
         <label class="tt-field"><span>${t('yourName')}</span><input class="field" name="name" maxlength="60" value="${escapeHtml(state.profile.name || '')}" aria-label="${t('yourName')}" autocomplete="name"/></label>
         <label class="tt-field"><span>${t('yourEmail')}</span><input class="field" name="email" type="email" dir="ltr" maxlength="120" value="${escapeHtml(state.profile.email || '')}" aria-label="${t('yourEmail')}" autocomplete="email"/></label>
+        <label class="tt-field"><span>${t('phoneLabel')}</span><input class="field" name="phone" type="tel" inputmode="tel" maxlength="20" value="${escapeHtml(state.profile.phone || '')}" aria-label="${t('phoneLabel')}" autocomplete="tel" dir="ltr" placeholder="${t('phonePlaceholder')}"/></label>
         <label class="tt-field"><span>${isAr() ? 'تاريخ الميلاد' : 'Date of birth'}</span><input class="field" name="dob" type="date" value="${escapeHtml(state.profile.dob || '')}" max="${new Date().toISOString().slice(0,10)}" aria-label="${isAr() ? 'تاريخ الميلاد' : 'Date of birth'}"/></label>
         <div class="settings-actions"><button class="solid-button" type="submit">${icon('check')}${isAr() ? 'حفظ' : 'Save'}</button><button class="text-button" type="button" data-action="edit-profile">${t('close')}</button></div>
       </form>` : `<div class="account-row"><span>${t('yourName')}</span><strong>${escapeHtml(state.profile.name || '—')}</strong></div>
       <div class="account-row"><span>${t('yourEmail')}</span><strong dir="ltr">${escapeHtml(state.profile.email || '—')}</strong></div>
+      <div class="account-row"><span>${t('phoneLabel')}</span><strong dir="ltr">${escapeHtml(state.profile.phone || (isAr() ? 'مش متسجل' : 'not set'))}</strong></div>
       <div class="account-row"><span>${isAr() ? 'العمر' : 'Age'}</span><strong>${ageText ? escapeHtml(String(ageText)) : '—'}</strong></div>
       <button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${icon('settings')}${isAr() ? 'تعديل البيانات' : 'Edit details'}</button>`}
     </section>`;
-    const timerCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>`;
-    const appearanceCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
-    const soundCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span><div class="card-subtitle">${t('silentNote')}</div></div>${settingRow(t('silentMode'),' ',`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-note" style="margin:10px 0 4px">${t('mixerNote')}</div>${volSlider('App',t('volApp'))}${volSlider('Salawat',t('volSalawat'))}${volSlider('Prayer',t('volPrayer'))}</section>`;
-    const shareCard = `<section class="panel settings-card share-card"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
-    const dataCard = `<section class="panel settings-card"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
-    const bottomCard = `<section class="panel settings-card danger-zone-card settings-bottom"><div class="settings-heading"><span>${icon('trash')}${t('dangerZone')}</span><div class="card-subtitle">${t('dangerZoneDesc')}</div></div><div class="settings-actions settings-bottom-actions"><button class="solid-button signout-button" type="button" data-auth="signout">${icon('user')}${t('signOut')}</button><button class="solid-button danger-button delete-account-button" type="button" data-action="delete-account">${icon('trash')}${t('deleteAccount')}</button></div></section>`;
-    const cards = { account: accountCard, timer: timerCard, appearance: appearanceCard, countdown: renderCountdownSettings(), sound: soundCard, alerts: renderAlertSettings(), share: shareCard, suggestions: renderSuggestionCard(), data: dataCard, bottom: bottomCard };
+    const timerCard = `<section class="panel settings-card" data-fx-card="settings:timer"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>`;
+    const appearanceCard = `<section class="panel settings-card" data-fx-card="settings:appearance"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
+    const soundCard = `<section class="panel settings-card" data-fx-card="settings:sound"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span><div class="card-subtitle">${t('silentNote')}</div></div>${settingRow(t('silentMode'),' ',`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-note" style="margin:10px 0 4px">${t('mixerNote')}</div>${volSlider('App',t('volApp'))}${volSlider('Salawat',t('volSalawat'))}${volSlider('Prayer',t('volPrayer'))}</section>`;
+    const shareCard = `<section class="panel settings-card share-card" data-fx-card="settings:share"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
+    const dataCard = `<section class="panel settings-card" data-fx-card="settings:data"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
+    const bottomCard = `<section class="panel settings-card danger-zone-card settings-bottom" data-fx-card="settings:bottom"><div class="settings-heading"><span>${icon('trash')}${t('dangerZone')}</span><div class="card-subtitle">${t('dangerZoneDesc')}</div></div><div class="settings-actions settings-bottom-actions"><button class="solid-button signout-button" type="button" data-auth="signout">${icon('user')}${t('signOut')}</button><button class="solid-button danger-button delete-account-button" type="button" data-action="delete-account">${icon('trash')}${t('deleteAccount')}</button></div></section>`;
+    const cards = { account: accountCard, timer: timerCard, appearance: appearanceCard, countdown: fxCard('settings', 'countdown', renderCountdownSettings()), sound: soundCard, alerts: fxCard('settings', 'alerts', renderAlertSettings()), share: shareCard, suggestions: fxCard('settings', 'suggestions', renderSuggestionCard()), data: dataCard, bottom: bottomCard };
     return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${uiCardList(cards)}</div>`;
   }
   function renderAlertSettings() {
@@ -2165,9 +2322,9 @@ function ttAgeValue(v){
       <div class="pc-caption">${countdown.tomorrow ? (isAr() ? 'غدًا إن شاء الله' : 'tomorrow') : (isAr() ? 'باقي على الأذان' : 'until the adhan')}</div>
     </section>` : '';
     return `${pageHead(t('muslimCorner'),t('muslimCornerDesc'),false)}
-      ${countdownCard}
-      <div class="prayer-date-grid"><section class="panel prayer-date-card"><span>${t('gregorianDate')}</span><strong>${gregorian}</strong></section><section class="panel prayer-date-card"><span>${t('hijriDate')}</span><strong>${hijri}</strong></section></div>
-      <section class="panel prayer-panel"><div class="section-title-row"><div><h2>${t('prayerTimes')}</h2><p>${t('prayerLocation')}: ${escapeHtml(loc.name||loc.city||t('useLocation'))}</p></div><button class="solid-button prayer-refresh" type="button" data-action="prayer-refresh">${icon('reset')}${t('refreshPrayerTimes')}</button></div>
+      ${fxCard('muslim','countdown',countdownCard)}
+      <div class="prayer-date-grid" data-fx-card="muslim:dates"><section class="panel prayer-date-card"><span>${t('gregorianDate')}</span><strong>${gregorian}</strong></section><section class="panel prayer-date-card"><span>${t('hijriDate')}</span><strong>${hijri}</strong></section></div>
+      <section class="panel prayer-panel" data-fx-card="muslim:prayers"><div class="section-title-row"><div><h2>${t('prayerTimes')}</h2><p>${t('prayerLocation')}: ${escapeHtml(loc.name||loc.city||t('useLocation'))}</p></div><button class="solid-button prayer-refresh" type="button" data-action="prayer-refresh">${icon('reset')}${t('refreshPrayerTimes')}</button></div>
         <form class="prayer-location-form" data-form="prayer-city"><input class="field" name="city" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.city:'')}" placeholder="${t('cityPlaceholder')}" aria-label="${t('cityPlaceholder')}" required/><input class="field" name="country" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.country:'')}" placeholder="${t('countryPlaceholder')}" aria-label="${t('countryPlaceholder')}" required/><button class="solid-button" type="submit">${t('refreshPrayerTimes')}</button><button class="secondary-control location-button" type="button" data-action="use-location" title="${t('useLocation')}" aria-label="${t('useLocation')}">${icon('focus')}</button></form>
         ${settingRow(t('autoPrayerLocation'),t('autoPrayerLocationNote'),`<input class="switch" data-setting="autoPrayerLocation" type="checkbox" ${state.settings.autoPrayerLocation?'checked':''} aria-label="${t('autoPrayerLocation')}"/>`)}
         <div class="prayer-method-row"><span class="setting-name">${t('prayerMethod')}</span><select class="select-field compact-select" data-setting="prayerMethod">${methodOptions}</select></div>
@@ -2175,8 +2332,8 @@ function ttAgeValue(v){
         <div class="prayer-next">${upcoming?`${t('nextPrayer')}: <strong>${t(upcoming.label)} · ${formatPrayerTime(upcoming.time)}${upcoming.tomorrow?(isAr()?' غدًا':' tomorrow'):''}</strong>`:''}</div>
         <p class="prayer-note">${prayerFetchBusy?t('loadingPrayerTimes'):prayerLoadError?t('prayerTimesUnavailable'):t('prayerCalcNote')} ${t('prayerOfflineNote')}</p>
       </section>
-      <section class="panel prayer-approach-panel"><div class="settings-heading"><span>${icon('timer')}${t('prayerApproachTitle')}</span><div class="card-subtitle">${t('prayerApproachDesc')}</div></div><div class="prayer-approach-grid">${approachRows}</div>${settingRow(t('prayerApproachSound'),' ',`<input class="switch" data-setting="prayerApproachSound" type="checkbox" ${state.settings.prayerApproachSound?'checked':''} aria-label="${t('prayerApproachSound')}"/>`)}<button class="secondary-control prayer-preview" type="button" data-action="prayer-approach-test">${icon('play')}${t('prayerApproachTest')}</button></section>
-      <div class="muslim-settings-grid"><section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('adhanTitle')}</span><div class="card-subtitle">${t('adhanNote')}</div></div>
+      <section class="panel prayer-approach-panel" data-fx-card="muslim:approach"><div class="settings-heading"><span>${icon('timer')}${t('prayerApproachTitle')}</span><div class="card-subtitle">${t('prayerApproachDesc')}</div></div><div class="prayer-approach-grid">${approachRows}</div>${settingRow(t('prayerApproachSound'),' ',`<input class="switch" data-setting="prayerApproachSound" type="checkbox" ${state.settings.prayerApproachSound?'checked':''} aria-label="${t('prayerApproachSound')}"/>`)}<button class="secondary-control prayer-preview" type="button" data-action="prayer-approach-test">${icon('play')}${t('prayerApproachTest')}</button></section>
+      <div class="muslim-settings-grid" data-fx-card="muslim:audio"><section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('adhanTitle')}</span><div class="card-subtitle">${t('adhanNote')}</div></div>
         ${settingRow(t('adhanEnabled'),t('adhanNote'),`<input class="switch" data-setting="adhanEnabled" type="checkbox" ${state.settings.adhanEnabled?'checked':''} aria-label="${t('adhanEnabled')}"/>`)}
         <div class="custom-audio-row effect-audio-row"><input class="audio-file-input" id="effect-adhan-file" data-effect-audio="adhan" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('adhanAudio')}"/><div class="custom-audio-copy"><strong>${audioName}</strong><span>${audioNote}</span></div><div class="custom-audio-actions"><button class="solid-button" type="button" data-action="choose-effect" data-effect="adhan">${icon('plus')}${t('replaceAdhan')}</button>${audioRecord?`<button class="delete-task" type="button" data-action="remove-effect" data-effect="adhan" aria-label="${t('removeAudio')}" title="${t('removeAudio')}">${icon('trash')}</button>`:''}</div></div>
         <button class="secondary-control prayer-preview" type="button" data-action="adhan-preview">${icon(adhanIsPlaying?'pause':'play')}${adhanIsPlaying?t('stopAdhan'):t('adhanPreview')}</button>
@@ -2242,6 +2399,8 @@ function ttAgeValue(v){
   }
   function fmtDob(dob){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||'');return m?`${m[3]}/${m[2]}/${m[1]}`:'';}
   function readProfileForm(data){
+    const phoneRaw=phoneNormalize(String(data.get('phone')||''));
+    if(phoneRaw && !phoneValid(phoneRaw)){toast(t('phoneInvalid'));return null;}
     const name=String(data.get('name')||'').trim();
     const dob=String(data.get('dob')||'').trim();
     const email=String(data.get('email')||'').trim();
@@ -2250,7 +2409,7 @@ function ttAgeValue(v){
     const age=ageFromDob(dob);
     if(!age||Number(age)<5||Number(age)>120){toast(isAr()?'اكتب تاريخ ميلادك':'Add your date of birth');return null;}
     if(!validEmail(email)){toast(isAr()?'اكتب بريد إلكتروني صحيح':'Add a valid email');return null;}
-    return {name:name.slice(0,60),dob:dob.slice(0,10),age:age,email:email.slice(0,120)};
+    return {name:name.slice(0,60),dob:dob.slice(0,10),age:age,email:email.slice(0,120),phone:phoneRaw};
   }
   function reportSignup(profile){
     if(!SIGNUP_WEBHOOK)return;
@@ -2299,9 +2458,9 @@ function ttAgeValue(v){
     const ageOptions = AGE_RANGES.map(a=>`<option value="${a}">${ageRangeLabel(a)}</option>`).join('');
     if(authView==='loading')return authCard(`<h2>FOCUS FLOW</h2><p>${t('authLoading')}</p>`);
     if(authView==='offline')return authCard(`<h2>${t('authOfflineTitle')}</h2><p>${t('authOfflineBody')}</p><div class="welcome-actions"><button class="solid-button" type="button" data-auth="reload">${t('authTryAgain')}</button></div>`);
-    if(authView==='signup')return authCard(`<h2>${t('authSignupTitle')}</h2><p>${t('authSignupBody')}</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="${t('authNameLabel')}" aria-label="${t('authNameLabel')}" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/><p ${AUTH_NOTE}>${t('authSignupNote')}</p><div class="pw-field"><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="${t('authPasswordNewPh')}" aria-label="${t('authPasswordLabel')}" autocomplete="new-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="${t('authShowPassword')}" aria-pressed="false">${icon('eye')}</button></div><select class="select-field" name="ageRange" required aria-label="${t('authAgeLabel')}"><option value="" disabled selected>${t('authAgeLabel')}</option>${ageOptions}</select>${AUTH_ERR}<button class="solid-button" type="submit">${t('authCreateAccount')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">${t('authHaveAccount')}</button></div>`);
+    if(authView==='signup')return authCard(`<h2>${t('authSignupTitle')}</h2><p>${t('authSignupBody')}</p><form class="welcome-form" data-form="auth-signup"><input class="field" name="name" maxlength="60" required placeholder="${t('authNameLabel')}" aria-label="${t('authNameLabel')}" autocomplete="name"/><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/><input class="field" name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="${t('phonePlaceholder')}" aria-label="${t('phoneLabel')}" autocomplete="tel" dir="ltr"/><p ${AUTH_NOTE}>${t('phoneBody')}</p><p ${AUTH_NOTE}>${t('authSignupNote')}</p><div class="pw-field"><input class="field" name="password" type="password" minlength="6" maxlength="100" required placeholder="${t('authPasswordNewPh')}" aria-label="${t('authPasswordLabel')}" autocomplete="new-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="${t('authShowPassword')}" aria-pressed="false">${icon('eye')}</button></div><select class="select-field" name="ageRange" required aria-label="${t('authAgeLabel')}"><option value="" disabled selected>${t('authAgeLabel')}</option>${ageOptions}</select>${AUTH_ERR}<button class="solid-button" type="submit">${t('authCreateAccount')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">${t('authHaveAccount')}</button></div>`);
     if(authView==='reset')return authCard(`<h2>${t('authResetTitle')}</h2><p>${t('authResetBody')}</p><form class="welcome-form" data-form="auth-reset"><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">${t('authSendLink')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-signin">${t('authBackToSignin')}</button></div>`);
-    if(authView==='phone')return authCard(`<h2>${t('phoneTitle')}</h2><p>${t('phoneBody')}</p><form class="welcome-form" data-form="profile-phone"><input class="field" name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="${t('phonePlaceholder')}" aria-label="${t('phonePlaceholder')}" autocomplete="tel" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">${t('phoneSave')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="skip-phone">${t('phoneLater')}</button></div>`);
+    if(authView==='phone')return authCard(`<h2>${t('phoneTitle')}</h2><p>${t('phoneBody')}</p><form class="welcome-form" data-form="profile-phone" data-mandatory="1"><input class="field" name="phone" type="tel" inputmode="tel" maxlength="20" required placeholder="${t('phonePlaceholder')}" aria-label="${t('phonePlaceholder')}" autocomplete="tel" dir="ltr"/>${AUTH_ERR}<button class="solid-button" type="submit">${t('phoneSave')}</button></form><p ${AUTH_NOTE}>${t('phoneGateNote')}</p>`);
     if(authView==='verify')return authCard(`<h2>${t('authVerifyTitle')}</h2><p>${t('authVerifyBody')}</p><p ${AUTH_NOTE} dir="ltr">${escapeHtml(authUser&&authUser.email||'')}</p><p ${AUTH_NOTE}>${t('authVerifySpam')}</p>${AUTH_ERR}<div class="welcome-actions"><button class="solid-button" type="button" data-auth="verified">${t('authVerifiedBtn')}</button><button class="text-button" type="button" data-auth="resend">${t('authResend')}</button><button class="text-button" type="button" data-auth="signout">${t('authUseOtherEmail')}</button></div>`);
     return authCard(`<h2>${t('authSigninTitle')}</h2><p>${t('authSigninBody')}</p><form class="welcome-form" data-form="auth-signin"><input class="field" name="email" type="email" maxlength="120" required placeholder="${t('authEmailLabel')}" aria-label="${t('authEmailLabel')}" autocomplete="email" dir="ltr"/><div class="pw-field"><input class="field" name="password" type="password" required placeholder="${t('authPasswordLabel')}" aria-label="${t('authPasswordLabel')}" autocomplete="current-password" dir="ltr"/><button class="pw-toggle" type="button" data-pw-toggle aria-label="${t('authShowPassword')}" aria-pressed="false">${icon('eye')}</button></div>${AUTH_ERR}<button class="solid-button" type="submit">${t('authSignin')}</button></form><div class="welcome-actions"><button class="text-button" type="button" data-auth="go-reset">${t('authForgot')}</button><button class="text-button" type="button" data-auth="go-signup">${t('authNoAccount')}</button></div>`);
   }
@@ -2518,6 +2677,9 @@ function ttAgeValue(v){
         const name=String(data.get('name')||'').trim().replace(/\s+/g,' '),password=String(data.get('password')||''),ageRange=String(data.get('ageRange')||'');
         if(!validFullName(name)){authMsg(t('authErrFullName'));return;}
         if(!validEmail(email)){authMsg(t('authErrEmail'));return;}
+        const phone=phoneNormalize(String(data.get('phone')||''));
+        if(!phone){authMsg(t('authErrPhoneRequired'));return;}
+        if(!phoneValid(phone)){authMsg(t('phoneInvalid'));return;}
         if(password.length<6){authMsg(t('authErrWeakPassword'));return;}
         if(!AGE_RANGES.includes(ageRange)){authMsg(t('authErrAge'));return;}
         setBusy(form,true);
@@ -2527,9 +2689,9 @@ function ttAgeValue(v){
         authUser=cred.user;
         try{await cred.user.updateProfile({displayName:name.slice(0,60)});}catch(e){}
         try{await cred.user.sendEmailVerification();}catch(e){}
-        state.profile.age=ageRange;persist();
-        try{fbDb.collection('users').doc(cred.user.uid).set({name:name.slice(0,60),email:cred.user.email,ageRange,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>lsSet('ff.pendingAge','')).catch(e=>console.warn(e));}catch(e){console.warn(e);}
-        void saveDirectory(cred.user, { name: name.slice(0, 60), email: cred.user.email, ageRange: ageRange, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        state.profile.age=ageRange;state.profile.phone=phone;persist();
+        try{fbDb.collection('users').doc(cred.user.uid).set({name:name.slice(0,60),email:cred.user.email,ageRange,phone:phone,phoneUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>lsSet('ff.pendingAge','')).catch(e=>console.warn(e));}catch(e){console.warn(e);}
+        void saveDirectory(cred.user, { name: name.slice(0, 60), email: cred.user.email, ageRange: ageRange, phone: phone, phoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         setBusy(form,false);
         setAuthView('verify');
       }else if(kind==='auth-signin'){
@@ -2555,7 +2717,7 @@ function ttAgeValue(v){
   async function authClick(btn){
     const a=btn.dataset.auth;
     if(a==='go-signin')setAuthView('signin');
-    else if(a==='skip-phone'){try{lsSet('ff.phoneSkip.'+String((authUser&&authUser.uid)||''),'1');}catch(e){}authView='app';authForce=true;render();}
+    else if(a==='skip-phone'){/* v89: الرقم بقى شرط دخول، مفيش تخطي */}
     else if(a==='go-signup')setAuthView('signup');
     else if(a==='go-reset')setAuthView('reset');
     else if(a==='reload')location.reload();
@@ -3127,6 +3289,8 @@ function ttAgeValue(v){
     setupMiniTimer();
     afterAskRender();
     afterAdminRender();
+    fxLayoutApply();
+    fxTimerApply();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
   }
@@ -3189,6 +3353,8 @@ function ttAgeValue(v){
   function volSlider(sec,label){const v=Math.round((Number.isFinite(Number(state.settings['vol'+sec]))?clamp(Number(state.settings['vol'+sec]),0,1):1)*100);return `<div class="setting-row"><div class="setting-name">${label}</div><div class="range-line"><input data-vol-sec="${sec}" type="range" min="0" max="100" step="1" value="${v}" aria-label="${label}"/><span class="range-value" data-vol-value="${sec}">${v}%</span></div></div>`;}
   // ---- short previews while dragging a volume slider ----
   let previewPlayer=null,previewTimer=null,previewStopTimer=null,previewLast=0,previewAmb=false,previewSilentToast=0;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ambMemNow(); });
+  window.addEventListener('pagehide', () => { ambMemNow(); });
   function stopPreview(){clearTimeout(previewStopTimer);if(previewPlayer){try{previewPlayer.pause();}catch{}previewPlayer=null;}if(previewAmb){previewAmb=false;if(!state.ambiencePlaying)sound.stopAmbience();}}
   function playPreview(sec){
     stopPreview();
@@ -3453,7 +3619,7 @@ function ttAgeValue(v){
   }
   function plIsActive(id) { return ambienceQueuePl === id && !!customAudioElement; }
   function togglePlaylistPlay(id) {
-    if (plIsActive(id) && state.ambiencePlaying) { customAudioElement.pause(); state.ambiencePlaying = false; ambiencePaused = true; render(); return; }
+    if (plIsActive(id) && state.ambiencePlaying) { ambMemWrite({ key: 'custom', trackId: activeAmbienceTrackId || '', playlistId: ambienceQueuePl || '', at: Number(customAudioElement.currentTime) || 0 }); customAudioElement.pause(); state.ambiencePlaying = false; ambiencePaused = true; render(); return; }
     if (plIsActive(id) && ambiencePaused) { customAudioElement.play().then(() => { state.ambiencePlaying = true; ambiencePaused = false; render(); }).catch(() => { toast(t('audioPlayError')); }); return; }
     void playPlaylist(id);
   }
@@ -3478,7 +3644,9 @@ function ttAgeValue(v){
     persist(); render();
   }
   function presetPlay(key) {
+    ambInterrupted = false; ambienceSkipCount = 0;
     stopAmbiencePlayback(); ambienceQueue = null; ambienceQueuePl = null;
+    ambMemWrite({ key: key, trackId: '', playlistId: '', at: 0 });
     state.settings.ambience = key;
     if (key !== 'none') { if (state.settings.silent) toast(t('silentOn')); else state.ambiencePlaying = sound.startAmbience(key); }
     persist(); render();
@@ -3511,13 +3679,13 @@ function ttAgeValue(v){
     const value = dur ? Math.round((cur / dur) * 1000) : 0;
     const speed = Number(state.settings.ambSpeed) || 1;
     const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
-    return `<div class="amb-hero-controls">
+    return `<div class="amb-hero-player">
       <div class="seek-row">
         <span class="seek-time" data-amb-elapsed>${ambSeekTime(cur)}</span>
         <input class="seek" type="range" min="0" max="1000" step="1" value="${value}" style="--seek-fill:${value / 10}%" data-amb-seek ${has ? '' : 'disabled'} aria-label="${t('ambSeek')}"/>
-        <span class="seek-time" data-amb-total>${dur ? ambSeekTime(dur) : '--:--'}</span>
+        <span class="seek-time" data-amb-total>${ambSeekTime(dur)}</span>
       </div>
-      <div class="speed-row"><span class="speed-label">${t('ambSpeed')}</span><div class="speed-chips">${speeds.map(v => `<button type="button" class="speed-chip ${Math.abs(speed - v) < 0.001 ? 'active' : ''}" data-action="amb-speed" data-speed="${v}" aria-pressed="${Math.abs(speed - v) < 0.001}">${v}×</button>`).join('')}</div></div>
+      <div class="amb-secondary"><button class="repeat-chip ${state.settings.ambienceRepeat ? 'is-on' : ''}" type="button" data-action="amb-repeat" aria-pressed="${!!state.settings.ambienceRepeat}" title="${t('ambienceRepeat')}">${icon('skip')}<span>${t('ambRepeatShort')}</span></button><span class="amb-sep" aria-hidden="true"></span><span class="speed-label">${t('ambSpeed')}</span><div class="speed-chips" dir="rtl">${speeds.map(v => `<button type="button" class="speed-chip ${Math.abs(speed - v) < 0.001 ? 'active' : ''}" data-action="amb-speed" data-speed="${v}" aria-pressed="${Math.abs(speed - v) < 0.001}">${v}×</button>`).join('')}</div></div>
     </div>`;
   }
   setInterval(() => {
@@ -3535,7 +3703,7 @@ function ttAgeValue(v){
       if (elapsed) elapsed.textContent = ambSeekTime(cur);
     }
     const total = document.querySelector('[data-amb-total]');
-    if (total) total.textContent = dur ? ambSeekTime(dur) : '--:--';
+    if (total) total.textContent = ambSeekTime(dur);
   }, 500);
   // ---------- v74: step through the sounds from the card itself ----------
   function ambStepList(){ return (ambienceQueue && ambienceQueue.length) ? ambienceQueue : customAudioPlaylist; }
@@ -3646,17 +3814,19 @@ function ttAgeValue(v){
     const activeTrack = customAudioElement && activeAmbienceTrackId ? customAudioPlaylist.find(item => item.id === activeAmbienceTrackId) : null;
     const presetName = { rain: t('rainSound'), fire: t('fireSound'), wind: t('windSound'), noise: t('noiseSound') }[state.settings.ambience] || t('noAmbience');
     const name = yt ? (yt.title || (isAr() ? 'يوتيوب' : 'YouTube')) : (activeTrack ? (activeTrack.name || t('playlistTrack')) : presetName);
-    const status = yt ? (isAr() ? 'من يوتيوب' : 'From YouTube') : (playing ? t('ambHeroPlaying') : t('ambHeroIdle'));
+    const status = yt ? (isAr() ? 'من يوتيوب' : 'From YouTube') : (playing ? t('ambStatePlaying') : t('ambStatePaused'));
+    const hint = (!playing && !yt && !activeTrack && state.settings.ambience === 'none') ? t('ambPickHint') : '';
     const canStep = yt ? (state.ytVideos || []).length > 1 : (((ambienceQueue && ambienceQueue.length) ? ambienceQueue.length : customAudioPlaylist.length) > 1);
     return `<section class="panel amb-hero" data-kind="${kind}" data-playing="${playing ? '1' : '0'}">
       <div class="amb-hero-main">
         <div class="amb-hero-art"><span class="amb-hero-halo" aria-hidden="true"></span>${ambienceArtSvg(kind)}</div>
-        <div class="amb-hero-copy"><div class="amb-hero-eyebrow">${t('ambHeroNow')}</div><div class="amb-hero-name">${escapeHtml(name)}</div><div class="amb-hero-status"><span class="amb-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>${status}</span></div></div>
-        <div class="amb-hero-controls">
+        <div class="amb-hero-copy"><div class="amb-hero-eyebrow">${t('ambHeroNow')}</div><div class="amb-hero-name">${escapeHtml(name)}</div><div class="amb-hero-status"><span class="amb-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="amb-state-pill">${status}</span></div></div>
+        <div class="amb-transport">
           <button class="amb-step amb-step-prev" type="button" data-action="${yt ? 'yt-prev' : 'amb-prev'}" ${canStep ? '' : 'disabled'} aria-label="${isAr() ? 'الصوت اللي قبله' : 'Previous sound'}" title="${isAr() ? 'الصوت اللي قبله' : 'Previous sound'}">${icon('arrow')}</button>
           <button class="amb-hero-play" type="button" data-action="${yt ? 'yt-toggle' : 'ambience-toggle'}" aria-label="${playing ? t('stopAmbience') : t('playAmbience')}">${icon(playing ? 'pause' : 'play')}</button>
           <button class="amb-step amb-step-next" type="button" data-action="${yt ? 'yt-next' : 'amb-next'}" ${canStep ? '' : 'disabled'} aria-label="${isAr() ? 'الصوت اللي بعده' : 'Next sound'}" title="${isAr() ? 'الصوت اللي بعده' : 'Next sound'}">${icon('arrow')}</button>
         </div>
+        ${hint ? `<p class="amb-hint">${hint}</p>` : ''}
       </div>
       ${yt ? `<div class="yt-stage" id="yt-stage"><div id="yt-player-host"></div></div>` : ''}
       ${ambienceControls()}
@@ -3704,7 +3874,7 @@ function ttAgeValue(v){
         : `<div class="pl-title"><h2>${fxEsc(cur.name)}</h2><div class="pl-title-actions"><button class="text-button" type="button" data-fx="pl-rename">${t('plRename')}</button><button class="text-button pl-del" type="button" data-fx="pl-delete">${t('plDelete')}</button></div></div>`;
       panel = `<section class="panel content-panel pl-panel">${head}<div class="pl-controls"><button class="primary-control pl-main" type="button" data-fx="pl-play" data-id="${fxEsc(cur.id)}">${icon(playing ? 'pause' : 'play')}<span>${playing ? t('plPause') : t('plPlay')}</span></button><button class="secondary-control" type="button" data-fx="pl-skip" data-id="${fxEsc(cur.id)}" aria-label="${t('plSkip')}" title="${t('plSkip')}">${icon('skip')}</button><button class="secondary-control ${state.settings.shuffle ? 'on' : ''}" type="button" data-fx="shuffle" aria-pressed="${!!state.settings.shuffle}" aria-label="${t('plShuffle')}" title="${t('plShuffle')}">${icon('shuffle')}</button></div>${settingRow(t('plAutoplay'), t('plAutoplayNote'), `<input class="switch" data-fx-auto="${fxEsc(cur.id)}" type="checkbox" ${state.autoPlaylist === cur.id ? 'checked' : ''} aria-label="${t('plAutoplay')}"/>`)}<div class="playlist-track-list pl-tracks">${rows || `<div class="playlist-empty">${customAudioPlaylist.length || list.length ? t('plEmpty') : t('plMissingHere')}</div>`}</div><div class="pl-add"><button class="solid-button" type="button" data-fx="pl-add-files">${icon('plus')}${t('plAddFiles')}</button><input class="audio-file-input" id="pl-audio-file" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('plAddFiles')}"/></div>${libRow}<p class="pl-note">${t('plLocalNote')}</p></section>`;
     }
-    return `${pageHead(t('musicTitle'), t('musicDesc'), false)}${ambienceHero()}<section class="panel content-panel pl-list-panel"><div class="section-title-row"><div><h2>${t('plNew')}</h2></div><span class="card-icon">${icon('music')}</span></div><form class="pl-create" data-form="pl-create"><input class="field" name="plname" maxlength="30" required placeholder="${t('plNamePh')}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${icon('plus')}${t('plCreate')}</button></form><div class="pl-chips">${chips || `<div class="playlist-empty">${t('plNone')}</div>`}</div></section>${panel}${ytCard}${libraryCard}${videoCard}${sleepCardHtml()}<section class="panel content-panel pl-presets"><div class="section-title-row"><div><h2>${t('plPresets')}</h2></div><span class="card-icon">${icon('sound')}</span></div><div class="color-scenes">${presetBtns}</div><div class="setting-row"><div class="setting-name">${t('volumeMaster')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${state.settings.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(state.settings.volume * 200)}%</span></div></div>${volSlider('Amb',t('volAmb'))}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying ? 'pause' : 'play')}${state.ambiencePlaying ? t('stopAmbience') : t('playAmbience')}</button></div></section>`;
+    return `${pageHead(t('musicTitle'), t('musicDesc'), false)}${fxCard('ambience','hero',ambienceHero())}<section class="panel content-panel pl-list-panel" data-fx-card="ambience:playlists"><div class="section-title-row"><div><h2>${t('plNew')}</h2></div><span class="card-icon">${icon('music')}</span></div><form class="pl-create" data-form="pl-create"><input class="field" name="plname" maxlength="30" required placeholder="${t('plNamePh')}" aria-label="${t('plNamePh')}"/><button class="solid-button" type="submit">${icon('plus')}${t('plCreate')}</button></form><div class="pl-chips">${chips || `<div class="playlist-empty">${t('plNone')}</div>`}</div></section>${fxCard('ambience','playlist',panel)}${fxCard('ambience','yt',ytCard)}${fxCard('ambience','library',libraryCard)}${fxCard('ambience','videos',videoCard)}${fxCard('ambience','sleep',sleepCardHtml())}<section class="panel content-panel pl-presets" data-fx-card="ambience:presets"><div class="section-title-row"><div><h2>${t('plPresets')}</h2></div><span class="card-icon">${icon('sound')}</span></div><div class="color-scenes">${presetBtns}</div><div class="setting-row"><div class="setting-name">${t('volumeMaster')}</div><div class="range-line"><input data-setting="volume" type="range" min="0" max="0.5" step="0.01" value="${state.settings.volume}" aria-label="${t('volume')}"/><span class="range-value" id="volume-value">${Math.round(state.settings.volume * 200)}%</span></div></div>${volSlider('Amb',t('volAmb'))}<div class="setting-row"><div class="setting-name">${t('ambience')}</div><button class="solid-button" type="button" data-action="ambience-toggle">${icon(state.ambiencePlaying ? 'pause' : 'play')}${state.ambiencePlaying ? t('stopAmbience') : t('playAmbience')}</button></div></section>`;
   }
 
   // ---------- study plan ----------
@@ -4055,7 +4225,7 @@ function ttAgeValue(v){
     let vidDragging = false;
     const syncVidSeek = () => {
       const dur = Number.isFinite(v.duration) ? v.duration : 0;
-      vidTotal.textContent = dur ? ambSeekTime(dur) : '--:--';
+      vidTotal.textContent = ambSeekTime(dur);
       vidSeek.disabled = !dur;
       if (!vidDragging) { vidSeek.value = String(dur ? Math.round((v.currentTime / dur) * 1000) : 0); vidElapsed.textContent = ambSeekTime(v.currentTime); }
       vidSeek.style.setProperty('--seek-fill', (Number(vidSeek.value) / 10) + '%');
@@ -4351,9 +4521,17 @@ function ttAgeValue(v){
       const d = (snap && snap.exists && snap.data && snap.data()) || {};
       const ph = phoneNormalize(d.phone);
       if (ph) { state.profile.phone = ph; persist(); }
-      // بعد "بعدين" مبنرجعش نسأله كل مرة على نفس الجهاز؛ شرط الاقتراح لسه شغال
-      const skipped = String(lsGet('ff.phoneSkip.' + String((user && user.uid) || '')) || '') === '1';
-      if (!phoneOf() && authView === 'app' && !skipped) { authView = 'phone'; authForce = true; render(); }
+      if (!phoneOf()) {
+        // لو الرقم متسجل في directory بس (زي اللي اتضاف من لوحة الأدمن) بناخده من هناك
+        try {
+          const ds = await fbDb.collection('directory').doc(user.uid).get();
+          const dd = (ds && ds.exists && ds.data && ds.data()) || {};
+          const dp = phoneNormalize(dd.phone);
+          if (dp) { state.profile.phone = dp; persist(); }
+        } catch (e) {}
+      }
+      // v89: الرقم شرط دخول لكل حساب، حتى حساب المالك. مفيش تخطي ومفيش تذكير "مرة واحدة".
+      if (!phoneOf()) { if (authView !== 'phone') { authView = 'phone'; authForce = true; render(); } }
       else if (phoneOf() && authView === 'phone') { authView = 'app'; authForce = true; render(); }
     } catch (e) { /* offline: keep whatever we already have */ }
   }
@@ -4733,13 +4911,20 @@ function ttAgeValue(v){
   }
   function uiRowHtml(list, id, label, locked) {
     const cfg = uiCfg || uiDefaults();
-    const hidden = (list === 'nav' ? cfg.navHidden : cfg.cardsHidden).indexOf(id) >= 0;
-    return '<div class="ui-row' + (hidden ? ' is-off' : '') + '" data-ui-id="' + fxEsc(id) + '" data-ui-list="' + fxEsc(list) + '">'
+    const isPage = list.indexOf('p:') === 0;
+    const page = isPage ? list.slice(2) : '';
+    const model = isPage ? uiPageModel(page) : null;
+    const hidden = isPage ? model.hidden.indexOf(id) >= 0 : (list === 'nav' ? cfg.navHidden : cfg.cardsHidden).indexOf(id) >= 0;
+    const w = isPage ? (model.width[id] === 'half' ? 'half' : 'full') : '';
+    return '<div class="ui-row' + (hidden ? ' is-off' : '') + (isPage ? ' is-card' : '') + '" data-ui-id="' + fxEsc(id) + '" data-ui-list="' + fxEsc(list) + '">'
       + (locked
         ? '<span class="ui-row-grip is-locked" aria-hidden="true">' + icon('grip') + '</span>'
         : '<button class="ui-row-grip" type="button" data-fx="ui-grip" data-list="' + fxEsc(list) + '" data-id="' + fxEsc(id) + '" aria-label="' + t('uiDrag') + '" title="' + t('uiDrag') + '">' + icon('grip') + '</button>')
       + '<span class="ui-row-name">' + fxEsc(label) + '</span>'
       + '<div class="ui-row-ctl">'
+      + (isPage
+        ? '<span class="ui-w"><button class="ui-w-btn' + (w === 'full' ? ' is-on' : '') + '" type="button" data-fx="ui-width" data-page="' + page + '" data-id="' + fxEsc(id) + '" data-w="full" aria-pressed="' + (w === 'full' ? 'true' : 'false') + '">' + t('uiWidthFull') + '</button><button class="ui-w-btn' + (w === 'half' ? ' is-on' : '') + '" type="button" data-fx="ui-width" data-page="' + page + '" data-id="' + fxEsc(id) + '" data-w="half" aria-pressed="' + (w === 'half' ? 'true' : 'false') + '">' + t('uiWidthHalf') + '</button></span>'
+        : '')
       + (locked
         ? '<span class="admin-tag is-root">' + t('uiLocked') + '</span>'
         : '<input class="switch ui-switch" type="checkbox" data-fx="ui-toggle" data-list="' + list + '" data-id="' + id + '"' + (hidden ? '' : ' checked') + ' aria-label="' + fxEsc(label) + '"/>')
@@ -4812,11 +4997,13 @@ function ttAgeValue(v){
     return '<div class="ui-panel">'
       + status
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiSections') + '</strong><p>' + t('uiSectionsDesc') + '</p></div><div class="ui-list" data-ui-list="nav">' + navRows + '</div><div class="admin-foot">' + t('uiLockedNote') + '</div></div>'
-      + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCards') + '</strong><p>' + t('uiCardsDesc') + '</p></div><div class="ui-list" data-ui-list="cards">' + cardRows + '</div></div>'
+      // v89: كروت الإعدادات بقت جوه قسم الصفحات (صفحة «الإعدادات»)، فمفيش قايمة مكررة
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiAccent') + '</strong><p>' + t('uiAccentDesc') + '</p></div>' + uiSwatchHtml() + '</div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiLogo') + '</strong><p>' + t('uiLogoDesc') + '</p></div>' + uiLogoHtml() + '</div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiCorners') + '</strong><p>' + t('uiCornersDesc') + '</p></div>' + uiSegHtml('radius', UI_RADII, cfg.radius, uiCornerLabel) + '</div>'
       + '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiDensity') + '</strong><p>' + t('uiDensityDesc') + '</p></div>' + uiSegHtml('density', UI_DENSITIES, cfg.density, uiDensityLabel) + '</div>'
+      + uiPagesHtml()
+      + uiTimerBlockHtml()
       + '<div class="ui-actions"><button class="solid-button ui-publish-btn" type="button" data-fx="ui-publish">' + icon('check') + t('uiPublish') + '</button><button class="text-button ui-reset-btn" type="button" data-fx="ui-reset">' + t('uiReset') + '</button></div>'
       + (uiNote ? '<div class="admin-note">' + fxEsc(uiNote) + '</div>' : '')
       + '<div class="admin-foot">' + t('uiDesc') + '</div>'
@@ -4896,7 +5083,7 @@ function ttAgeValue(v){
     return './icon-192.png';
   }
   function uiDefaults() {
-    return { navOrder: UI_NAV_IDS.slice(), navHidden: [], cardsOrder: UI_CARD_IDS.slice(), cardsHidden: [], accent: 'gold', radius: 'round', density: 'comfortable', logo: '' };
+    return { navOrder: UI_NAV_IDS.slice(), navHidden: [], cardsOrder: UI_CARD_IDS.slice(), cardsHidden: [], accent: 'gold', radius: 'round', density: 'comfortable', logo: '', layout: uiLayoutDefaults(), timerSize: 'normal', timerPos: 'side', timerDual: false, timer2Minutes: 10 };
   }
   function uiOrderList(list, ids) {
     const out = [];
@@ -4921,7 +5108,12 @@ function ttAgeValue(v){
       accent: pick(src.accent, UI_ACCENTS),
       radius: pick(src.radius, UI_RADII),
       density: pick(src.density, UI_DENSITIES),
-      logo: uiLogoClean(src.logo)
+      logo: uiLogoClean(src.logo),
+      layout: uiLayoutClean(src.layout),
+      timerSize: src.timerSize === 'small' || src.timerSize === 'large' ? src.timerSize : 'normal',
+      timerPos: UI_TIMER_POS.some(p => p.id === src.timerPos) ? src.timerPos : 'side',
+      timerDual: src.timerDual === true,
+      timer2Minutes: Math.round(clamp(Number(src.timer2Minutes) || 10, 1, 180))
     };
   }
   function uiActive() { return uiSanitize((isRootAdmin() && uiDraft) ? uiDraft : uiPublished); }
@@ -5023,11 +5215,32 @@ function ttAgeValue(v){
   }
   function uiToggle(list, id) {
     if (!isRootAdmin()) return;
+    if (list.indexOf('p:') === 0) {
+      const page = list.slice(2), base = UI_PAGE_CARD_IDS[page] || [];
+      if (base.indexOf(id) < 0) return;
+      const cfg = uiDraftCfg();
+      const target = page === 'settings' ? cfg.cardsHidden : cfg.layout[page].hidden;
+      const i = target.indexOf(id);
+      if (i >= 0) target.splice(i, 1);
+      else if (target.length < base.length - 1) target.push(id);   // آخر كارت مينفعش يتشال
+      else return;
+      uiDraft = cfg; uiTouch();
+      return;
+    }
     const cfg = uiDraftCfg(), key = list === 'nav' ? 'navHidden' : 'cardsHidden';
     const locked = list === 'nav' ? UI_NAV_LOCKED : UI_CARD_LOCKED;
     if (locked.indexOf(id) >= 0) return;
     const i = cfg[key].indexOf(id);
     if (i >= 0) cfg[key].splice(i, 1); else cfg[key].push(id);
+    uiDraft = cfg; uiTouch();
+  }
+  function uiSetWidth(page, id, w) {
+    if (!isRootAdmin() || UI_PAGE_IDS.indexOf(page) < 0) return;
+    const base = UI_PAGE_CARD_IDS[page] || [];
+    if (base.indexOf(id) < 0) return;
+    const cfg = uiDraftCfg();
+    if (!cfg.layout || !cfg.layout[page] || !cfg.layout[page].width) cfg.layout = uiLayoutClean(cfg.layout);
+    cfg.layout[page].width[id] = w === 'half' ? 'half' : 'full';
     uiDraft = cfg; uiTouch();
   }
   function uiSet(key, id) {
@@ -5123,6 +5336,10 @@ function ttAgeValue(v){
     else if (a === 'admin-back') { closeAdminPage(); }
     else if (a === 'admin-refresh') { void adminLoad(adminTab); }
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
+    else if (a === 'ui-page') { if (UI_PAGE_IDS.indexOf(b.dataset.page) >= 0 && uiPageSel !== b.dataset.page) { uiPageSel = b.dataset.page; render(); } }
+    else if (a === 'ui-width') { uiSetWidth(b.dataset.page, b.dataset.id, b.dataset.w); }
+    else if (a === 'ui-size') { uiSet('timerSize', b.dataset.id); }
+    else if (a === 'ui-pos') { uiSet('timerPos', b.dataset.id); }
     else if (a === 'ui-move') { uiMove(b.dataset.list, b.dataset.id, b.dataset.dir); }
     else if (a === 'ui-toggle') { uiToggle(b.dataset.list, b.dataset.id); }
     else if (a === 'ui-accent') { uiSet('accent', b.dataset.id); }
@@ -5217,6 +5434,305 @@ function ttAgeValue(v){
     void fxAction(b);
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.getElementById('fx-modal')) closeFxModal(); });
+  // v89: شاشة الرقم مقفولة — مفيش Escape ولا ضغط برّه يخرج منها
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && authGateActive() && authView === 'phone') { event.preventDefault(); event.stopPropagation(); } }, true);
+
+
+  Object.assign(TEXT.ar, {
+    ambRepeatShort: 'تكرار', ambQueueEnd: 'خلصت القايمة. دوس تشغيل تاني، أو شغّل التكرار عشان تلف من الأول.',
+    uiPages: 'الصفحات', uiPagesDesc: 'اختار صفحة، وبعدين رتّب كروتها بالسحب، وشيل اللي مش عايزه، وخلي الكارت نص العرض عشان اتنين يقفوا جنب بعض.',
+    uiHalfNote: 'الكارت اللي تخليه «نص» بينزل جنب اللي بعده، واللي «كامل» بياخد السطر لوحده.',
+    uiPageFocus: 'الرئيسية', uiPageTasks: 'المهام', uiPageTimetable: 'الجدول', uiPageInsights: 'الإحصائيات', uiPageAmbience: 'الأجواء', uiPageMuslim: 'المسلم', uiPageSettings: 'الإعدادات',
+    uiWidthFull: 'كامل', uiWidthHalf: 'نص',
+    uiTimerLayout: 'المؤقت', uiTimerLayoutDesc: 'شكل المؤقت ومكانه، ومؤقت تاني لو عايز.',
+    uiTimerSize: 'الحجم', uiTimerSizeSmall: 'صغير', uiTimerSizeNormal: 'عادي', uiTimerSizeLarge: 'كبير',
+    uiTimerPos: 'المكان', uiTimerPosSide: 'على الجنب', uiTimerPosTop: 'فوق', uiTimerPosCenter: 'في النص',
+    uiTimerPosHidden: 'مخفي', uiTimerPosOther: 'أو', uiPosTl: 'فوق يمين', uiPosTc: 'فوق في النص', uiPosTr: 'فوق شمال', uiPosCl: 'وسط يمين', uiPosCc: 'في النص', uiPosCr: 'وسط شمال', uiPosBl: 'تحت يمين', uiPosBc: 'تحت في النص', uiPosBr: 'تحت شمال',
+    ambStatePlaying: 'شغّال', ambStatePaused: 'متوقف', ambPickHint: 'اختار صوت من تحت وابدأ', ambHiddenNote: 'المؤقت مخفي. الجلسة شغالة عادي، وأول ما ترجّعه هيرجع زي ما هو.',
+    uiTimerDual: 'مؤقت تاني', uiTimerDualNote: 'المؤقت التاني مستقل: بشغله وأوقفه لوحده. المدة بتتحفظ، والعد بيبدأ من الأول لو قفلت التطبيق.',
+    uiTimer2Minutes: 'دقايق', fxTimer2Title: 'المؤقت التاني', fxTimer2Done: 'المؤقت التاني خلص.',
+    uiCardCdTop: 'العداد فوق', uiCardCdMid: 'العداد في الوسط', uiCardCdBottom: 'العداد تحت',
+    uiCardToday: 'هدف اليوم', uiCardTodayPlan: 'خطة النهاردة', uiCardRest: 'الباقي من اليوم', uiCardStats: 'أرقام سريعة', uiCardScenes: 'الأجواء', uiCardNotes: 'ملاحظات المذاكرة', uiCardTimer: 'المؤقت',
+    uiCardPlan: 'خطة اليوم', uiCardTasks: 'قائمة المهام', uiCardWeek: 'الأسبوع',
+    uiCardSummary: 'الملخص', uiCardCharts: 'الرسم البياني', uiCardReport: 'التقرير', uiCardHistory: 'السجل',
+    uiCardHero: 'الكارت الكبير', uiCardPlaylists: 'قوايم التشغيل', uiCardPlaylist: 'القايمة المفتوحة', uiCardYt: 'يوتيوب', uiCardLibrary: 'مكتبة الأصوات', uiCardVideos: 'الفيديوهات', uiCardSleep: 'مؤقت النوم', uiCardPresets: 'الأجواء الجاهزة',
+    uiCardDates: 'التاريخ', uiCardPrayers: 'مواعيد الصلاة', uiCardApproach: 'تنبيه قبل الصلاة', uiCardAudio: 'الأذان والصلاة على النبي'
+  });
+  Object.assign(TEXT.en, {
+    ambRepeatShort: 'Repeat', ambQueueEnd: 'The list finished. Press play again, or turn repeat on to go round from the start.',
+    uiPages: 'Pages', uiPagesDesc: 'Pick a page, then drag its cards into order, hide what you do not need, and set a card to half width so two sit side by side.',
+    uiHalfNote: 'A half-width card sits next to the one after it. A full-width card takes its own row.',
+    uiPageFocus: 'Home', uiPageTasks: 'Tasks', uiPageTimetable: 'Timetable', uiPageInsights: 'Insights', uiPageAmbience: 'Atmospheres', uiPageMuslim: 'Muslim', uiPageSettings: 'Settings',
+    uiWidthFull: 'Full', uiWidthHalf: 'Half',
+    uiTimerLayout: 'The timer', uiTimerLayoutDesc: 'The size and place of the timer, and a second timer if you want one.',
+    uiTimerSize: 'Size', uiTimerSizeSmall: 'Small', uiTimerSizeNormal: 'Normal', uiTimerSizeLarge: 'Large',
+    uiTimerPos: 'Place', uiTimerPosSide: 'At the side', uiTimerPosTop: 'On top', uiTimerPosCenter: 'Centred',
+    uiTimerPosHidden: 'Hidden', uiTimerPosOther: 'or', uiPosTl: 'Top right', uiPosTc: 'Top centre', uiPosTr: 'Top left', uiPosCl: 'Middle right', uiPosCc: 'Centre', uiPosCr: 'Middle left', uiPosBl: 'Bottom right', uiPosBc: 'Bottom centre', uiPosBr: 'Bottom left',
+    ambStatePlaying: 'Playing', ambStatePaused: 'Paused', ambPickHint: 'Pick a sound below and start', ambHiddenNote: 'The timer is hidden. The session keeps running, and it comes back exactly as it was.',
+    uiTimerDual: 'Second timer', uiTimerDualNote: 'The second timer is independent: its own start and stop. Its length is saved; the count restarts when the app closes.',
+    uiTimer2Minutes: 'minutes', fxTimer2Title: 'Second timer', fxTimer2Done: 'The second timer finished.',
+    uiCardCdTop: 'Countdown on top', uiCardCdMid: 'Countdown in the middle', uiCardCdBottom: 'Countdown at the bottom',
+    uiCardToday: 'Today goal', uiCardTodayPlan: 'Today plan', uiCardRest: 'Left today', uiCardStats: 'Quick numbers', uiCardScenes: 'Scenes', uiCardNotes: 'Study notes', uiCardTimer: 'Timer',
+    uiCardPlan: 'Today plan', uiCardTasks: 'Task list', uiCardWeek: 'The week',
+    uiCardSummary: 'Summary', uiCardCharts: 'Chart', uiCardReport: 'Report', uiCardHistory: 'History',
+    uiCardHero: 'The big card', uiCardPlaylists: 'Playlists', uiCardPlaylist: 'Open playlist', uiCardYt: 'YouTube', uiCardLibrary: 'Sound library', uiCardVideos: 'Videos', uiCardSleep: 'Sleep timer', uiCardPresets: 'Ready atmospheres',
+    uiCardDates: 'Dates', uiCardPrayers: 'Prayer times', uiCardApproach: 'Before-prayer alert', uiCardAudio: 'Adhan and salawat'
+  });
+
+  // =====================================================================
+  // v89: كل كارت في كل صفحة — ترتيبه، إظهاره، وعرضه (كامل أو نص)
+  // + حجم المؤقت ومكانه + مؤقت تاني
+  // الموديل كله في config/ui زي باقي إعدادات الشكل، وبيتحفظ في المسودة الأول
+  // =====================================================================
+  const UI_PAGE_IDS = ['focus', 'tasks', 'timetable', 'insights', 'ambience', 'muslim', 'settings'];
+  const UI_PAGE_CARD_IDS = {
+    focus: ['cdtop', 'timer', 'today', 'todayplan', 'rest', 'stats', 'scenes', 'notes', 'cdmid', 'cdbottom'],
+    tasks: ['plan', 'tasks'],
+    timetable: ['week'],
+    insights: ['summary', 'charts', 'report', 'history'],
+    ambience: ['hero', 'playlists', 'playlist', 'yt', 'library', 'videos', 'sleep', 'presets'],
+    muslim: ['countdown', 'dates', 'prayers', 'approach', 'audio'],
+    settings: ['account', 'timer', 'appearance', 'countdown', 'sound', 'alerts', 'share', 'suggestions', 'data', 'bottom']
+  };
+  // إعدادات الصفحة زي ما هي دلوقتي: كروت الإعدادات اتنين في السطر
+  const UI_WIDTH_DEFAULT = {
+    settings: { account: 'half', timer: 'half', appearance: 'half', countdown: 'half', sound: 'half', alerts: 'half', share: 'half', suggestions: 'half', data: 'half', bottom: 'full' }
+  };
+  const UI_TIMER_SIZES = [{ id: 'small' }, { id: 'normal' }, { id: 'large' }];
+  const UI_TIMER_POS = [{ id: 'side' }, { id: 'tl' }, { id: 'tc' }, { id: 'tr' }, { id: 'cl' }, { id: 'cc' }, { id: 'cr' }, { id: 'bl' }, { id: 'bc' }, { id: 'br' }, { id: 'hidden' }];
+  let uiPageSel = 'focus';
+  function uiPageName(page) {
+    return page === 'focus' ? t('uiPageFocus') : page === 'tasks' ? t('uiPageTasks') : page === 'timetable' ? t('uiPageTimetable')
+      : page === 'insights' ? t('uiPageInsights') : page === 'ambience' ? t('uiPageAmbience') : page === 'muslim' ? t('uiPageMuslim') : t('uiPageSettings');
+  }
+  function uiCardName(page, id) {
+    const key = 'uiCard' + id.charAt(0).toUpperCase() + id.slice(1);
+    if (id === 'timer' && page === 'focus') return t('uiCardTimer');
+    const own = t(key);
+    return own && own !== key ? own : id;
+  }
+  function uiLayoutDefaults() {
+    const out = {};
+    UI_PAGE_IDS.forEach(page => {
+      const width = {};
+      UI_PAGE_CARD_IDS[page].forEach(id => { width[id] = (UI_WIDTH_DEFAULT[page] && UI_WIDTH_DEFAULT[page][id] === 'half') ? 'half' : 'full'; });
+      out[page] = { order: UI_PAGE_CARD_IDS[page].slice(), hidden: [], width: width };
+    });
+    return out;
+  }
+  function uiLayoutClean(raw) {
+    const d = uiLayoutDefaults(), src = (raw && typeof raw === 'object') ? raw : {}, out = {};
+    UI_PAGE_IDS.forEach(page => {
+      const base = UI_PAGE_CARD_IDS[page];
+      const p = (src[page] && typeof src[page] === 'object') ? src[page] : {};
+      const order = uiOrderList(p.order, base);
+      let hidden = uiHiddenList(p.hidden, base, page === 'settings' ? UI_CARD_LOCKED : []);
+      if (hidden.length >= base.length) hidden = [];   // مفيش صفحة فاضية أبدًا
+      const wsrc = (p.width && typeof p.width === 'object') ? p.width : {};
+      const width = {};
+      base.forEach(id => { width[id] = wsrc[id] === 'half' ? 'half' : wsrc[id] === 'full' ? 'full' : d[page].width[id]; });
+      out[page] = { order: order, hidden: hidden, width: width };
+    });
+    return out;
+  }
+  function uiPageModel(page) {
+    const cfg = uiCfg || uiDefaults();
+    const base = UI_PAGE_CARD_IDS[page] || [];
+    if (page === 'settings') {
+      return {
+        order: uiOrderList(cfg.cardsOrder, base),
+        hidden: uiHiddenList(cfg.cardsHidden, base, UI_CARD_LOCKED),
+        width: (cfg.layout && cfg.layout.settings && cfg.layout.settings.width) || {}
+      };
+    }
+    const p = (cfg.layout && cfg.layout[page]) || {};
+    return { order: uiOrderList(p.order, base), hidden: uiHiddenList(p.hidden, base, []), width: p.width || {} };
+  }
+  // بتحط علامة الكارت على أول عنصر في نص الكارت، من غير أي غلاف حواليه
+  function fxCard(page, id, html) {
+    const s = String(html || '').trim();
+    if (!s) return '';
+    const m = /^<([a-zA-Z][\w-]*)([^>]*)>/.exec(s);
+    if (!m) return s;
+    return '<' + m[1] + m[2] + ' data-fx-card="' + page + ':' + id + '">' + s.slice(m[0].length);
+  }
+  // الترتيب والإظهار والعرض بيتطبقوا بعد الرسم على العناصر نفسها، فمفيش أي HTML جديد حوالين الكروت
+  function fxLayoutApply() {
+    try {
+      const page = UI_PAGE_IDS.indexOf(activeView) >= 0 ? activeView : '';
+      if (!page) return;
+      const main = document.querySelector('main');
+      if (!main) return;
+      const model = uiPageModel(page);
+      const nodes = {};
+      const found = main.querySelectorAll('[data-fx-card]');
+      for (let i = 0; i < found.length; i++) {
+        const el = found[i];
+        const key = String(el.getAttribute('data-fx-card') || '');
+        const at = key.indexOf(':');
+        if (at < 0 || key.slice(0, at) !== page) continue;
+        const id = key.slice(at + 1);
+        if (!nodes[id]) nodes[id] = el;
+      }
+      const ids = Object.keys(nodes);
+      if (!ids.length) return;
+      const half = {};
+      ids.forEach(id => {
+        const el = nodes[id];
+        const w = model.width[id] === 'half' ? 'half' : 'full';
+        half[id] = w === 'half';
+        el.classList.toggle('fx-off', model.hidden.indexOf(id) >= 0);
+        if (el.getAttribute('data-fx-w') !== w) el.setAttribute('data-fx-w', w);
+      });
+      const groups = [];
+      ids.forEach(id => {
+        const el = nodes[id], parent = el.parentElement;
+        if (!parent) return;
+        let g = null;
+        for (let i = 0; i < groups.length; i++) if (groups[i].parent === parent) { g = groups[i]; break; }
+        if (!g) { g = { parent: parent, els: [] }; groups.push(g); }
+        g.els.push(el);
+      });
+      groups.forEach(g => {
+        if (g.els.length > 1) {
+          const ordered = [];
+          model.order.forEach(id => {
+            const el = nodes[id];
+            if (el && el.parentElement === g.parent && g.els.indexOf(el) >= 0 && ordered.indexOf(el) < 0) ordered.push(el);
+          });
+          g.els.forEach(el => { if (ordered.indexOf(el) < 0) ordered.push(el); });
+          let same = true;
+          ordered.forEach((el, i) => { if (g.els[i] !== el) same = false; });
+          if (!same) {
+            const anchor = g.els[0];
+            let ref = anchor;
+            ordered.forEach(el => { g.parent.insertBefore(el, ref); ref = el.nextSibling; });
+          }
+        }
+        let anyHalf = false;
+        g.els.forEach(el => { if (el.getAttribute('data-fx-w') === 'half' && !el.classList.contains('fx-off')) anyHalf = true; });
+        g.parent.classList.toggle('fx-halves', anyHalf);
+      });
+    } catch (e) { try { console.warn('[fx] layout', e && e.message); } catch (err) {} }
+  }
+  // ---------- المؤقت: الحجم، المكان، والمؤقت التاني ----------
+  const FX2 = { minutes: 10, left: 600000, running: false, deadline: 0, inited: false };
+  function fx2Sync(cfg) {
+    const want = Math.max(1, Math.min(180, Math.round(Number(cfg && cfg.timer2Minutes) || 10)));
+    if (!FX2.inited) { FX2.inited = true; FX2.minutes = want; FX2.left = want * 60000; return; }
+    if (!FX2.running && want !== FX2.minutes) { FX2.minutes = want; FX2.left = want * 60000; }
+    else FX2.minutes = want;
+  }
+  function fx2Left() { return FX2.running ? Math.max(0, FX2.deadline - Date.now()) : FX2.left; }
+  function fx2Paint() {
+    const node = document.getElementById('fx-timer2');
+    if (!node) return;
+    const time = node.querySelector('[data-fx2-time]');
+    if (time) time.textContent = fmtTime(fx2Left());
+    const btn = node.querySelector('[data-fx2="toggle"]');
+    if (btn) btn.innerHTML = icon(FX2.running ? 'pause' : 'play') + '<span>' + (FX2.running ? t('pause') : t('start')) + '</span>';
+  }
+  function fx2Act(kind) {
+    if (kind === 'toggle') {
+      if (FX2.running) { FX2.left = fx2Left(); FX2.running = false; }
+      else { if (FX2.left <= 0) FX2.left = FX2.minutes * 60000; FX2.deadline = Date.now() + FX2.left; FX2.running = true; }
+    } else if (kind === 'reset') { FX2.running = false; FX2.left = FX2.minutes * 60000; }
+    fx2Paint();
+  }
+  function fxTimer2Apply(cfg) {
+    fx2Sync(cfg);
+    const host = document.querySelector('.focus-layout');
+    const old = document.getElementById('fx-timer2');
+    if (!cfg.timerDual || !host) { if (old) old.remove(); return; }
+    if (old && old.parentElement === host) { fx2Paint(); return; }
+    if (old) old.remove();
+    const node = document.createElement('section');
+    node.className = 'panel fx-timer2';
+    node.id = 'fx-timer2';
+    node.innerHTML = '<div class="fx2-head"><span class="fx2-dot" aria-hidden="true"></span><strong>' + t('fxTimer2Title') + '</strong></div>'
+      + '<div class="fx2-time" data-fx2-time>' + fmtTime(fx2Left()) + '</div>'
+      + '<div class="fx2-actions"><button class="solid-button fx2-main" type="button" data-fx2="toggle">' + icon(FX2.running ? 'pause' : 'play') + '<span>' + (FX2.running ? t('pause') : t('start')) + '</span></button>'
+      + '<button class="secondary-control" type="button" data-fx2="reset" aria-label="' + t('reset') + '" title="' + t('reset') + '">' + icon('reset') + '</button></div>'
+      + '<div class="fx2-foot"><span>' + FX2.minutes + ' ' + t('uiTimer2Minutes') + '</span></div>';
+    const main = host.querySelector('.timer-panel');
+    if (main && main.parentElement === host) host.insertBefore(node, main.nextSibling);
+    else host.appendChild(node);
+    fx2Paint();
+  }
+  function fxTimerApply() {
+    const cfg = uiCfg || uiDefaults();
+    const panel = document.querySelector('.timer-panel');
+    if (panel) panel.style.setProperty('--ff-timer-zoom', cfg.timerSize === 'small' ? '0.8' : cfg.timerSize === 'large' ? '1.2' : '1');
+    const layout = document.querySelector('.focus-layout');
+    const pos = cfg.timerPos;
+    const off = pos === 'hidden';
+    if (panel) panel.style.display = off ? 'none' : '';
+    const second = document.getElementById('fx-timer2');
+    if (second) second.style.display = off ? 'none' : '';
+    if (layout) {
+      ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'].forEach(id => layout.classList.remove('is-pos-' + id));
+      layout.classList.remove('is-pos-top', 'is-pos-center', 'is-pos-free', 'is-j-start', 'is-j-center', 'is-j-end', 'is-row-top', 'is-row-mid', 'is-row-bottom');
+      if (pos !== 'side' && !off) {
+        layout.classList.add('is-pos-free');
+        layout.classList.add('is-pos-' + pos);
+        const col = pos.charAt(1), row = pos.charAt(0);
+        layout.classList.add(col === 'l' ? 'is-j-start' : col === 'r' ? 'is-j-end' : 'is-j-center');
+        layout.classList.add(row === 'b' ? 'is-row-bottom' : row === 'c' ? 'is-row-mid' : 'is-row-top');
+      }
+    }
+    fxTimer2Apply(cfg);
+  }
+  setInterval(() => {
+    if (!FX2.running) return;
+    if (fx2Left() <= 0) {
+      FX2.running = false; FX2.left = 0;
+      try { toast(t('fxTimer2Done')); } catch (e) {}
+      try { void playEventSound('focusEnd', 'timer'); } catch (e) {}
+    }
+    fx2Paint();
+  }, 500);
+  document.addEventListener('click', event => {
+    const b = event.target && event.target.closest ? event.target.closest('[data-fx2]') : null;
+    if (!b) return;
+    fx2Act(String(b.getAttribute('data-fx2') || ''));
+  });
+  // ---------- لوحة المظهر: الصفحات وكروتها + المؤقت ----------
+  function uiPageChip(page) {
+    return '<button class="ui-page-chip' + (uiPageSel === page ? ' is-on' : '') + '" type="button" data-fx="ui-page" data-page="' + page + '" aria-pressed="' + (uiPageSel === page ? 'true' : 'false') + '">' + uiPageName(page) + '</button>';
+  }
+  function uiPagesHtml() {
+    const page = uiPageSel;
+    const model = uiPageModel(page);
+    const rows = model.order.map(id => uiRowHtml('p:' + page, id, uiCardName(page, id), false)).join('');
+    return '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiPages') + '</strong><p>' + t('uiPagesDesc') + '</p></div>'
+      + '<div class="ui-page-chips">' + UI_PAGE_IDS.map(uiPageChip).join('') + '</div>'
+      + '<div class="ui-list" data-ui-list="p:' + page + '">' + rows + '</div>'
+      + '<div class="admin-foot">' + t('uiHalfNote') + '</div></div>';
+  }
+  function uiSizeLabel(id) { return id === 'small' ? t('uiTimerSizeSmall') : id === 'large' ? t('uiTimerSizeLarge') : t('uiTimerSizeNormal'); }
+  function uiPosLabel(id) {
+    return id === 'hidden' ? t('uiTimerPosHidden') : id === 'side' ? t('uiTimerPosSide')
+      : id === 'tl' ? t('uiPosTl') : id === 'tc' ? t('uiPosTc') : id === 'tr' ? t('uiPosTr')
+        : id === 'cl' ? t('uiPosCl') : id === 'cc' ? t('uiPosCc') : id === 'cr' ? t('uiPosCr')
+          : id === 'bl' ? t('uiPosBl') : id === 'bc' ? t('uiPosBc') : t('uiPosBr');
+  }
+  // شبكة ٣×٣: النقطة اللي بيختارها هي المكان اللي المؤقت بيروحه بالظبط
+  function uiPosGridHtml(cur) {
+    const cells = ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'];
+    return '<div class="ui-pos-grid" role="group" aria-label="' + t('uiTimerPos') + '">'
+      + cells.map(id => '<button class="ui-pos-cell' + (cur === id ? ' is-on' : '') + '" type="button" data-fx="ui-pos" data-id="' + id + '" aria-pressed="' + (cur === id ? 'true' : 'false') + '" aria-label="' + uiPosLabel(id) + '" title="' + uiPosLabel(id) + '"><i></i></button>').join('')
+      + '</div>';
+  }
+  function uiTimerBlockHtml() {
+    const cfg = uiCfg || uiDefaults();
+    return '<div class="ui-block"><div class="ui-block-head"><strong>' + t('uiTimerLayout') + '</strong><p>' + t('uiTimerLayoutDesc') + '</p></div>'
+      + '<div class="ui-sub"><span>' + t('uiTimerSize') + '</span>' + uiSegHtml('size', UI_TIMER_SIZES, cfg.timerSize, uiSizeLabel) + '</div>'
+      + '<div class="ui-sub ui-sub-pos"><span>' + t('uiTimerPos') + '</span>' + uiPosGridHtml(cfg.timerPos) + '</div>'
+      + '<div class="ui-sub"><span>' + t('uiTimerPosOther') + '</span><span class="ui-w"><button class="ui-w-btn' + (cfg.timerPos === 'side' ? ' is-on' : '') + '" type="button" data-fx="ui-pos" data-id="side" aria-pressed="' + (cfg.timerPos === 'side' ? 'true' : 'false') + '">' + t('uiTimerPosSide') + '</button><button class="ui-w-btn' + (cfg.timerPos === 'hidden' ? ' is-on' : '') + '" type="button" data-fx="ui-pos" data-id="hidden" aria-pressed="' + (cfg.timerPos === 'hidden' ? 'true' : 'false') + '">' + t('uiTimerPosHidden') + '</button></span></div>'
+      + '<div class="ui-sub"><span>' + t('uiTimerDual') + '</span><input class="switch" type="checkbox" data-fx="ui-dual"' + (cfg.timerDual ? ' checked' : '') + ' aria-label="' + t('uiTimerDual') + '"/></div>'
+      + (cfg.timerDual ? '<div class="ui-sub"><span>' + t('uiTimer2Minutes') + '</span><input class="field compact-field" type="number" min="1" max="180" value="' + cfg.timer2Minutes + '" data-fx="ui-timer2-min" aria-label="' + t('uiTimer2Minutes') + '"/></div>' : '')
+      + '<div class="admin-foot">' + t('uiTimerDualNote') + '</div></div>';
+  }
 
   // ---------- v88: drag a row by its grip to change the order ----------
   let uiDragState = null;
@@ -5227,6 +5743,23 @@ function ttAgeValue(v){
   }
   function uiReorder(list, ids) {
     if (!isRootAdmin()) return false;
+    if (list.indexOf('p:') === 0) {
+      const page = list.slice(2), base = UI_PAGE_CARD_IDS[page] || [];
+      if (!base.length) return false;
+      const cfg = uiDraftCfg(), out = [];
+      (ids || []).forEach(id => { if (base.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id); });
+      base.forEach(id => { if (out.indexOf(id) < 0) out.push(id); });
+      if (page === 'settings') {
+        if (out.join('|') === (cfg.cardsOrder || []).join('|')) return false;
+        cfg.cardsOrder = out;
+      } else {
+        const cur = (cfg.layout[page] && cfg.layout[page].order) || [];
+        if (out.join('|') === cur.join('|')) return false;
+        cfg.layout[page].order = out;
+      }
+      uiDraft = cfg; uiTouch();
+      return true;
+    }
     const cfg = uiDraftCfg(), key = list === 'nav' ? 'navOrder' : 'cardsOrder';
     const base = list === 'nav' ? UI_NAV_IDS : UI_CARD_IDS;
     const out = [];
@@ -5295,6 +5828,8 @@ function ttAgeValue(v){
   });
   document.addEventListener('change', event => {
     const c = event.target;
+    if (c.matches('[data-fx="ui-dual"]')) { const cfg = uiDraftCfg(); cfg.timerDual = c.checked === true; uiDraft = cfg; uiTouch(); return; }
+    if (c.matches('[data-fx="ui-timer2-min"]')) { const cfg = uiDraftCfg(); cfg.timer2Minutes = Math.round(clamp(Number(c.value) || 10, 1, 180)); uiDraft = cfg; uiTouch(); return; }
     if (c.matches('#ui-logo-file')) { const file = (c.files || [])[0]; c.value = ''; if (file) void uiLogoFile(file); return; }
     if (c.matches('#pl-audio-file')) { const files = [...(c.files || [])], cur = currentPlaylist(); c.value = ''; if (files.length && cur) void saveAmbienceFiles(files, cur.id); return; }
     if (c.matches('#user-video-file')) { const file = (c.files || [])[0]; c.value = ''; if (file) void saveUserVideo(file); return; }
@@ -5433,7 +5968,8 @@ function ttAgeValue(v){
     else if(action==='choose-audio')$('#custom-audio-file')?.click();
     else if(action==='choose-effect')$(`#effect-${button.dataset.effect}-file`)?.click();
     else if(action==='remove-effect')void removeSelectedAudio(button.dataset.effect);
-    else if(action==='ambience-toggle')void toggleAmbience();
+    else if(action==='ambience-toggle')void ambienceToggleSmart();
+    else if(action==='amb-repeat'){ state.settings.ambienceRepeat = !state.settings.ambienceRepeat; persist(); render(); }
     else if(action==='yt-play'){const v=(state.ytVideos||[]).find(x=>x.id===button.dataset.id);if(v){ytActiveId=v.id;destroyYtPlayer();render();} }
     else if(action==='yt-remove')ytRemove(button.dataset.id);
     else if(action==='yt-toggle')ytToggle();
@@ -5461,7 +5997,7 @@ function ttAgeValue(v){
     const authForm=event.target.closest('[data-form^="auth-"]');
     if(authForm){event.preventDefault();authSubmit(authForm);return;}
     const editProfileForm=event.target.closest('[data-form="edit-profile"]');
-    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;void saveDirectory(currentAuthUser(), { name: p.name, email: p.email });profileEditing=false;persist();render();toast(t('saved'));return;}
+    if(editProfileForm){event.preventDefault();const p=readProfileForm(new FormData(editProfileForm));if(!p)return;state.profile.name=p.name;state.profile.age=p.age;state.profile.dob=p.dob;state.profile.email=p.email;if(p.phone)state.profile.phone=p.phone;const phPatch=p.phone?{ phone: p.phone, phoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() }:{};if(p.phone&&fbDb&&authUser){try{fbDb.collection('users').doc(authUser.uid).set(phPatch,{merge:true}).catch(()=>{});}catch(e){}}void saveDirectory(currentAuthUser(), Object.assign({ name: p.name, email: p.email }, phPatch));profileEditing=false;persist();render();toast(t('saved'));return;}
     const welcomeForm=event.target.closest('[data-form="welcome"]');
     if(welcomeForm){event.preventDefault();const p=readProfileForm(new FormData(welcomeForm));if(!p)return;state.profile={name:p.name,age:p.age,dob:p.dob,email:p.email,welcomed:false};welcomeStep=1;persist();render();reportSignup(p);toast(isAr()?`أهلاً بيك يا ${String(p.name||'').trim().split(/\s+/)[0]}!`:`Welcome, ${String(p.name||'').trim().split(/\s+/)[0]}!`);return;}
     const prayerForm=event.target.closest('[data-form="prayer-city"]');
