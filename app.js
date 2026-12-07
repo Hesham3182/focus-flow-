@@ -973,7 +973,7 @@ function ttAgeValue(v){
   }
   let state = readState();
   const SYNC_KEYS=['tasks','sessions','userSubjects','hiddenSubjects','studyNotes','playlists','autoPlaylist','studyPlan','countdown','timetable','ttDone','ytVideos'];
-  let syncRef=null,syncUnsub=null,syncTimer=null,syncApplying=false,syncReady=false,syncLastRemote=0,syncLastHash='';
+  let syncRef=null,syncUnsub=null,syncTimer=null,syncApplying=false,syncReady=false,syncLastRemote=0,syncLastHash='',syncWarned=false;
   let activeView = 'focus';
   const VIEW_ORDER = ['focus','tasks','timetable','insights','ambience','muslim','settings'];
   let navIndicatorState = null;
@@ -1103,7 +1103,19 @@ function ttAgeValue(v){
     return LEGACY_SUBJECTS.filter(id => used.has(id));
   }
   function subjectOptions() { return availableSubjects().map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join(''); }
-  function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} schedulePush(); }
+  let persistWarned = false;
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) {
+      // v91: a full quota used to lose the change with no sign at all
+      try { console.warn('local save', e && e.name); } catch (err) {}
+      if (!persistWarned) {
+        persistWarned = true;
+        try { toast(isAr() ? 'مساحة الجهاز اتملّت، آخر تغيير ممكن ميتحفظش' : 'Device storage is full, the last change may not be saved'); } catch (err) {}
+      }
+    }
+    schedulePush();
+  }
   function openAudioDb() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
     if (!audioDbPromise) audioDbPromise = new Promise((resolve, reject) => {
@@ -2526,7 +2538,9 @@ function ttAgeValue(v){
     syncLastHash=hash;
     const stamp=Date.now();
     syncRef.set({...payload,updatedAt:stamp,device:syncDeviceId()},{merge:true})
-      .catch(e=>{syncLastHash='';console.warn('sync push',e&&e.code);});
+      .catch(e=>{syncLastHash='';console.warn('sync push',e&&e.code);
+        // v91: لو المزامنة فشلت (غالبًا لأن البيانات عدّت الحد) يقولها مرة واحدة
+        if(!syncWarned){syncWarned=true;try{toast(isAr()?'المزامنة السحابية مش شغالة دلوقتي، البيانات محفوظة على الجهاز':'Cloud sync is not working now, your data is saved on this device');}catch(err){}}});
   }
   function applyRemote(remote){
     if(!remote||typeof remote!=='object')return;
@@ -2552,9 +2566,15 @@ function ttAgeValue(v){
   // directory/{uid} فيها بيانات البروفايل الظاهرة بس (اسم/إيميل/تليفون/سن/تاريخ إنشاء).
   // users/{uid} بقت للمالك لوحده، فمفيش أدمن يقدر يقرا أي حاجة جواها تاني.
   const DIRECTORY_KEYS = ['name', 'email', 'phone', 'phoneUpdatedAt', 'ageRange', 'createdAt'];
+  const DIRECTORY_LIMITS = { name: 60, email: 120, phone: 20, ageRange: 20 };
   function directoryPayload(patch) {
     const out = {};
-    for (const k of DIRECTORY_KEYS) if (patch && patch[k] !== undefined && patch[k] !== null) out[k] = patch[k];
+    for (const k of DIRECTORY_KEYS) {
+      if (!patch || patch[k] === undefined || patch[k] === null) continue;
+      const v = patch[k];
+      // v91: نفس الحدود اللي في القواعد، عشان مايتكتبش نص طويل أو غلط
+      out[k] = typeof v === 'string' && DIRECTORY_LIMITS[k] ? v.slice(0, DIRECTORY_LIMITS[k]) : v;
+    }
     return out;
   }
   function currentAuthUser() { return authUser || (fbAuth && fbAuth.currentUser) || null; }
@@ -3476,7 +3496,7 @@ function ttAgeValue(v){
       localStorage.setItem('ffDeletionLog', JSON.stringify(log.slice(-20)));
     } catch (e) {}
     try {
-      if (fbDb && authUser) fbDb.collection('deletions').add({ reason: text, email: entry.email, uid: entry.uid, at: new Date().toISOString() }).catch(() => {});
+      if (fbDb && authUser) fbDb.collection('deletions').add({ reason: String(text || '').slice(0, 300), email: String(entry.email || '').slice(0, 120), uid: entry.uid, at: new Date().toISOString() }).catch(e => { try { console.warn('deletion log', e && e.code); } catch (err) {} });
     } catch (e) {}
   }
   function accDelHeader(title) {
@@ -6030,7 +6050,7 @@ function ttAgeValue(v){
     const suggestionForm=event.target.closest('[data-form="suggestion"]');
     if(suggestionForm){event.preventDefault();void sendSuggestion(suggestionForm);return;}
     const form=event.target.closest('[data-form="add-task"]');if(!form)return;event.preventDefault();const data=new FormData(form),title=String(data.get('title')||'').trim();if(!title)return;
-    state.tasks.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,6)}`,title,subject:String(data.get('subject')||'none'),priority:String(data.get('priority')||'low'),done:false,createdAt:new Date().toISOString()});persist();render();toast(t('taskAdded'));
+    state.tasks.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,6)}`,title:title.slice(0,120),subject:String(data.get('subject')||'none'),priority:String(data.get('priority')||'low'),done:false,createdAt:new Date().toISOString()});persist();render();toast(t('taskAdded'));
   });
   root.addEventListener('change',event=>{
     const control=event.target;
