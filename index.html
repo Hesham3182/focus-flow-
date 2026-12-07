@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b100e" />
     <meta name="description" content="FOCUS FLOW — جلسات تركيز ومذاكرة تعمل حتى دون اتصال بالإنترنت." />
-    <link rel="icon" href="./icon-192.png?v=56" type="image/png" />
-    <link rel="apple-touch-icon" href="./icon-192.png?v=56" />
-    <link rel="manifest" href="./manifest.json?v=56" />
-    <link rel="stylesheet" href="./styles.css?v=56" />
+    <link rel="icon" href="./icon-192.png?v=57" type="image/png" />
+    <link rel="apple-touch-icon" href="./icon-192.png?v=57" />
+    <link rel="manifest" href="./manifest.json?v=57" />
+    <link rel="stylesheet" href="./styles.css?v=57" />
     <title>FOCUS FLOW — وقتك بتركيز</title>
     <style>
       .pw-field { position: relative; display: block; }
@@ -303,6 +303,20 @@
         .adm-tabs .adm-tab:last-child:nth-child(odd) { grid-column: auto; }
         .adm-title { font-size: 29px; }
       }
+    
+      /* ---------- v87: today's plan ---------- */
+      .plan-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
+      .plan-mode-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); color: #b9c4bc; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .plan-mode-btn .icon { width: 15px; height: 15px; opacity: .85; }
+      .plan-mode-btn.is-on { border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 16%, transparent); color: #f7dd9b; }
+      .today-text { width: 100%; min-height: 84px; padding: 11px 12px; font-size: 13px; line-height: 1.85; font-family: inherit; resize: vertical; }
+      .today-plan { display: grid; gap: 10px; }
+      .today-summary { margin: 0; padding: 11px 13px; border: 1px solid color-mix(in srgb, var(--gold) 26%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--gold) 8%, transparent); font-size: 12.5px; line-height: 1.85; color: #dfe7dd; }
+      .today-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--muted); }
+      .today-meta span { white-space: nowrap; }
+      .plan-daily-hint { white-space: nowrap; flex: 0 0 auto; min-width: 46px; text-align: center; }
+      .today-item { border: 1px solid var(--line); border-radius: 15px; padding: 11px 12px; background: rgba(255,255,255,.02); }
+      .today-note { margin-top: 6px; }
     </style>
   </head>
   <body>
@@ -346,6 +360,6 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" defer></script>
-    <script src="./app.js?v=56" defer></script>
+    <script src="./app.js?v=57" defer></script>
   </body>
 </html>

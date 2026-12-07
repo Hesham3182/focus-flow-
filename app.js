@@ -217,6 +217,25 @@
     planWake: 'بصحى الساعة', planSleep: 'بنام الساعة', planTodayMin: 'وقت متاح النهاردة',
     planDayTitle: 'خطة النهاردة بالساعة', planBreakLabel: 'راحة', planDayNote: 'المواعيد دي على حسب ساعاتك انت.',
     planHours: 'ساعاتك في اليوم', planWakeShort: 'بصحى', planSleepShort: 'بنام',
+    planModeToday: 'خطة النهاردة',
+    planModeExam: 'خطة الامتحان',
+    todayTitle: 'خطة النهاردة',
+    todayDesc: 'اكتب عايز تذاكر إيه النهاردة، وإيمو يقسّم الوقت على سِشِنات.',
+    todayWhat: 'عايز تذاكر إيه النهاردة؟',
+    todayWhatPh: 'مثال: تفاضل، ومراجعة فيزياء، وإنجليزي',
+    todayTime: 'الوقت المتاح النهاردة',
+    todayMake: 'جهّز خطة النهاردة',
+    todayRemake: 'غيّر الخطة',
+    todayThinking: 'إيمو بيجهّز خطة النهاردة…',
+    todayNeedText: 'اكتب الأول عايز تذاكر إيه.',
+    todayEmpty: 'لسه مفيش خطة للنهاردة.',
+    todayQuota: 'حصة إيمو المجانية خلصت النهاردة. بترجع {t}.',
+    todayLocal: 'خطة سريعة من غير إيمو، لأن الرد ماجاش.',
+    todayContext: 'إيمو بيشوف جدولك النهاردة وموادك عشان يوزّع الوقت.',
+    todayStart: 'ابدأ',
+    todaySessions: 'سِشِنات',
+    todayTotal: 'الإجمالي',
+    todaySaved: 'الخطة محفوظة للنهاردة',
     planAiBadge: 'إيمو', planAiThinking: 'إيمو بيجهّز خطة على مقاسك…', planAiReady: 'إيمو جهّز الخطة', planAiPhases: 'الخطة من إيمو',
     reportTitle: 'تقرير الأسبوع', reportDesc: 'آخر ٧ أيام', reportTotal: 'الإجمالي', reportSessions: 'جلسات', reportBestHour: 'أحسن ساعة تركيز', reportBySubject: 'حسب المادة', reportNone: 'مفيش جلسات الأسبوع ده.',
     cardShare: 'شارك كارت إنجازك', cardTitle: 'كارت إنجازك', cardShareBtn: 'مشاركة', cardSaveBtn: 'حفظ الصورة', cardToday: 'تركيزك النهاردة', cardWeek: 'تركيزك الأسبوع ده', cardStreak: 'أيام متتالية', cardSessions: 'جلسة الأسبوع ده', cardOf: 'إنجازات', cardErr: 'معرفتش أعمل الكارت', cardHour: 'ساعة', cardMinW: 'دقيقة',
@@ -285,6 +304,25 @@
     planWake: 'I wake at', planSleep: 'I sleep at', planTodayMin: 'Time available today',
     planDayTitle: 'Today, hour by hour', planBreakLabel: 'Break', planDayNote: 'These times follow your own hours.',
     planHours: 'Your hours', planWakeShort: 'Wake', planSleepShort: 'Sleep',
+    planModeToday: "Today's plan",
+    planModeExam: 'Exam plan',
+    todayTitle: "Today's plan",
+    todayDesc: 'Write what you want to study today and IMO splits the time into sessions.',
+    todayWhat: 'What do you want to study today?',
+    todayWhatPh: 'For example: calculus, physics revision, English',
+    todayTime: 'Time you have today',
+    todayMake: "Build today's plan",
+    todayRemake: 'Change the plan',
+    todayThinking: 'IMO is building today…',
+    todayNeedText: 'Write what you want to study first.',
+    todayEmpty: 'No plan for today yet.',
+    todayQuota: 'IMO free quota is done for today. It comes back at {t}.',
+    todayLocal: 'A quick plan without IMO, because no answer came back.',
+    todayContext: 'IMO looks at your timetable for today and your subjects to split the time.',
+    todayStart: 'Start',
+    todaySessions: 'sessions',
+    todayTotal: 'Total',
+    todaySaved: 'Saved for today',
     planAiBadge: 'IMO', planAiThinking: 'IMO is building a plan for you…', planAiReady: 'IMO built the plan', planAiPhases: 'The plan from IMO',
     reportTitle: 'Weekly report', reportDesc: 'Last 7 days', reportTotal: 'Total', reportSessions: 'Sessions', reportBestHour: 'Best focus hour', reportBySubject: 'By subject', reportNone: 'No sessions this week.',
     cardShare: 'Share your achievement card', cardTitle: 'Your achievement card', cardShareBtn: 'Share', cardSaveBtn: 'Save image', cardToday: 'Focus today', cardWeek: 'Focus this week', cardStreak: 'day streak', cardSessions: 'sessions this week', cardOf: 'Achievements of', cardErr: 'Could not make the card', cardHour: 'h', cardMinW: 'min',
@@ -803,7 +841,7 @@
     if (ok) toast(t('planAiReady'));
   }
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
+    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: false, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
   function readState() {
     try {
@@ -820,7 +858,7 @@ function ttAgeValue(v){
 }
 
       const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: ttAgeValue(saved.profile.age), email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', dob: typeof saved.profile.dob === 'string' ? saved.profile.dob.slice(0,10) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', dob: '', welcomed: false } };
-      value.playlists = saved.playlists; value.playlistTracks = saved.playlistTracks; value.autoPlaylist = saved.autoPlaylist; value.plMigrated = saved.plMigrated; value.studyPlan = saved.studyPlan; value.countdown = saved.countdown; value.timetable = Array.isArray(saved.timetable) ? saved.timetable : null; value.ttDone = saved.ttDone && typeof saved.ttDone === 'object' && !Array.isArray(saved.ttDone) ? saved.ttDone : {}; value.ytVideos = Array.isArray(saved.ytVideos) ? saved.ytVideos.filter(v => v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)).slice(0, 60).map(v => ({ id: typeof v.id === 'string' && v.id ? v.id.slice(0, 40) : 'yt-' + v.videoId, videoId: v.videoId, title: String(v.title || '').slice(0, 120), addedAt: Number(v.addedAt) || 0 })) : []; fxNormalize(value);
+      value.playlists = saved.playlists; value.playlistTracks = saved.playlistTracks; value.autoPlaylist = saved.autoPlaylist; value.plMigrated = saved.plMigrated; value.studyPlan = saved.studyPlan; value.todayPlan = todayPlanClean(saved.todayPlan, new Set([...Object.keys(SUBJECTS.ar), ...(Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(it => it && typeof it.id === 'string').map(it => it.id) : [])])); value.countdown = saved.countdown; value.timetable = Array.isArray(saved.timetable) ? saved.timetable : null; value.ttDone = saved.ttDone && typeof saved.ttDone === 'object' && !Array.isArray(saved.ttDone) ? saved.ttDone : {}; value.ytVideos = Array.isArray(saved.ytVideos) ? saved.ytVideos.filter(v => v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)).slice(0, 60).map(v => ({ id: typeof v.id === 'string' && v.id ? v.id.slice(0, 40) : 'yt-' + v.videoId, videoId: v.videoId, title: String(v.title || '').slice(0, 120), addedAt: Number(v.addedAt) || 0 })) : []; fxNormalize(value);
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
@@ -3624,7 +3662,7 @@ function ttAgeValue(v){
     const all = pt.day.items.every(it => planItemState(it).done);
     return `<section class="panel plan-mini"><div class="card-head"><div><div class="card-title">${t('planTodayCard')}</div>${all ? `<div class="card-subtitle">${t('planAllDone')}</div>` : ''}</div><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('planTitle')}">${icon('arrow')}</button></div>${rows}</section>`;
   }
-  function renderPlanPanel() {
+  function renderExamPlanPanel() {
     const p = state.studyPlan, sch = planSchedule();
     const form = () => {
       const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -3659,7 +3697,168 @@ function ttAgeValue(v){
       const up = sch.days.filter(d => d.date > today).slice(0, 4).map((d, i) => `<div class="plan-up-row"><span>${i === 0 && d.date === localDateKey(new Date(Date.now() + 86400000)) ? t('planTomorrow') : fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span><strong>${d.items.map(it => subjectName(it.subject)).join(isAr() ? '، ' : ', ')}</strong></div>`).join('');
       body = `<div class="plan-summary"><div><strong>${daysLeft}</strong><span>${t('planDaysLeft')}</span></div><div><strong>${pct}%</strong><span>${t('planProgress')} (${allDone}/${allTotal})</span></div></div><div class="goal-track plan-total"><span style="width:${pct}%"></span></div><div class="plan-daily-line">${icon('timer')}<span>${t('planDailyTotal')}</span><strong>${p.daily} ${t('planMin')}</strong><em>${planHoursText(p.daily)}</em></div>${planDayBlock(p, today)}<h3 class="plan-sub">${t('planToday')}</h3>${todayRows}${up ? `<h3 class="plan-sub">${t('planNext')}</h3>${up}` : ''}${aiPhaseBlock}<div class="plan-actions"><button class="solid-button" type="button" data-fx="plan-edit">${t('planEdit')}</button><button class="text-button" type="button" data-fx="plan-clear">${t('planClear')}</button><button class="text-button plan-ask-link" type="button" data-fx="ask-open">${icon('spark')}${t('askPlanLink')}</button></div>`;
     }
-    return `<section class="panel content-panel plan-panel"><div class="section-title-row"><div><h2>${t('planTitle')}${aiPhases ? `<span class="plan-ai-badge">${icon('spark')}${t('planAiBadge')}</span>` : ''}</h2><p>${t('planDesc')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${aiLoading}${body}</section>`;
+    return `<section class="panel content-panel plan-panel" data-plan-panel="exam"><div class="section-title-row"><div><h2>${t('planTitle')}${aiPhases ? `<span class="plan-ai-badge">${icon('spark')}${t('planAiBadge')}</span>` : ''}</h2><p>${t('planDesc')}</p></div><span class="card-icon">${icon('calendar')}</span></div>${planModeSwitch()}${aiLoading}${body}</section>`;
+  }
+
+  // ---------- v87: today's plan from free text ----------
+  let planMode = (function () { try { return localStorage.getItem('ff.planMode') === 'exam' ? 'exam' : 'today'; } catch (e) { return 'today'; } })();
+  let todayBusy = false, todayNote = '';
+  function planModeSwitch() {
+    const mode = planMode === 'exam' ? 'exam' : 'today';
+    return '<div class="plan-mode" role="tablist" aria-label="' + t('todayTitle') + '">'
+      + '<button class="plan-mode-btn' + (mode === 'today' ? ' is-on' : '') + '" type="button" role="tab" aria-selected="' + (mode === 'today') + '" data-fx="plan-mode" data-mode="today">' + icon('spark') + '<span>' + t('planModeToday') + '</span></button>'
+      + '<button class="plan-mode-btn' + (mode === 'exam' ? ' is-on' : '') + '" type="button" role="tab" aria-selected="' + (mode === 'exam') + '" data-fx="plan-mode" data-mode="exam">' + icon('calendar') + '<span>' + t('planModeExam') + '</span></button>'
+      + '</div>';
+  }
+  function todayPlanClean(raw, knownIds) {
+    if (!raw || typeof raw !== 'object') return null;
+    const known = knownIds || knownSubjectIds();
+    const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(it => {
+      const subject = String((it && it.subject) || 'general');
+      const minutes = clamp(Math.round(Number(it && it.minutes) || 0), 5, 240);
+      if (!(minutes >= 5)) return null;
+      return { subject: known.has(subject) && subject !== 'none' ? subject : 'general', topic: String((it && it.topic) || '').trim().slice(0, 60), minutes };
+    }).filter(Boolean).slice(0, 12);
+    if (!sessions.length) return null;
+    return {
+      day: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.day || '')) ? raw.day : localDateKey(),
+      text: String(raw.text || '').trim().slice(0, 300),
+      minutes: clamp(Math.round(Number(raw.minutes) || 0), 15, 720),
+      sig: String(raw.sig || '').slice(0, 120),
+      summary: String(raw.summary || '').trim().slice(0, 240),
+      local: raw.local === true,
+      at: Number(raw.at) || 0,
+      sessions: sessions
+    };
+  }
+  function todaySig(text, minutes) {
+    return [localDateKey(), String(text || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300), clamp(Math.round(Number(minutes) || 120), 15, 720), (state.timetable ? ttTodayIndex() : 'x')].join('#');
+  }
+  function todayTimetable() {
+    try {
+      const day = ttDays()[ttTodayIndex()];
+      return (day && Array.isArray(day.items) ? day.items : []).slice(0, 14).map(it => ({ n: String(it.n || '').slice(0, 60), s: String(it.s || ''), a: String(it.a || ''), b: String(it.b || '') }));
+    } catch (e) { return []; }
+  }
+  function todayPlanPrompt(req) {
+    const subs = planSubjectChoices().map(([id, name]) => id + ' = ' + name).join(' | ') || 'general = ' + subjectName('general');
+    const tt = req.timetable.length
+      ? req.timetable.map(it => '- ' + it.n + ' (' + it.s + ') ' + it.a + '-' + it.b).join('\n')
+      : (isAr() ? '(مفيش حصص في الجدول النهاردة)' : '(no timetable entries today)');
+    const head = isAr()
+      ? 'انت إيمو، بتجهّز خطة مذاكرة لليوم. الطالب كتب عايز يذاكر إيه النهاردة. وزّع الوقت المتاح على سِشِنات قصيرة (بين ٢٠ و٤٥ دقيقة للسِشِن) وكل سِشِن لمادة واحدة، وابدأ بالأهم. متزوّدش عن الوقت المتاح. رد بالعربي المصري، من غير مقدمات.'
+      : 'You are IMO, building a study plan for today. The student wrote what they want to study today. Split the available time into short sessions (20 to 45 minutes each), one subject per session, most important first. Never exceed the available time. Answer in simple English with no preamble.';
+    const body = isAr()
+      ? '\n\nالنهاردة: ' + localDateKey() + '\nالوقت المتاح: ' + req.minutes + ' دقيقة\nالمواد المتاحة: ' + subs + '\nجدول النهاردة:\n' + tt + '\n\nكلام الطالب: ' + req.text
+      : '\n\nToday: ' + localDateKey() + '\nAvailable: ' + req.minutes + ' minutes\nSubjects: ' + subs + "\nToday's timetable:\n" + tt + '\n\nWhat the student wrote: ' + req.text;
+    return head + body;
+  }
+  function todaySchema(Schema) {
+    return Schema.object({
+      properties: {
+        summary: Schema.string(),
+        sessions: Schema.array({
+          items: Schema.object({
+            properties: {
+              subject: Schema.string(),
+              topic: Schema.string(),
+              minutes: Schema.number()
+            },
+            required: ['subject', 'minutes']
+          })
+        })
+      },
+      required: ['summary', 'sessions']
+    });
+  }
+  async function aiGenerateToday(svc, req) {
+    const aiSdk = svc.aiSdk;
+    const model = aiSdk.getGenerativeModel(svc.service, {
+      model: AI_PLAN_CONFIG.askModel || AI_PLAN_CONFIG.model,
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 900,
+        responseMimeType: 'application/json',
+        responseSchema: todaySchema(aiSdk.Schema)
+      }
+    });
+    const res = await model.generateContent(todayPlanPrompt(req));
+    const text = String((res && res.response && res.response.text && res.response.text()) || '');
+    return parseAiJson(text);
+  }
+  // خطة محلية بسيطة لو الرد ماجاش: بتقسّم الوقت على مواد النهاردة من الجدول
+  function todayLocalSessions(req) {
+    const fromTt = [];
+    for (const it of req.timetable) if (it.s && knownSubjectIds().has(it.s) && fromTt.indexOf(it.s) < 0) fromTt.push(it.s);
+    let pool = fromTt.length ? fromTt : planSubjectChoices().map(([id]) => id);
+    if (!pool.length) pool = ['general'];
+    const total = clamp(Math.round(Number(req.minutes) || 120), 15, 720);
+    const len = clamp(Number(state.settings.focus) || 25, 10, 60);
+    const count = clamp(Math.round(total / len), 1, 12);
+    const per = Math.max(5, Math.round(total / count));
+    const out = [];
+    for (let i = 0; i < count; i++) out.push({ subject: pool[i % pool.length], topic: '', minutes: per });
+    return out;
+  }
+  async function requestTodayPlan(text, minutes) {
+    const clean = String(text || '').trim().slice(0, 300);
+    const mins = clamp(Math.round(Number(minutes) || 120), 15, 720);
+    if (!clean) { todayNote = t('todayNeedText'); render(); return; }
+    const sig = todaySig(clean, mins);
+    // نفس الطلب النهاردة: الخطة المحفوظة كفاية، مفيش طلب جديد
+    if (state.todayPlan && state.todayPlan.sig === sig && state.todayPlan.sessions.length) return;
+    if (aiQuotaBlocked()) { todayNote = t('todayQuota').replace('{t}', aiResetLabel() || (isAr() ? '١٠ الصبح' : '10 am')); render(); return; }
+    if (aiCoolLeft() > 0) { todayNote = t('askErrQuotaMinute'); render(); return; }
+    todayBusy = true; todayNote = ''; render();
+    const req = { text: clean, minutes: mins, timetable: todayTimetable() };
+    let raw = null;
+    try {
+      const svc = await aiService();
+      raw = await aiGenerateToday(svc, req);
+    } catch (e) {
+      const info = aiLogFail('today', e);
+      if (info.kind === 'quotaDay') aiMarkDay();
+      else if (info.kind === 'quotaMinute' || info.kind === 'capacity') aiMarkCool();
+      todayNote = aiErrText(info.kind) || '';
+    }
+    let built = raw ? todayPlanClean({ day: localDateKey(), text: clean, minutes: mins, sig: sig, summary: raw.summary, sessions: raw.sessions, at: Date.now() }) : null;
+    if (built) aiMarkOk();
+    else {
+      built = { day: localDateKey(), text: clean, minutes: mins, sig: sig, summary: '', local: true, at: Date.now(), sessions: todayLocalSessions(req) };
+      if (!todayNote) todayNote = t('todayLocal');
+    }
+    state.todayPlan = built;
+    todayBusy = false;
+    persist(); render();
+  }
+  function renderTodayPlanPanel() {
+    const plan = state.todayPlan && state.todayPlan.day === localDateKey() ? state.todayPlan : null;
+    const busy = todayBusy ? '<div class="plan-ai-loading"><span class="plan-ai-dot"></span>' + t('todayThinking') + '</div>' : '';
+    const note = todayNote ? '<div class="admin-note admin-note-bad today-note">' + fxEsc(todayNote) + '</div>' : '';
+    let body;
+    if (busy) body = busy;
+    else if (!plan) {
+      body = '<form class="plan-form today-form" data-form="today-plan">'
+        + '<label class="plan-field"><span>' + t('todayWhat') + '</span><textarea class="field today-text" name="text" rows="3" maxlength="300" placeholder="' + t('todayWhatPh') + '" aria-label="' + t('todayWhat') + '"></textarea></label>'
+        + '<div class="plan-field"><span>' + t('todayTime') + '</span><div class="plan-daily-row"><input class="field plan-daily-input" type="number" name="minutes" inputmode="numeric" min="15" max="720" step="5" value="120" data-plan-daily aria-label="' + t('todayTime') + '"/><span class="plan-daily-hint" data-plan-daily-hint>' + planHoursText(120) + '</span></div><div class="plan-daily-presets">' + [60, 90, 120, 180, 240].map(v => '<button type="button" class="plan-preset' + (v === 120 ? ' active' : '') + '" data-plan-preset="' + v + '">' + v + '</button>').join('') + '</div></div>'
+        + '<small class="plan-daily-note">' + t('todayContext') + '</small>'
+        + note
+        + '<div class="plan-form-actions"><button class="solid-button" type="submit">' + icon('spark') + t('todayMake') + '</button></div>'
+        + '</form>';
+    } else {
+      const total = plan.sessions.reduce((a, s) => a + s.minutes, 0);
+      const rows = plan.sessions.map((s, i) => '<div class="plan-item today-item"><div class="plan-item-copy"><strong>' + fxEsc(subjectName(s.subject)) + '</strong><small>' + (s.topic ? fxEsc(s.topic) + ' · ' : '') + s.minutes + ' ' + t('planMin') + '</small></div><button class="solid-button plan-start" type="button" data-fx="today-start" data-i="' + i + '">' + icon('play') + t('todayStart') + '</button></div>').join('');
+      body = '<div class="today-plan">'
+        + (plan.summary ? '<p class="today-summary">' + fxEsc(plan.summary) + '</p>' : '')
+        + '<div class="today-meta"><span>' + plan.sessions.length + ' ' + t('todaySessions') + '</span><span>' + t('todayTotal') + ': ' + planHoursText(total) + '</span><span>' + (plan.local ? t('todayLocal') : t('todaySaved')) + '</span></div>'
+        + note + rows
+        + '<div class="plan-actions"><button class="text-button" type="button" data-fx="today-reset">' + t('todayRemake') + '</button><button class="text-button plan-ask-link" type="button" data-fx="ask-open">' + icon('spark') + t('askPlanLink') + '</button></div>'
+        + '</div>';
+    }
+    return '<section class="panel content-panel plan-panel" data-plan-panel="today"><div class="section-title-row"><div><h2>' + t('todayTitle') + '</h2><p>' + t('todayDesc') + '</p></div><span class="card-icon">' + icon('spark') + '</span></div>' + planModeSwitch() + body + '</section>';
+  }
+  function renderPlanPanel() {
+    return planMode === 'exam' ? renderExamPlanPanel() : renderTodayPlanPanel();
   }
   function currentStudySubject() {
     const id = state.settings.studySubject || 'general';
@@ -4519,6 +4718,23 @@ function ttAgeValue(v){
     else if (a === 'video-add') document.getElementById('user-video-file')?.click();
     else if (a === 'video-play') await playUserVideo(id);
     else if (a === 'video-remove') await removeUserVideo(id);
+    else if (a === 'plan-mode') {
+      const mode = b.dataset.mode === 'exam' ? 'exam' : 'today';
+      if (mode === planMode) return;
+      planMode = mode; todayNote = '';
+      try { localStorage.setItem('ff.planMode', mode); } catch (e) {}
+      render();
+    }
+    else if (a === 'today-start') {
+      const plan = state.todayPlan;
+      const session = plan && plan.sessions ? plan.sessions[Number(b.dataset.i)] : null;
+      if (!session) return;
+      state.settings.studySubject = session.subject; persist();
+      goToView('focus', 'prev');
+      if (activeView !== 'focus') { activeView = 'focus'; render(); }
+      if (!state.timer.running) { try { beginTimer(); } catch (e) {} }
+    }
+    else if (a === 'today-reset') { state.todayPlan = null; todayNote = ''; persist(); render(); }
     else if (a === 'plan-edit') { planEditing = true; render(); }
     else if (a === 'plan-cancel') { planEditing = false; render(); }
     else if (a === 'ask-open') { askOpen = true; askFocus = true; render(); }
@@ -4624,10 +4840,11 @@ function ttAgeValue(v){
     }
   });
   document.addEventListener('submit', event => {
-    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"],[data-form="ask"],[data-form="admin-add"],[data-form="profile-phone"]'); if (!f) return;
+    const f = event.target.closest('[data-form="pl-create"],[data-form="pl-rename"],[data-form="study-plan"],[data-form="today-plan"],[data-form="ask"],[data-form="admin-add"],[data-form="profile-phone"]'); if (!f) return;
     event.preventDefault();
     const kind = f.dataset.form, data = new FormData(f);
     if (kind === 'ask') { void sendAsk(f); return; }
+    if (kind === 'today-plan') { void requestTodayPlan(String(data.get('text') || ''), data.get('minutes')); return; }
     if (kind === 'admin-add') { void adminAdd(f); return; }
     if (kind === 'profile-phone') { void submitProfilePhone(f); return; }
     if (kind === 'pl-create') {
