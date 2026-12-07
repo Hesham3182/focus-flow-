@@ -78,7 +78,7 @@
   Object.assign(TEXT.ar, {
     muslimCorner:'ركن المسلم', muslimCornerDesc:'مواقيت الصلاة والأذان والتذكير بالصلاة على النبي.', gregorianDate:'التاريخ الميلادي', hijriDate:'التاريخ الهجري',
     prayerTimes:'مواقيت الصلاة', prayerLocation:'المدينة', cityPlaceholder:'المدينة', countryPlaceholder:'الدولة', useLocation:'استخدم موقعي',
-    refreshPrayerTimes:'تحديث المواقيت', prayerMethod:'طريقة الحساب', egyptMethod:'الهيئة المصرية للمساحة', mwlMethod:'رابطة العالم الإسلامي', makkahMethod:'أم القرى',
+    refreshPrayerTimes:'تحديث المواقيت', saveCity:'حفظ المدينة', prayerMethod:'طريقة الحساب', egyptMethod:'الهيئة المصرية للمساحة', mwlMethod:'رابطة العالم الإسلامي', makkahMethod:'أم القرى',
     prayerCalcNote:'قد تختلف المواقيت المحسوبة عن توقيت المسجد المحلي.', nextPrayer:'الصلاة القادمة', fajr:'الفجر', dhuhr:'الظهر', asr:'العصر', maghrib:'المغرب', isha:'العشاء',
     loadingPrayerTimes:'جارٍ تحميل المواقيت…', prayerTimesUnavailable:'تعذر تحميل المواقيت. تحقق من الإنترنت ثم أعد المحاولة.', prayerOfflineNote:'تحتاج المواقيت اتصالًا بالإنترنت أول مرة، ثم تُحفظ على هذا الجهاز.',
     adhanTitle:'الأذان', adhanEnabled:'شغّل الأذان عند دخول وقت الصلاة', adhanNote:'التسجيل المرفق جاهز. يعمل التنبيه أثناء فتح التطبيق، ويحترم الوضع الصامت.', stopAdhan:'إيقاف الأذان',
@@ -91,7 +91,7 @@
   Object.assign(TEXT.en, {
     muslimCorner:'Muslim corner', muslimCornerDesc:'Prayer times, adhan, and a salawat reminder.', gregorianDate:'Gregorian date', hijriDate:'Hijri date',
     prayerTimes:'Prayer times', prayerLocation:'City', cityPlaceholder:'City', countryPlaceholder:'Country', useLocation:'Use my location',
-    refreshPrayerTimes:'Refresh times', prayerMethod:'Calculation method', egyptMethod:'Egyptian General Authority of Survey', mwlMethod:'Muslim World League', makkahMethod:'Umm al-Qura',
+    refreshPrayerTimes:'Refresh times', saveCity:'Save city', prayerMethod:'Calculation method', egyptMethod:'Egyptian General Authority of Survey', mwlMethod:'Muslim World League', makkahMethod:'Umm al-Qura',
     prayerCalcNote:'Calculated times may differ from your local mosque.', nextPrayer:'Next prayer', fajr:'Fajr', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha',
     loadingPrayerTimes:'Loading prayer times…', prayerTimesUnavailable:'Could not load prayer times. Check your connection and try again.', prayerOfflineNote:'Prayer times need an internet connection the first time, then are saved on this device.',
     adhanTitle:'Adhan', adhanEnabled:'Play adhan when prayer time begins', adhanNote:'The included recording is ready. Alerts work while the app is open and respect silent mode.', stopAdhan:'Stop adhan',
@@ -930,7 +930,7 @@
     if (ok) toast(t('planAiReady'));
   }
   function defaultState() {
-    return { settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
+    return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
   function readState() {
     try {
@@ -947,7 +947,17 @@ function ttAgeValue(v){
 }
 
       const value = { settings: { ...base.settings, ...(saved.settings || {}) }, timer: { ...base.timer, ...(saved.timer || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [], sessions: Array.isArray(saved.sessions) ? saved.sessions : [], userSubjects: Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string') : [], hiddenSubjects: Array.isArray(saved.hiddenSubjects) ? saved.hiddenSubjects.filter(item => Object.hasOwn(SUBJECTS.ar, item)) : [], prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert: typeof saved.prayerLastAlert === 'string' ? saved.prayerLastAlert : '', prayerApproachLastAlert: typeof saved.prayerApproachLastAlert === 'string' ? saved.prayerApproachLastAlert : '', studyNotes: typeof saved.studyNotes === 'string' ? saved.studyNotes.slice(0,5000) : '', profile: saved.profile && typeof saved.profile === 'object' ? { name: typeof saved.profile.name === 'string' ? saved.profile.name.slice(0,60) : '', age: ttAgeValue(saved.profile.age), email: typeof saved.profile.email === 'string' ? saved.profile.email.slice(0,120) : '', dob: typeof saved.profile.dob === 'string' ? saved.profile.dob.slice(0,10) : '', welcomed: saved.profile.welcomed === true } : { name: '', age: '', email: '', dob: '', welcomed: false } };
-      value.playlists = saved.playlists; value.playlistTracks = saved.playlistTracks; value.autoPlaylist = saved.autoPlaylist; value.plMigrated = saved.plMigrated; value.studyPlan = saved.studyPlan; value.todayPlan = todayPlanClean(saved.todayPlan, new Set([...Object.keys(SUBJECTS.ar), ...(Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(it => it && typeof it.id === 'string').map(it => it.id) : [])])); value.countdown = saved.countdown; value.timetable = Array.isArray(saved.timetable) ? saved.timetable : null; value.ttDone = saved.ttDone && typeof saved.ttDone === 'object' && !Array.isArray(saved.ttDone) ? saved.ttDone : {}; value.ytVideos = Array.isArray(saved.ytVideos) ? saved.ytVideos.filter(v => v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)).slice(0, 60).map(v => ({ id: typeof v.id === 'string' && v.id ? v.id.slice(0, 40) : 'yt-' + v.videoId, videoId: v.videoId, title: String(v.title || '').slice(0, 120), addedAt: Number(v.addedAt) || 0 })) : []; fxNormalize(value);
+      value.playlists = saved.playlists; value.playlistTracks = saved.playlistTracks; value.autoPlaylist = saved.autoPlaylist; value.plMigrated = saved.plMigrated; value.studyPlan = saved.studyPlan; value.todayPlan = todayPlanClean(saved.todayPlan, new Set([...Object.keys(SUBJECTS.ar), ...(Array.isArray(saved.userSubjects) ? saved.userSubjects.filter(it => it && typeof it.id === 'string').map(it => it.id) : [])])); value.countdown = saved.countdown; value.timetable = Array.isArray(saved.timetable) ? saved.timetable : null; value.ttDone = saved.ttDone && typeof saved.ttDone === 'object' && !Array.isArray(saved.ttDone) ? saved.ttDone : {}; value.ytVideos = Array.isArray(saved.ytVideos) ? saved.ytVideos.filter(v => v && typeof v.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.videoId)).slice(0, 60).map(v => ({ id: typeof v.id === 'string' && v.id ? v.id.slice(0, 40) : 'yt-' + v.videoId, videoId: v.videoId, title: String(v.title || '').slice(0, 120), addedAt: Number(v.addedAt) || 0 })) : []; value.uiOwn = (function(o){
+        if (!o || typeof o !== 'object') return null;
+        const out = {};
+        if (['tl','tc','tr','cl','cc','cr','bl','bc','br','side'].includes(o.pos)) out.pos = o.pos;
+        if (['xs','small','normal','large','xl'].includes(o.size)) out.size = o.size;
+        if (o.hidden === true) out.hidden = true;
+        const dg = Number(o.digital); if (dg >= 1 && dg <= 8) out.digital = dg;
+        if (/^c[1-8]$/.test(String(o.analog || ''))) out.analog = String(o.analog);
+        if (/^t[1-8]$/.test(String(o.tree || ''))) out.tree = String(o.tree);
+        return Object.keys(out).length ? out : null;
+      })(saved.uiOwn); fxNormalize(value);
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
@@ -972,7 +982,7 @@ function ttAgeValue(v){
     } catch { return defaultState(); }
   }
   let state = readState();
-  const SYNC_KEYS=['tasks','sessions','userSubjects','hiddenSubjects','studyNotes','playlists','autoPlaylist','studyPlan','countdown','timetable','ttDone','ytVideos'];
+  const SYNC_KEYS=['tasks','sessions','userSubjects','hiddenSubjects','studyNotes','playlists','autoPlaylist','studyPlan','countdown','timetable','ttDone','ytVideos','uiOwn'];
   let syncRef=null,syncUnsub=null,syncTimer=null,syncApplying=false,syncReady=false,syncLastRemote=0,syncLastHash='',syncWarned=false;
   let activeView = 'focus';
   const VIEW_ORDER = ['focus','tasks','timetable','insights','ambience','muslim','settings'];
@@ -1839,7 +1849,7 @@ function ttAgeValue(v){
     const greeting=firstName?(isAr()?`أهلًا يا ${escapeHtml(firstName)} 👋`:`Hey ${escapeHtml(firstName)} 👋`):null;
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
       ${fxCard('focus','cdtop',countdownWidget('top'))}<div class="focus-layout"><section class="panel timer-panel" data-fx-card="focus:timer" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
-        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
+        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-tz-button" type="button" data-fx="tz-open" aria-label="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}" title="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}">${icon('timer')}</button><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
         ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body">${renderClockVisual(remaining,progress)}
           <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
@@ -2245,7 +2255,7 @@ function ttAgeValue(v){
       <button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${icon('settings')}${isAr() ? 'تعديل البيانات' : 'Edit details'}</button>`}
     </section>`;
     const timerCard = `<section class="panel settings-card" data-fx-card="settings:timer"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>`;
-    const appearanceCard = `<section class="panel settings-card" data-fx-card="settings:appearance"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
+    const appearanceCard = `<section class="panel settings-card" data-fx-card="settings:appearance"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button tz-open-button" type="button" data-fx="tz-open">${icon('timer')}${isAr() ? 'شكل المؤقت ومكانه' : 'Timer style and place'}</button><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
     const soundCard = `<section class="panel settings-card" data-fx-card="settings:sound"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span><div class="card-subtitle">${t('silentNote')}</div></div>${settingRow(t('silentMode'),' ',`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-note" style="margin:10px 0 4px">${t('mixerNote')}</div>${volSlider('App',t('volApp'))}${volSlider('Salawat',t('volSalawat'))}${volSlider('Prayer',t('volPrayer'))}</section>`;
     const shareCard = `<section class="panel settings-card share-card" data-fx-card="settings:share"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
     const dataCard = `<section class="panel settings-card" data-fx-card="settings:data"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
@@ -2259,7 +2269,7 @@ function ttAgeValue(v){
     return `<div class="extra-settings-layout"><section class="panel settings-card"><div class="settings-heading"><span>${icon('sound')}${t('alertSoundsTitle')}</span><div class="card-subtitle">${t('customAudioNote')}</div></div>${settingRow(t('salawatReminder'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatReminder')}"/>`)}${rows}</section></div>`;
   }
   function formatHijriDate() {
-    try { return new Intl.DateTimeFormat(isAr()?'ar-SA-u-ca-islamic-umalqura':'en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()); }
+    try { return new Intl.DateTimeFormat(isAr()?'ar-EG-u-ca-islamic-umalqura-nu-latn':'en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()); }
     catch { const h=state.prayerData?.hijri; return h?`${h.day||''} ${h.month?.ar||h.month?.en||''} ${h.year||''}`.trim():'—'; }
   }
   function formatPrayerTime(value) {
@@ -2294,7 +2304,7 @@ function ttAgeValue(v){
     const secs = Math.floor(left / 1000);
     return { key: up.key + (up.tomorrow ? '-t' : ''), label: up.label, time: up.time, tomorrow: up.tomorrow, h: Math.floor(secs / 3600), mi: Math.floor((secs % 3600) / 60), s: secs % 60 };
   }
-  function pcDigits(n){ const text = String(n).padStart(2, '0'); return isAr() ? text.replace(/[0-9]/g, d => TT_AR_DIGITS[Number(d)]) : text; }
+  function pcDigits(n){ return String(n).padStart(2, '0'); }
   function pcText(p){ return `${pcDigits(p.h)}:${pcDigits(p.mi)}:${pcDigits(p.s)}`; }
   // touches one text node per second; nothing else re-renders
   function tickPrayerCountdown(){
@@ -2337,7 +2347,7 @@ function ttAgeValue(v){
       ${fxCard('muslim','countdown',countdownCard)}
       <div class="prayer-date-grid" data-fx-card="muslim:dates"><section class="panel prayer-date-card"><span>${t('gregorianDate')}</span><strong>${gregorian}</strong></section><section class="panel prayer-date-card"><span>${t('hijriDate')}</span><strong>${hijri}</strong></section></div>
       <section class="panel prayer-panel" data-fx-card="muslim:prayers"><div class="section-title-row"><div><h2>${t('prayerTimes')}</h2><p>${t('prayerLocation')}: ${escapeHtml(loc.name||loc.city||t('useLocation'))}</p></div><button class="solid-button prayer-refresh" type="button" data-action="prayer-refresh">${icon('reset')}${t('refreshPrayerTimes')}</button></div>
-        <form class="prayer-location-form" data-form="prayer-city"><input class="field" name="city" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.city:'')}" placeholder="${t('cityPlaceholder')}" aria-label="${t('cityPlaceholder')}" required/><input class="field" name="country" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.country:'')}" placeholder="${t('countryPlaceholder')}" aria-label="${t('countryPlaceholder')}" required/><button class="solid-button" type="submit">${t('refreshPrayerTimes')}</button><button class="secondary-control location-button" type="button" data-action="use-location" title="${t('useLocation')}" aria-label="${t('useLocation')}">${icon('focus')}</button></form>
+        <form class="prayer-location-form" data-form="prayer-city"><input class="field" name="city" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.city:'')}" placeholder="${t('cityPlaceholder')}" aria-label="${t('cityPlaceholder')}" required/><input class="field" name="country" maxlength="80" value="${escapeHtml(loc.type==='city'?loc.country:'')}" placeholder="${t('countryPlaceholder')}" aria-label="${t('countryPlaceholder')}" required/><button class="solid-button" type="submit">${t('saveCity')}</button><button class="secondary-control location-button" type="button" data-action="use-location" title="${t('useLocation')}" aria-label="${t('useLocation')}">${icon('focus')}</button></form>
         ${settingRow(t('autoPrayerLocation'),t('autoPrayerLocationNote'),`<input class="switch" data-setting="autoPrayerLocation" type="checkbox" ${state.settings.autoPrayerLocation?'checked':''} aria-label="${t('autoPrayerLocation')}"/>`)}
         <div class="prayer-method-row"><span class="setting-name">${t('prayerMethod')}</span><select class="select-field compact-select" data-setting="prayerMethod">${methodOptions}</select></div>
         <div class="prayer-list">${prayerRows}</div>
@@ -2364,18 +2374,76 @@ function ttAgeValue(v){
     if(state.timer.mode==='focus')return '';
     return `<button type="button" class="break-tick-control ${state.settings.breakTicks?'active':''}" data-action="toggle-break-ticks" aria-pressed="${state.settings.breakTicks}">${icon(state.settings.breakTicks?'sound':'mute')}<span>${t('breakTick')}</span></button>`;
   }
+  // ---------- v92: قوالب المؤقت (رقمي / عقارب / شجرة) ----------
+  function tzDigits(remaining) { return fmtTime(remaining); }
+  function tzDigitalHtml(style, remaining, progress) {
+    const s = style || 1, time = tzDigits(remaining), mode = modeLabel(state.timer.mode);
+    const st = isAr() ? (state.timer.running ? 'شغّال' : 'متوقف') : (state.timer.running ? 'Running' : 'Paused');
+    const ring = (stroke, color, track, extra) => `<svg viewBox="0 0 250 250" width="100%" height="100%" ${extra || ''}><circle cx="125" cy="125" r="112" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="125" cy="125" r="112" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * 112 * progress / 100).toFixed(1)} ${(2 * Math.PI * 112).toFixed(1)}"/></svg>`;
+    const ticks = Array.from({ length: 44 }, (_, i) => `<i class="${i < 44 * progress / 100 ? 'on' : ''}" style="transform:rotate(${i * (360 / 44)}deg)"></i>`).join('');
+    const body = s === 2 ? ring(14, 'url(#tzg2)', 'rgba(234,241,233,.10)', '<defs><linearGradient id="tzg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cd76"/><stop offset="1" stop-color="#b9842c"/></linearGradient></defs>')
+      : s === 1 ? ring(2, 'var(--gold)', 'rgba(234,241,233,.12)')
+      : s === 5 ? ''
+      : s === 6 ? '<i class="tz-halo"></i>' : '';
+    if (s === 3) return `<div class="timer-ring tz-d tz-d3" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="tz-big" id="timer-time">${time}</div><div class="tz-line"></div><div class="tz-row"><span>${mode}</span><b>${st}</b></div></div></div>`;
+    if (s === 4) return `<div class="timer-ring tz-d tz-d4" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="tz-glass"><span class="tz-badge">${st}</span><div class="tz-big2" id="timer-time">${time}</div><div class="tz-lab">${mode}</div></div></div></div>`;
+    if (s === 5) return `<div class="timer-ring tz-d tz-d5" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="tz-seg">${ticks}</div><div class="tz-mid"><div class="tz-time" id="timer-time">${time}</div><div class="tz-lab">${mode} · ${st}</div></div></div></div>`;
+    if (s === 7) {
+      const d = time.split(''), boxes = d.map(ch => ch === ':' ? '<span class="tz-sep">:</span>' : `<span class="tz-flip"><b>${ch}</b></span>`).join('');
+      return `<div class="timer-ring tz-d tz-d7" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="tz-flips" id="timer-time">${boxes}</div><div class="tz-lab">${mode} · ${st}</div></div></div>`;
+    }
+    if (s === 8) return `<div class="timer-ring tz-d tz-d8" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="tz-pill"><div class="tz-pill-top"><div class="tz-time2" id="timer-time">${time}</div><span class="tz-badge">${st}</span></div><div class="tz-bar"><i style="width:${progress}%"></i></div><div class="tz-pill-lab"><span>${mode}</span><span>${Math.round(progress)}%</span></div></div></div></div>`;
+    return `<div class="timer-ring tz-d tz-d${s === 6 ? 6 : s}" id="timer-ring" style="--progress:${progress}%">${body}<div class="timer-ring-inner"><div class="tz-time" id="timer-time">${time}</div><div class="tz-lab">${mode}${s === 2 ? ' · ' + st : ''}</div>${s === 1 ? `<div class="tz-st">${st}</div>` : ''}</div></div>`;
+  }
+  function tzAnalogHtml(style, remaining, progress) {
+    const v = style || 'c1', mode = modeLabel(state.timer.mode), time = tzDigits(remaining);
+    const marks = Array.from({ length: 12 }, (_, i) => {
+      const a = (i * 30 - 90) * Math.PI / 180, big = i % 3 === 0, r1 = big ? 36.5 : 38.5, r2 = 43;
+      const x1 = 50 + r1 * Math.cos(a), y1 = 50 + r1 * Math.sin(a), x2 = 50 + r2 * Math.cos(a), y2 = 50 + r2 * Math.sin(a);
+      return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${big ? 'rgba(223,184,91,.85)' : 'rgba(234,241,233,.42)'}" stroke-width="${big ? 1.6 : 1}" stroke-linecap="round"/>`;
+    }).join('');
+    const dots = Array.from({ length: 12 }, (_, i) => `<i class="tz-dot" style="transform:rotate(${i * 30}deg) translateY(-46%)"></i>`).join('');
+    const nums = (list) => list.map(([n, deg]) => `<span class="tz-num" style="transform:rotate(${deg}deg) translateY(-84px) rotate(${-deg}deg)">${n}</span>`).join('');
+    const dial = `<svg class="tz-marks" viewBox="0 0 100 100" aria-hidden="true">${marks}</svg>`;
+    const hands = `<i class="clock-hand hour-hand" id="hour-hand"></i><i class="clock-hand minute-hand" id="minute-hand"></i><i class="clock-hand second-hand" id="second-hand"></i><b class="clock-pin"></b>`;
+    const extra = v === 'c2' ? nums([[12, 0], [3, 90], [9, 270]]) : v === 'c6' ? nums([['١٢', 0], ['٣', 90], ['٩', 270]]) : v === 'c8' ? `<span class="tz-num tz-num-top">12</span><span class="tz-num tz-num-bot">6</span>` : v === 'c3' || v === 'c7' ? dots : '';
+    const sub = v === 'c5' ? '<span class="tz-sub"></span>' : '';
+    return `<div class="timer-ring analog-timer-ring tz-a tz-${v}" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="analog-clock tz-c${v.slice(1)}" id="analog-clock" role="img" aria-label="${time}">${dial}${extra}${sub}${hands}<span class="clock-digits" id="clock-digits">${time}</span></div><div class="timer-caption">${mode}</div></div></div>`;
+  }
+  function tzTreeHtml(style, remaining, progress) {
+    const v = style || 't1', mode = modeLabel(state.timer.mode), time = tzDigits(remaining);
+    const L = (x, y, r, c) => `<ellipse class="tree-leaf ${c || ''}" data-tree-leaf cx="${x}" cy="${y}" rx="7" ry="4.2" transform="rotate(${r} ${x} ${y})"/>`;
+    const many = (pts) => pts.map(p => L(p[0], p[1], p[2], p[3])).join('');
+    const arts = {
+      t1: `<path class="tz-trunk" d="M100 168 C97 138 99 112 100 88 M100 128 C84 112 72 98 62 78 M100 118 C116 100 128 84 138 64 M99 146 C83 136 70 128 56 112 M100 140 C118 128 132 118 146 100"/>${many([[62, 66, -20], [80, 54, 15], [100, 48, -10], [120, 52, 25], [138, 62, -15], [70, 86, 20], [92, 78, -25], [114, 80, 15], [134, 88, -20], [56, 104, -15], [78, 100, 20], [100, 96, -10], [124, 100, 25], [144, 104, -20], [88, 64, 10], [110, 66, -15]])}`,
+      t2: `<path class="tz-pot" d="M58 168 h84 l-10 16 h-64 z"/><path class="tz-pot-top" d="M54 158 h92 v10 h-92 z"/><path class="tz-trunk" d="M100 158 C96 140 104 128 96 112 M96 122 C84 114 74 108 66 100 M98 116 C110 108 120 102 128 94"/>${many([[66, 94, -15], [82, 86, 20], [100, 88, -20], [118, 86, 15], [130, 90, -10], [74, 108, 25], [96, 104, -15], [116, 106, 20], [58, 102, -25], [140, 100, 20]])}`,
+      t3: `<path class="tz-trunk" d="M100 168 C104 140 100 118 96 96"/><g class="tz-frond"><path d="M96 96 C74 84 58 76 40 78"/><path d="M96 96 C78 74 66 62 52 50"/><path d="M96 96 C96 72 96 58 100 42"/><path d="M96 96 C114 74 126 62 140 50"/><path d="M96 96 C118 84 134 78 152 80"/></g>${many([[40, 78, -10, 'is-gold'], [52, 50, -30, 'is-gold'], [100, 42, 0, 'is-gold'], [140, 50, 30, 'is-gold'], [152, 80, 10, 'is-gold']])}<path class="tz-ground" d="M60 172 Q100 164 140 172"/>`,
+      t4: `<path class="tz-trunk" d="M100 172 v-26"/><path class="tz-tier1" d="M100 34 L64 86 H136 Z"/><path class="tz-tier2" d="M100 66 L54 124 H146 Z"/><path class="tz-tier3" d="M100 100 L46 160 H154 Z"/><g class="tz-baubles"><circle cx="100" cy="58" r="3"/><circle cx="86" cy="106" r="3"/><circle cx="118" cy="134" r="3"/><circle cx="74" cy="140" r="2.5"/></g>`,
+      t5: `<circle class="tz-halo-ring" cx="100" cy="92" r="66"/>${many([[70, 60, -20], [92, 50, 15], [116, 56, -10], [134, 74, 25], [62, 84, 20], [86, 80, -25], [110, 82, 15], [130, 96, -20], [70, 106, -15], [96, 104, 20], [120, 110, -10], [86, 128, 25], [108, 130, -20], [100, 92, 0, 'is-gold']])}<path class="tz-trunk" d="M100 158 v-26"/>`,
+      t6: `<g class="tz-line-tree"><path d="M100 172 V96"/><path d="M100 132 L70 108"/><path d="M100 124 L132 100"/><path d="M100 112 L82 88"/><path d="M100 106 L120 84"/></g><g class="tz-dots"><circle cx="70" cy="108" r="3.4"/><circle cx="132" cy="100" r="3.4"/><circle cx="82" cy="88" r="3.4"/><circle cx="120" cy="84" r="3.4"/><circle cx="100" cy="86" r="4.4"/><circle cx="58" cy="126" r="2.6"/><circle cx="144" cy="120" r="2.6"/></g><path class="tz-ground" d="M56 176 Q100 168 144 176"/>`,
+      t7: `<path class="tz-trunk" d="M100 170 C96 142 100 118 98 92 M98 128 C82 114 70 104 60 92 M99 118 C114 104 126 92 138 80 M99 148 C86 140 74 134 62 124"/><g class="tz-blossom">${[[60, 90], [74, 74], [92, 64], [110, 66], [128, 76], [138, 84], [70, 106], [88, 98], [106, 96], [122, 104], [82, 124], [100, 118], [118, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join('')}</g>${many([[50, 138, 20, 'is-dry'], [150, 132, -20, 'is-dry'], [104, 150, 10, 'is-dry']])}`,
+      t8: `<path class="tz-trunk" d="M100 104 v40"/><g class="tz-roots"><path d="M100 144 C92 154 84 160 74 164"/><path d="M100 144 C108 154 116 160 126 164"/><path d="M100 150 C98 160 96 168 94 176"/></g><circle class="tz-canopy" cx="100" cy="72" r="44"/>${many([[80, 58, -20], [100, 50, 10], [120, 60, -15], [70, 78, 20], [92, 74, -25], [114, 80, 15], [132, 86, -20], [78, 96, 15], [104, 96, -10]])}`
+    };
+    return `<div class="timer-ring tree-timer-ring tz-tree tz-${v}" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><svg class="tree-visual" viewBox="0 0 200 190" role="img" aria-label="${isAr() ? 'شجرة' : 'Tree'}">${arts[v]}</svg><div class="tz-time3" id="timer-time">${time}</div><div class="timer-caption">${mode}</div></div></div>`;
+  }
   function renderClockVisual(remaining,progress) {
     const face=state.settings.clockFace;
+    const own=tzOwn();
     if(face==='analog'){
-      const ticks=Array.from({length:12},(_,i)=>`<span class="clock-tick" style="--tick:${i}"></span>`).join('');
-      return `<div class="timer-ring analog-timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="analog-clock" id="analog-clock" role="img" aria-label="${fmtTime(remaining)}">${ticks}<i class="clock-hand hour-hand" id="hour-hand"></i><i class="clock-hand minute-hand" id="minute-hand"></i><i class="clock-hand second-hand" id="second-hand"></i><b class="clock-pin"></b></div><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
+      return tzAnalogHtml(own.analog || 'c1', remaining, progress);
+      const ticks=Array.from({length:12},(_,i)=>{const a=(i*30-90)*Math.PI/180,big=i%3===0,r1=big?36.5:38.5,r2=43;
+        const x1=50+r1*Math.cos(a),y1=50+r1*Math.sin(a),x2=50+r2*Math.cos(a),y2=50+r2*Math.sin(a);
+        return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${big?'rgba(223,184,91,.85)':'rgba(234,240,229,.45)'}" stroke-width="${big?1.6:1}" stroke-linecap="round"/>`;}).join('');
+      const dial=`<svg class="clock-face-marks" viewBox="0 0 100 100" aria-hidden="true">${ticks}</svg>`;
+      return `<div class="timer-ring analog-timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="analog-clock" id="analog-clock" role="img" aria-label="${fmtTime(remaining)}">${ticks}<i class="clock-hand hour-hand" id="hour-hand"></i><i class="clock-hand minute-hand" id="minute-hand"></i>${dial}<i class="clock-hand second-hand" id="second-hand"></i><b class="clock-pin"></b><span class="clock-digits" id="clock-digits">${fmtTime(remaining)}</span></div><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
     }
     if(face==='tree'){
+      return tzTreeHtml(own.tree || 't1', remaining, progress);
       const leaves=[[48,44,-30],[68,31,25],[87,43,-10],[108,28,35],[128,39,-35],[148,47,15],[56,70,20],[77,61,-40],[99,53,15],[122,65,-20],[143,71,40],[68,89,-25],[91,80,35],[116,90,-35],[135,94,15]];
       const leafMarkup=leaves.map(([x,y,r],i)=>`<ellipse class="tree-leaf" data-tree-leaf="${i}" cx="${x}" cy="${y}" rx="7" ry="4" transform="rotate(${r} ${x} ${y})"/>`).join('');
       return `<div class="timer-ring tree-timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><svg class="tree-visual" viewBox="0 0 200 180" role="img" aria-label="${isAr()?'شجرة تساقط أوراقها تدريجيًا مع تقدم الجلسة':'A tree shedding leaves as the session progresses'}"><path class="tree-ground" d="M28 157 Q100 146 172 157"/><path class="tree-trunk" d="M100 155 C98 126 99 106 100 83 M100 119 C83 104 72 90 61 70 M100 109 C116 92 127 77 137 57 M99 137 C82 127 68 119 53 105 M100 131 C119 119 134 109 149 94"/>${leafMarkup}</svg><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
     }
-    return `<div class="timer-ring" id="timer-ring" style="--progress:${progress}%"><div class="timer-ring-inner"><div class="timer-time" id="timer-time">${fmtTime(remaining)}</div><div class="timer-caption">${modeLabel(state.timer.mode)}</div></div></div>`;
+    return tzDigitalHtml(own.digital || 1, remaining, progress);
   }
   function completionModal() {
     if(!modalOpen)return '';
@@ -3312,7 +3380,7 @@ function ttAgeValue(v){
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView==='admin'?'adminTitle':activeView)} — FOCUS FLOW`;
     const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():activeView==='admin'?renderAdminPage():renderSettings();
-    root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
+    root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${tzSheetHtml()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     root.querySelector('.install-button')?.remove();
     if (keepScroll) {
       window.scrollTo(0, prevY);
@@ -3359,7 +3427,15 @@ function ttAgeValue(v){
     const miniTime=$('#mini-time');if(miniTime)miniTime.textContent=fmtTime(remaining);
     if(ring)ring.style.setProperty('--progress',`${progress}%`);
     const seconds=Math.ceil(remaining/1000),hour=$('#hour-hand'),minute=$('#minute-hand'),second=$('#second-hand');
-    if(hour&&minute&&second){const remainingMinutes=remaining/60_000;hour.style.transform=`rotate(${(remainingMinutes/60%12)*30}deg)`;minute.style.transform=`rotate(${(remainingMinutes%60)*6}deg)`;second.style.transform=`rotate(${(seconds%60)*6}deg)`;}
+    if(hour&&minute&&second){
+      // v92: العقارب كانت بتلف عكس وبتعرض الوقت المتبقي مكان الساعة.
+      // بقت تعرض الوقت الحقيقي وتلف مع عقارب الساعة.
+      const now=new Date(),h=now.getHours()%12,m=now.getMinutes(),s=now.getSeconds();
+      hour.style.transform=`rotate(${(h+m/60+s/3600)*30}deg)`;
+      minute.style.transform=`rotate(${(m+s/60)*6}deg)`;
+      second.style.transform=`rotate(${s*6}deg)`;
+      const digits=document.getElementById('clock-digits'); if(digits){const txt=fmtTime(remaining); if(digits.textContent!==txt)digits.textContent=txt;}
+    }
     const fallen=Math.floor(progress/100*15);document.querySelectorAll('[data-tree-leaf]').forEach((leaf,index)=>leaf.classList.toggle('is-fallen',index<fallen));
   }
 
@@ -3443,6 +3519,8 @@ function ttAgeValue(v){
       lastRestTickSecond=seconds;
     }
   }
+  // v92: ساعة العقارب لازم تفضل ماشية حتى لو المؤقت واقف
+  setInterval(()=>{try{if(document.getElementById('analog-clock'))updateClock();}catch(e){}},1000);
   function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},200);}
   function setMode(mode){if(!['focus','shortBreak','longBreak'].includes(mode))return;state.timer.running=false;state.timer.deadline=null;state.timer.mode=mode;state.timer.remainingMs=durationFor(mode,state.settings);lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();}
   function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus'){void playEventSound('focusStart','start');maybeAutoplayPlaylist();}else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
@@ -5104,7 +5182,7 @@ function ttAgeValue(v){
   ];
   const UI_RADII = [{ id: 'sharp', px: 10 }, { id: 'soft', px: 16 }, { id: 'round', px: 22 }];
   const UI_DENSITIES = [{ id: 'comfortable' }, { id: 'compact' }];
-  let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0;
+  let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0, tzSheetOpen = false;
 
   const UI_LOGO_MAX = 120000;
   function uiLogoClean(v) {
@@ -5154,6 +5232,29 @@ function ttAgeValue(v){
     };
   }
   function uiActive() { return uiSanitize((isRootAdmin() && uiDraft) ? uiDraft : uiPublished); }
+  // ---------- v92: زون المؤقت لكل مستخدم لوحده ----------
+  const TZ_POS = ['side', 'tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br', 'hidden'];
+  const TZ_SIZES = [{ id: 'xs', z: 0.72 }, { id: 'small', z: 0.86 }, { id: 'normal', z: 1 }, { id: 'large', z: 1.22 }, { id: 'xl', z: 1.45 }];
+  const TZ_DIGITAL = [1, 2, 3, 4, 5, 6, 7, 8];
+  const TZ_ANALOG = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+  const TZ_TREE = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
+  function tzOwn() {
+    const o = (state && state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
+    return {
+      pos: TZ_POS.indexOf(o.pos) >= 0 ? o.pos : null,
+      size: TZ_SIZES.some(s => s.id === o.size) ? o.size : null,
+      hidden: o.hidden === true,
+      digital: TZ_DIGITAL.indexOf(Number(o.digital)) >= 0 ? Number(o.digital) : null,
+      analog: TZ_ANALOG.indexOf(o.analog) >= 0 ? o.analog : null,
+      tree: TZ_TREE.indexOf(o.tree) >= 0 ? o.tree : null
+    };
+  }
+  function tzSave(patch) {
+    const base = (state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
+    state.uiOwn = Object.assign({}, base, patch || {});
+    persist(); render();
+  }
+  function tzSizeZoom() { const own = tzOwn(), id = own.size || 'normal'; const s = TZ_SIZES.filter(x => x.id === id)[0] || TZ_SIZES[2]; return s.z; }
   function uiHasConfig() { return Boolean((isRootAdmin() && (uiDraft || uiPublished)) || uiPublished); }
   function uiStatusKind() {
     const pub = uiPublished ? uiSanitize(uiPublished) : null;
@@ -5373,6 +5474,12 @@ function ttAgeValue(v){
     else if (a === 'admin-back') { closeAdminPage(); }
     else if (a === 'admin-refresh') { void adminLoad(adminTab); }
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
+    else if (a === 'tz-open') { tzSheetOpen = true; render(); }
+    else if (a === 'tz-close') { tzSheetOpen = false; render(); }
+    else if (a === 'tz-pos') { const id = b.dataset.id; if (id === 'hidden') tzSave({ hidden: !tzOwn().hidden }); else tzSave({ pos: id, hidden: false }); }
+    else if (a === 'tz-size') { const own = tzOwn(); const cur = TZ_SIZES.findIndex(s => s.id === (own.size || 'normal')); const next = Math.max(0, Math.min(TZ_SIZES.length - 1, cur + Number(b.dataset.dir || 0))); tzSave({ size: TZ_SIZES[next].id }); }
+    else if (a === 'tz-face') { const id = b.dataset.id; if (['digital', 'analog', 'tree'].indexOf(id) >= 0) { state.settings.clockFace = id; persist(); render(); } }
+    else if (a === 'tz-style') { const kind = b.dataset.kind, id = b.dataset.id; const patch = {}; if (kind === 'digital') patch.digital = Number(id); else patch[kind] = id; tzSave(patch); }
     else if (a === 'ui-page') { if (UI_PAGE_IDS.indexOf(b.dataset.page) >= 0 && uiPageSel !== b.dataset.page) { uiPageSel = b.dataset.page; render(); } }
     else if (a === 'ui-width') { uiSetWidth(b.dataset.page, b.dataset.id, b.dataset.w); }
     else if (a === 'ui-size') { uiSet('timerSize', b.dataset.id); }
@@ -5699,9 +5806,12 @@ function ttAgeValue(v){
   function fxTimerApply() {
     const cfg = uiCfg || uiDefaults();
     const panel = document.querySelector('.timer-panel');
-    if (panel) panel.style.setProperty('--ff-timer-zoom', cfg.timerSize === 'small' ? '0.8' : cfg.timerSize === 'large' ? '1.2' : '1');
+    const own = tzOwn();
+    const sizeId = own.size || cfg.timerSize;
+    const zoom = TZ_SIZES.some(s => s.id === sizeId) ? tzSizeZoom() : (sizeId === 'small' ? 0.8 : sizeId === 'large' ? 1.2 : 1);
+    if (panel) panel.style.setProperty('--ff-timer-zoom', String(zoom));
     const layout = document.querySelector('.focus-layout');
-    const pos = cfg.timerPos;
+    const pos = own.hidden ? 'hidden' : (own.pos || cfg.timerPos);
     const off = pos === 'hidden';
     if (panel) panel.style.display = off ? 'none' : '';
     const second = document.getElementById('fx-timer2');
@@ -5734,6 +5844,47 @@ function ttAgeValue(v){
     fx2Act(String(b.getAttribute('data-fx2') || ''));
   });
   // ---------- لوحة المظهر: الصفحات وكروتها + المؤقت ----------
+  function tzPosLabel(id) {
+    return id === 'hidden' ? (isAr() ? 'مخفي' : 'Hidden') : id === 'side' ? (isAr() ? 'الجنب' : 'Side')
+      : id === 'tl' ? (isAr() ? 'فوق شمال' : 'Top left') : id === 'tc' ? (isAr() ? 'فوق' : 'Top') : id === 'tr' ? (isAr() ? 'فوق يمين' : 'Top right')
+        : id === 'cl' ? (isAr() ? 'شمال' : 'Left') : id === 'cc' ? (isAr() ? 'النص' : 'Centre') : id === 'cr' ? (isAr() ? 'يمين' : 'Right')
+          : id === 'bl' ? (isAr() ? 'تحت شمال' : 'Bottom left') : id === 'bc' ? (isAr() ? 'تحت' : 'Bottom') : (isAr() ? 'تحت يمين' : 'Bottom right');
+  }
+  function tzSheetHtml() {
+    if (!tzSheetOpen) return '';
+    const own = tzOwn(), cfg = uiCfg || uiDefaults();
+    const pos = own.hidden ? 'hidden' : (own.pos || cfg.timerPos || 'side');
+    const size = own.size || (['small', 'large'].indexOf(cfg.timerSize) >= 0 ? cfg.timerSize : 'normal');
+    const sizeIdx = TZ_SIZES.findIndex(s => s.id === size);
+    const sizeLabel = { xs: isAr() ? 'أصغر' : 'XS', small: isAr() ? 'صغير' : 'Small', normal: isAr() ? 'عادي' : 'Normal', large: isAr() ? 'كبير' : 'Large', xl: isAr() ? 'أكبر' : 'XL' }[size];
+    const cells = ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'];
+    const face = state.settings.clockFace;
+    const chips = (list, cur, kind, labelOf) => `<div class="tz-chips">${list.map(id => `<button class="tz-chip${String(cur) === String(id) ? ' is-on' : ''}" type="button" data-fx="tz-style" data-kind="${kind}" data-id="${id}" aria-pressed="${String(cur) === String(id)}">${labelOf(id)}</button>`).join('')}</div>`;
+    return `<div class="tz-sheet-back" data-fx="tz-close"></div>
+    <aside class="tz-sheet" role="dialog" aria-modal="true" aria-label="${isAr() ? 'زون المؤقت' : 'Timer zone'}">
+      <div class="tz-sheet-head"><strong>${isAr() ? 'زون المؤقت' : 'Timer zone'}</strong><button class="tz-x" type="button" data-fx="tz-close" aria-label="${isAr() ? 'إغلاق' : 'Close'}">${icon('close')}</button></div>
+      <div class="tz-sheet-body">
+        <div class="tz-block"><span class="tz-block-title">${isAr() ? 'المكان جوه الزون' : 'Position in the zone'}</span>
+          <div class="tz-grid">${cells.map(id => `<button class="tz-cell${pos === id ? ' is-on' : ''}" type="button" data-fx="tz-pos" data-id="${id}" aria-label="${tzPosLabel(id)}" title="${tzPosLabel(id)}"><i></i></button>`).join('')}</div>
+          <div class="tz-pos-row"><button class="tz-hide${pos === 'side' ? ' is-on' : ''}" type="button" data-fx="tz-pos" data-id="side">${icon('timer')}<span>${isAr() ? 'الجنب (الافتراضي)' : 'Side (default)'}</span></button>
+          <button class="tz-hide${pos === 'hidden' ? ' is-on' : ''}" type="button" data-fx="tz-pos" data-id="hidden">${icon('close')}<span>${isAr() ? 'شيلها خالص' : 'Hide it'}</span></button></div>
+        </div>
+        <div class="tz-block"><span class="tz-block-title">${isAr() ? 'الحجم' : 'Size'}</span>
+          <div class="tz-size-row"><button class="tz-step" type="button" data-fx="tz-size" data-dir="-1" aria-label="${isAr() ? 'أصغر' : 'Smaller'}">−</button>
+            <span class="tz-size-label">${sizeLabel}</span>
+            <button class="tz-step" type="button" data-fx="tz-size" data-dir="1" aria-label="${isAr() ? 'أكبر' : 'Bigger'}">+</button></div>
+          <div class="tz-size-dots">${TZ_SIZES.map((s, i) => `<i class="${i <= sizeIdx ? 'on' : ''}"></i>`).join('')}</div>
+        </div>
+        <div class="tz-block"><span class="tz-block-title">${isAr() ? 'شكل المؤقت' : 'Timer style'}</span>
+          <div class="tz-face-row">${[['digital', isAr() ? 'رقمي' : 'Digital'], ['analog', isAr() ? 'عقارب' : 'Clock'], ['tree', isAr() ? 'شجرة' : 'Tree']].map(([id, lab]) => `<button class="tz-face${face === id ? ' is-on' : ''}" type="button" data-fx="tz-face" data-id="${id}">${lab}</button>`).join('')}</div>
+          <div class="tz-style-block${face === 'digital' ? '' : ' is-off'}"><span class="tz-mini">${isAr() ? 'الرقمي' : 'Digital'}</span>${chips(TZ_DIGITAL, own.digital || 1, 'digital', id => String(id))}</div>
+          <div class="tz-style-block${face === 'analog' ? '' : ' is-off'}"><span class="tz-mini">${isAr() ? 'العقارب' : 'Clock'}</span>${chips(TZ_ANALOG, own.analog || 'c1', 'analog', id => id.toUpperCase())}</div>
+          <div class="tz-style-block${face === 'tree' ? '' : ' is-off'}"><span class="tz-mini">${isAr() ? 'الشجرة' : 'Tree'}</span>${chips(TZ_TREE, own.tree || 't1', 'tree', id => id.toUpperCase())}</div>
+        </div>
+        <div class="tz-note">${isAr() ? 'ده بيتحفظ على حسابك انت بس، ومش بيأثر على أي حد تاني.' : 'Saved to your own account only. Nobody else is affected.'}</div>
+      </div>
+    </aside>`;
+  }
   function uiPageChip(page) {
     return '<button class="ui-page-chip' + (uiPageSel === page ? ' is-on' : '') + '" type="button" data-fx="ui-page" data-page="' + page + '" aria-pressed="' + (uiPageSel === page ? 'true' : 'false') + '">' + uiPageName(page) + '</button>';
   }
