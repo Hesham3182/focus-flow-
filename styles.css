@@ -1298,3 +1298,37 @@ main.fx-halves > *:not([data-fx-w="half"]) { grid-column: 1 / -1; }
 .tz-prev-inner .timer-ring { min-height: 0; }
 .tz-prev-tag { display: block; padding: 3px 0 5px; font-size: 10px; font-weight: 700; color: var(--muted); text-align: center; }
 .tz-prev.is-on .tz-prev-tag { color: var(--gold); }
+
+/* ===== v95: pinch على الساعة بس، ومفيش زووم للصفحة ===== */
+html, body { touch-action: pan-x pan-y; }
+.timer-ring, .timer-visual { touch-action: none; -webkit-user-select: none; user-select: none; }
+.tz-reset-button { margin-top: 10px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tz-reset-button .icon { width: 15px; height: 15px; }
+/* ===== v96: الديسكتوب — المؤقت مالي الشاشة، واللي جواه هو اللي بيتحرك ===== */
+@media (min-width: 901px) {
+  .app-shell { width: min(1840px, calc(100% - 24px)); }
+  .focus-layout, .focus-layout.is-pos-free, .focus-layout.is-pos-center, .focus-layout.is-pos-top { display: block; }
+  .focus-layout .timer-panel, .focus-layout.is-pos-free .timer-panel, .focus-layout.is-pos-center .timer-panel {
+    width: 100%; max-width: none; min-height: calc(100vh - 262px); border-radius: 20px;
+    display: flex; flex-direction: column; padding: 22px 26px 26px;
+  }
+  .focus-layout .timer-panel .timer-body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
+  .focus-layout .timer-panel .timer-controls { flex: 0 0 auto; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+  .focus-layout .timer-panel .timer-hint { margin: 0; }
+  .focus-layout .timer-ring { width: min(calc(clamp(260px, 34vh, 520px) * var(--ff-timer-zoom, 1)), 86%); }
+  .focus-layout .timer-time { font-size: calc(clamp(62px, 7.4vh, 118px) * var(--ff-timer-zoom, 1)); }
+  .focus-layout .clock-digits { font-size: calc(clamp(20px, 2.2vh, 30px) * var(--ff-timer-zoom, 1)); }
+  .focus-layout .right-column, .focus-layout.is-pos-free .right-column, .focus-layout.is-pos-center .right-column, .focus-layout.is-pos-top .right-column {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; gap: 14px; margin-top: 16px;
+  }
+  .focus-layout .right-column .scenes-card, .focus-layout .right-column .today-card { grid-column: span 1; }
+  .tz-style-btn { margin-top: 12px; }
+  .focus-layout { margin-top: 2px; }
+  .page-head { margin-bottom: 10px; }
+  .daily-quote { margin-bottom: 8px; }
+}
+@media (min-width: 1500px) {
+  .focus-layout .timer-ring { width: min(calc(clamp(300px, 36vh, 560px) * var(--ff-timer-zoom, 1)), 84%); }
+  .focus-layout .timer-time { font-size: calc(clamp(70px, 8vh, 132px) * var(--ff-timer-zoom, 1)); }
+}
+}

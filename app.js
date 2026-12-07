@@ -932,6 +932,16 @@
   function defaultState() {
     return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
+  // ===== v95: مخرج طوارئ — ?reset=1 بيرجّع شكل الواجهة للافتراضي =====
+  function tzResetUi(showToast) {
+    try { state.uiOwn = null; } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, state, { uiOwn: null }))); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.delete('reset'); history.replaceState(null, '', u.toString()); } catch (e) {}
+    try { if (typeof fullscreenTimer !== 'undefined') fullscreenTimer = false; } catch (e) {}
+    render();
+    if (showToast) { try { toast(isAr() ? 'رجّعنا شكل المؤقت الافتراضي' : 'Timer look is back to default'); } catch (e) {} }
+  }
+
   function readState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -953,8 +963,7 @@ function ttAgeValue(v){
         if (['tl','tc','tr','cl','cc','cr','bl','bc','br','side'].includes(o.pos)) out.pos = o.pos;
         if (['xs','small','normal','large','xl'].includes(o.size)) out.size = o.size;
         if (o.hidden === true) out.hidden = true;
-        ['dx','dy'].forEach(k => { const v = Number(o[k]); if (Number.isFinite(v)) out[k] = Math.max(-900, Math.min(900, Math.round(v))); });
-        const dg = Number(o.digital); if (dg >= 1 && dg <= 8) out.digital = dg;
+                const dg = Number(o.digital); if (dg >= 1 && dg <= 8) out.digital = dg;
         if (/^c[1-8]$/.test(String(o.analog || ''))) out.analog = String(o.analog);
         if (/^t[1-8]$/.test(String(o.tree || ''))) out.tree = String(o.tree);
         return Object.keys(out).length ? out : null;
@@ -2256,7 +2265,7 @@ function ttAgeValue(v){
       <button class="text-button account-edit-toggle" type="button" data-action="edit-profile">${icon('settings')}${isAr() ? 'تعديل البيانات' : 'Edit details'}</button>`}
     </section>`;
     const timerCard = `<section class="panel settings-card" data-fx-card="settings:timer"><div class="settings-heading"><span>${icon('timer')}${t('timerSettings')}</span><div class="card-subtitle">${t('timerSettingsDesc')}</div></div><div class="duration-grid">${duration('focus',t('focusDuration'),100)}${duration('shortBreak',t('shortDuration'),60)}${duration('longBreak',t('longDuration'),120)}</div>${settingRow(t('roundsBeforeLong'),' ',`<input class="field compact-field" data-setting="rounds" type="number" min="2" max="8" value="${s.rounds}"/>`)}${settingRow(t('dailyTarget'),' ',`<input class="field compact-field" data-setting="dailyTarget" type="number" min="1" max="16" value="${s.dailyTarget}"/>`)}${settingRow(t('autoStart'),t('autoStartNote'),`<input class="switch" data-setting="autoStart" type="checkbox" ${s.autoStart?'checked':''} aria-label="${t('autoStart')}"/>`)}</section>`;
-    const appearanceCard = `<section class="panel settings-card" data-fx-card="settings:appearance"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button tz-open-button" type="button" data-fx="tz-open">${icon('timer')}${isAr() ? 'شكل المؤقت ومكانه' : 'Timer style and place'}</button><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
+    const appearanceCard = `<section class="panel settings-card" data-fx-card="settings:appearance"><div class="settings-heading"><span>${icon('focus')}${t('appearance')}</span><div class="card-subtitle">${t('appearanceDesc')}</div></div><div class="setting-row"><div class="setting-name">${t('language')}</div><select class="select-field compact-select" data-setting="lang"><option value="ar" ${isAr()?'selected':''}>العربية</option><option value="en" ${!isAr()?'selected':''}>English</option></select></div>${settingRow(t('perfMode'),t('perfModeNote'),`<input class="switch" data-setting="perfMode" type="checkbox" ${s.perfMode?'checked':''} aria-label="${t('perfMode')}"/>`)}<div class="setting-row"><div class="setting-name">${t('fontSize')}</div><button class="select-field compact-select font-open-button" type="button" data-action="open-font" aria-label="${t('fontSize')}">${s.fontScale}%</button></div><button class="solid-button tz-open-button" type="button" data-fx="tz-open">${icon('timer')}${isAr() ? 'شكل المؤقت ومكانه' : 'Timer style and place'}</button><button class="solid-button studio-open-button" type="button" data-action="open-studio">🎛️ ${isAr()?'استوديو التصميم':'Design studio'}</button><button class="ghost-button tz-reset-button" type="button" data-fx="tz-reset">${icon('reset')}${isAr()?'استعادة الشكل الافتراضي':'Restore the default look'}</button><div class="setting-name" style="margin:14px 0 10px">${t('scene')}</div><div class="color-scenes">${scenes}</div></section>`;
     const soundCard = `<section class="panel settings-card" data-fx-card="settings:sound"><div class="settings-heading"><span>${icon('sound')}${t('soundTitle')}</span><div class="card-subtitle">${t('silentNote')}</div></div>${settingRow(t('silentMode'),' ',`<input class="switch" data-setting="silent" type="checkbox" ${s.silent?'checked':''} aria-label="${t('silentMode')}"/>`)}<div class="setting-note" style="margin:10px 0 4px">${t('mixerNote')}</div>${volSlider('App',t('volApp'))}${volSlider('Salawat',t('volSalawat'))}${volSlider('Prayer',t('volPrayer'))}</section>`;
     const shareCard = `<section class="panel settings-card share-card" data-fx-card="settings:share"><div class="settings-heading"><span>${icon('share')}${t('shareTitle')}</span><div class="card-subtitle">${t('shareNote')}</div></div><button class="solid-button share-app-button" type="button" data-action="share-app">${icon('share')}${t('shareAction')}</button></section>`;
     const dataCard = `<section class="panel settings-card" data-fx-card="settings:data"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
@@ -3378,6 +3387,7 @@ function ttAgeValue(v){
     root.classList.toggle('perf-mode',!!state.settings.perfMode);
     root.classList.toggle('is-running',!!state.timer.running);
     root.classList.toggle('ff-fullscreen',fullscreenTimer);
+  if (/[?&]reset=1\b/.test(location.search) && !window.__tzResetDone) { window.__tzResetDone = true; setTimeout(function () { tzResetUi(true); }, 60); }
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView==='admin'?'adminTitle':activeView)} — FOCUS FLOW`;
     const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():activeView==='admin'?renderAdminPage():renderSettings();
@@ -5248,8 +5258,6 @@ function ttAgeValue(v){
       digital: TZ_DIGITAL.indexOf(Number(o.digital)) >= 0 ? Number(o.digital) : null,
       analog: TZ_ANALOG.indexOf(o.analog) >= 0 ? o.analog : null,
       tree: TZ_TREE.indexOf(o.tree) >= 0 ? o.tree : null,
-      dx: Number.isFinite(Number(o.dx)) ? Number(o.dx) : 0,
-      dy: Number.isFinite(Number(o.dy)) ? Number(o.dy) : 0
     };
   }
   function tzSave(patch) {
@@ -5479,8 +5487,9 @@ function ttAgeValue(v){
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
     else if (a === 'tz-open') { tzSheetMode = 'zone'; tzSheetOpen = true; render(); }
     else if (a === 'tz-styles') { tzSheetMode = 'styles'; tzSheetOpen = true; render(); }
+    else if (a === 'tz-reset') { tzResetUi(true); }
     else if (a === 'tz-close') { tzSheetOpen = false; render(); }
-    else if (a === 'tz-pos') { const id = b.dataset.id; if (id === 'hidden') tzSave({ hidden: !tzOwn().hidden }); else tzSave({ pos: id, hidden: false }); }
+    else if (a === 'tz-pos') { const id = b.dataset.id; if (id === 'hidden') { if (!tzOwn().hidden && fullscreenTimer) { fullscreenTimer = false; } tzSave({ hidden: !tzOwn().hidden }); } else tzSave({ pos: id, hidden: false }); }
     else if (a === 'tz-size') { const own = tzOwn(); const cur = TZ_SIZES.findIndex(s => s.id === (own.size || 'normal')); const next = Math.max(0, Math.min(TZ_SIZES.length - 1, cur + Number(b.dataset.dir || 0))); tzSave({ size: TZ_SIZES[next].id }); }
     else if (a === 'tz-face') { const id = b.dataset.id; if (['digital', 'analog', 'tree'].indexOf(id) >= 0) { state.settings.clockFace = id; persist(); render(); } }
     else if (a === 'tz-style') { const kind = b.dataset.kind, id = b.dataset.id; const patch = {}; if (kind === 'digital') patch.digital = Number(id); else patch[kind] = id; tzSave(patch); }
@@ -5817,7 +5826,7 @@ function ttAgeValue(v){
     const layout = document.querySelector('.focus-layout');
     const pos = own.hidden ? 'hidden' : (own.pos || cfg.timerPos);
     const off = pos === 'hidden';
-    if (panel) { panel.style.display = off ? 'none' : ''; tzSetOffset(panel, Number(own.dx) || 0, Number(own.dy) || 0); }
+    if (panel) panel.style.display = off ? 'none' : '';
     const second = document.getElementById('fx-timer2');
     if (second) second.style.display = off ? 'none' : '';
     if (layout) {
@@ -5854,174 +5863,51 @@ function ttAgeValue(v){
         : id === 'cl' ? (isAr() ? 'شمال' : 'Left') : id === 'cc' ? (isAr() ? 'النص' : 'Centre') : id === 'cr' ? (isAr() ? 'يمين' : 'Right')
           : id === 'bl' ? (isAr() ? 'تحت شمال' : 'Bottom left') : id === 'bc' ? (isAr() ? 'تحت' : 'Bottom') : (isAr() ? 'تحت يمين' : 'Bottom right');
   }
-  // ===== v94: تحكم مباشر في المؤقت — ضغط طويل، سحب، تكبير =====
-  let tzEditMode = false, tzPressTimer = 0, tzDrag = null, tzPinch = null, tzPress = null;
-  const tzPointers = new Map();
+  // ===== v95: تكبير وتصغير الساعة بالإصبعين — مفيش سحب ولا تحريك =====
+  let tzPinch = null, tzPointers = new Map();
 
   function tzPanelEl() { return document.querySelector('.focus-layout .timer-panel'); }
   function tzSizeIndex() { const own = tzOwn(); const id = own.size || 'normal'; const i = TZ_SIZES.findIndex(x => x.id === id); return i < 0 ? 2 : i; }
-  function tzSizeLabelNow() { const id = TZ_SIZES[tzSizeIndex()].id; return { xs: isAr() ? 'أصغر' : 'XS', small: isAr() ? 'صغير' : 'Small', normal: isAr() ? 'عادي' : 'Normal', large: isAr() ? 'كبير' : 'Large', xl: isAr() ? 'أكبر' : 'XL' }[id]; }
-  function tzSetOffset(el, dx, dy) { if (!el) return; el.style.transform = (dx || dy) ? 'translate(' + dx + 'px,' + dy + 'px)' : ''; }
+  function tzLiveZoom(z) { const p = tzPanelEl(); if (p) p.style.setProperty('--ff-timer-zoom', String(z)); }
 
-  function tzEnterEdit() {
-    const p = tzPanelEl(); if (!p) return;
-    tzEditMode = true;
-    p.classList.add('is-tz-edit');
-    if (!p.querySelector('.tz-edit-bar')) {
-      const bar = document.createElement('div');
-      bar.className = 'tz-edit-bar';
-      bar.innerHTML = '<span class="tz-edit-grip" aria-hidden="true">' + icon('grip') + '</span>'
-        + '<button class="tz-eb" type="button" data-tz-eb="minus" aria-label="' + (isAr() ? 'أصغر' : 'Smaller') + '">−</button>'
-        + '<span class="tz-eb-label">' + tzSizeLabelNow() + '</span>'
-        + '<button class="tz-eb" type="button" data-tz-eb="plus" aria-label="' + (isAr() ? 'أكبر' : 'Bigger') + '">+</button>'
-        + '<button class="tz-eb tz-eb-hide" type="button" data-tz-eb="hide">' + icon('close') + '<span>' + (isAr() ? 'شيلها' : 'Hide') + '</span></button>'
-        + '<button class="tz-eb tz-eb-done" type="button" data-tz-eb="done">' + (isAr() ? 'تم' : 'Done') + '</button>';
-      p.appendChild(bar);
-    }
-    if (!p.querySelector('.tz-edit-hint')) {
-      const hint = document.createElement('div');
-      hint.className = 'tz-edit-hint';
-      hint.textContent = isAr() ? 'اسحبها بإيدك تحطها في أي مكان' : 'Drag it anywhere with your hand';
-      p.appendChild(hint);
-    }
+  function tzPinchStart(el, ev) {
+    const pts = Array.from(tzPointers.values());
+    if (pts.length < 2) return;
+    tzPinch = {
+      el: el,
+      d0: Math.max(28, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
+      i0: tzSizeIndex(), idx: tzSizeIndex()
+    };
   }
-  function tzExitEdit() {
-    tzEditMode = false;
-    const p = tzPanelEl();
-    if (p) { p.classList.remove('is-tz-edit', 'is-dragging'); const b = p.querySelector('.tz-edit-bar'); if (b) b.remove(); const h = p.querySelector('.tz-edit-hint'); if (h) h.remove(); }
-    tzDrag = null; tzPinch = null; tzPress = null;
-    if (tzPressTimer) { clearTimeout(tzPressTimer); tzPressTimer = 0; }
-  }
-  function tzBeginDrag(el, ev) {
-    const own = tzOwn();
-    tzDrag = { el: el, id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, bdx: Number(own.dx) || 0, bdy: Number(own.dy) || 0, dx: Number(own.dx) || 0, dy: Number(own.dy) || 0 };
-    el.classList.add('is-dragging');
-    try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-  }
-  function tzMoveDrag(ev) {
-    if (!tzDrag || ev.pointerId !== tzDrag.id) return;
-    let dx = tzDrag.bdx + (ev.clientX - tzDrag.sx);
-    let dy = tzDrag.bdy + (ev.clientY - tzDrag.sy);
-    const limX = Math.max(80, window.innerWidth * 0.9), limY = Math.max(120, window.innerHeight * 0.9);
-    dx = Math.max(-limX, Math.min(limX, dx));
-    dy = Math.max(-limY, Math.min(limY, dy));
-    tzDrag.dx = Math.round(dx); tzDrag.dy = Math.round(dy);
-    tzSetOffset(tzDrag.el, tzDrag.dx, tzDrag.dy);
+  function tzPinchMove(ev) {
+    if (!tzPinch) return;
+    if (tzPointers.has(ev.pointerId)) tzPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    const pts = Array.from(tzPointers.values());
+    if (pts.length < 2) return;
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const steps = Math.round(Math.log(Math.max(0.2, d) / tzPinch.d0) / Math.log(1.16));
+    const idx = Math.max(0, Math.min(TZ_SIZES.length - 1, tzPinch.i0 + steps));
+    if (idx !== tzPinch.idx) { tzPinch.idx = idx; tzLiveZoom(TZ_SIZES[idx].z); }
     if (ev.cancelable) ev.preventDefault();
   }
-  function tzEndDrag(ev) {
-    if (!tzDrag) return;
-    const el = tzDrag.el, dx = tzDrag.dx, dy = tzDrag.dy, id = tzDrag.id;
-    tzDrag = null;
-    el.classList.remove('is-dragging');
-    try { el.releasePointerCapture(id); } catch (e) {}
-    // light snapping: if the panel landed near one of the nine cells, sit exactly in it
-    let pos = (tzOwn().pos || 'side'), snapped = false;
-    const layout = document.querySelector('.focus-layout');
-    if (layout && (dx || dy)) {
-      const lr = layout.getBoundingClientRect(), pr = el.getBoundingClientRect();
-      const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
-      const cols = [1 / 6, 1 / 2, 5 / 6], rows = [1 / 6, 1 / 2, 5 / 6];
-      const ids = [['tl', 'tc', 'tr'], ['cl', 'cc', 'cr'], ['bl', 'bc', 'br']];
-      let best = null;
-      rows.forEach((ry, ri) => cols.forEach((rx, ci) => {
-        const d = Math.hypot(cx - (lr.left + lr.width * rx), cy - (lr.top + lr.height * ry));
-        if (!best || d < best.d) best = { d: d, cell: ids[ri][ci] };
-      }));
-      if (best && best.d < Math.min(90, lr.width * 0.16)) { pos = best.cell; snapped = true; }
-    }
-    if (snapped) tzSave({ pos: pos, dx: 0, dy: 0, hidden: false });
-    else tzSave({ pos: pos, dx: dx, dy: dy, hidden: false });
-  }
-  function tzBumpSize(dir) {
-    const idx = Math.max(0, Math.min(TZ_SIZES.length - 1, tzSizeIndex() + dir));
-    const id = TZ_SIZES[idx].id;
-    const p = tzPanelEl(); if (p) p.style.setProperty('--ff-timer-zoom', String(TZ_SIZES[idx].z));
-    const lab = document.querySelector('.tz-edit-bar .tz-eb-label');
-    if (lab) lab.textContent = ({ xs: isAr() ? 'أصغر' : 'XS', small: isAr() ? 'صغير' : 'Small', normal: isAr() ? 'عادي' : 'Normal', large: isAr() ? 'كبير' : 'Large', xl: isAr() ? 'أكبر' : 'XL' })[id];
-    tzSave({ size: id });
-    if (tzEditMode) { const p2 = tzPanelEl(); if (p2) { p2.classList.add('is-tz-edit'); tzEnterEdit(); } }
-  }
-  document.addEventListener('click', function (ev) {
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-tz-eb]') : null;
-    if (!b) return;
-    const act = b.getAttribute('data-tz-eb');
-    if (act === 'done') tzExitEdit();
-    else if (act === 'hide') { tzSave({ hidden: true }); tzExitEdit(); }
-    else if (act === 'plus') tzBumpSize(1);
-    else if (act === 'minus') tzBumpSize(-1);
-  }, true);
-  document.addEventListener('pointerdown', function (ev) {
-    if (ev.button != null && ev.button !== 0) return;
-    const panel = ev.target && ev.target.closest ? ev.target.closest('.timer-panel') : null;
-    if (!panel) { if (tzEditMode) tzExitEdit(); return; }
-    if (!tzPointers.has(ev.pointerId)) tzPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    if (ev.target.closest('button, a, input, select, textarea, [data-fx], [data-action]')) return;
-    tzPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    if (tzPointers.size >= 2) {
-      if (tzPressTimer) { clearTimeout(tzPressTimer); tzPressTimer = 0; }
-      if (tzDrag) { tzDrag = null; }
-      const pts = Array.from(tzPointers.values());
-      const own = tzOwn();
-      tzPinch = {
-        d0: Math.max(24, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
-        cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2,
-        i0: tzSizeIndex(), idx: tzSizeIndex(),
-        bdx: Number(own.dx) || 0, bdy: Number(own.dy) || 0, dx: Number(own.dx) || 0, dy: Number(own.dy) || 0,
-        el: panel
-      };
-      if (!tzEditMode) tzEnterEdit();
-      return;
-    }
-    tzPress = { panel: panel, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
-    if (tzEditMode) { tzBeginDrag(panel, ev); return; }
-    if (tzPressTimer) clearTimeout(tzPressTimer);
-    tzPressTimer = setTimeout(function () {
-      tzPressTimer = 0;
-      tzEnterEdit();
-      const p = tzPanelEl();
-      if (p) tzBeginDrag(p, { pointerId: tzPress ? tzPress.id : -1, clientX: tzPress ? tzPress.x : 0, clientY: tzPress ? tzPress.y : 0 });
-    }, 420);
-  }, { passive: true });
-  document.addEventListener('pointermove', function (ev) {
-    if (tzPressTimer && tzPress && Math.hypot(ev.clientX - tzPress.x, ev.clientY - tzPress.y) > 10) { clearTimeout(tzPressTimer); tzPressTimer = 0; }
-    if (tzPinch) {
-      if (tzPointers.has(ev.pointerId)) tzPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      const pts = Array.from(tzPointers.values());
-      if (pts.length >= 2) {
-        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
-        const steps = Math.round(Math.log(Math.max(0.2, d) / tzPinch.d0) / Math.log(1.16));
-        const idx = Math.max(0, Math.min(TZ_SIZES.length - 1, tzPinch.i0 + steps));
-        const p = tzPanelEl();
-        if (p) p.style.setProperty('--ff-timer-zoom', String(TZ_SIZES[idx].z));
-        tzPinch.idx = idx;
-        const ndx = Math.round(tzPinch.bdx + (cx - tzPinch.cx));
-        const ndy = Math.round(tzPinch.bdy + (cy - tzPinch.cy));
-        tzPinch.dx = ndx; tzPinch.dy = ndy;
-        tzSetOffset(p, ndx, ndy);
-        if (ev.cancelable) ev.preventDefault();
-      }
-      return;
-    }
-    if (tzDrag) tzMoveDrag(ev);
-  }, { passive: false });
-  document.addEventListener('pointerup', function (ev) {
-    if (tzPressTimer) { clearTimeout(tzPressTimer); tzPressTimer = 0; }
+  function tzPinchEnd(ev) {
     tzPointers.delete(ev.pointerId);
-    if (tzPinch) {
-      if (tzPointers.size >= 1) return;
-      const idx = tzPinch.idx != null ? tzPinch.idx : tzSizeIndex();
-      const ndx = tzPinch.dx || 0, ndy = tzPinch.dy || 0;
-      tzPinch = null;
-      tzSave({ size: TZ_SIZES[idx].id, dx: ndx, dy: ndy, hidden: false });
-      return;
-    }
-    if (tzDrag) tzEndDrag(ev);
-  });
-  document.addEventListener('pointercancel', function (ev) { tzPointers.delete(ev.pointerId); if (tzDrag) tzEndDrag({ pointerId: tzDrag.id }); if (tzPinch) tzPinch = null; if (tzPressTimer) { clearTimeout(tzPressTimer); tzPressTimer = 0; } });
-  // while a drag is live the page must not scroll under the finger
-  document.addEventListener('touchmove', function (ev) { if (tzDrag && ev.cancelable) ev.preventDefault(); }, { passive: false });
+    if (!tzPinch) return;
+    if (tzPointers.size >= 1) return;
+    const idx = tzPinch.idx != null ? tzPinch.idx : tzSizeIndex();
+    tzPinch = null;
+    if (idx !== tzSizeIndex()) tzSave({ size: TZ_SIZES[idx].id });
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    const clock = ev.target && ev.target.closest ? ev.target.closest('.timer-ring, .timer-visual, .timer-body') : null;
+    if (!clock) { if (tzPointers.size) { tzPointers.delete(ev.pointerId); } return; }
+    tzPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (tzPointers.size === 2) { try { clock.setPointerCapture(ev.pointerId); } catch (e) {} tzPinchStart(clock, ev); }
+  }, { passive: true });
+  document.addEventListener('pointermove', function (ev) { if (tzPinch) tzPinchMove(ev); }, { passive: false });
+  document.addEventListener('pointerup', function (ev) { tzPinchEnd(ev); });
+  document.addEventListener('pointercancel', function (ev) { tzPointers.delete(ev.pointerId); if (tzPointers.size < 2) tzPinch = null; });
+  document.addEventListener('touchmove', function (ev) { if (tzPinch && ev.cancelable) ev.preventDefault(); }, { passive: false });
 
   function tzSheetHtml() {
     if (!tzSheetOpen) return '';
