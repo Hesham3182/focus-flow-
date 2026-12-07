@@ -1368,3 +1368,15 @@ html, body { touch-action: pan-x pan-y; }
 .crash-panel { max-width: 560px; margin: 24px auto; }
 .crash-details { margin-top: 14px; font-size: 12px; color: var(--muted); }
 .crash-details code { display: block; margin-top: 8px; direction: ltr; unicode-bidi: isolate; word-break: break-word; }
+
+/* ===== v100: وضع الترتيب على اللمس ===== */
+.tz-el, .tz-el * { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.is-arranging .timer-body { touch-action: none; overscroll-behavior: contain; }
+@media (pointer: coarse) {
+  .tz-handle { width: 26px; height: 26px; border-radius: 8px; }
+  .tz-handle[data-corner="tl"] { top: -14px; inset-inline-start: -14px; }
+  .tz-handle[data-corner="tr"] { top: -14px; inset-inline-end: -14px; }
+  .tz-handle[data-corner="bl"] { bottom: -14px; inset-inline-start: -14px; }
+  .tz-handle[data-corner="br"] { bottom: -14px; inset-inline-end: -14px; }
+}
+.tz-hint { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--text); font-size: 11.5px; line-height: 1.7; text-align: center; }

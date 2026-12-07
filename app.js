@@ -1892,7 +1892,7 @@ function ttAgeValue(v){
       ${fxCard('focus','cdtop',countdownWidget('top'))}<div class="focus-layout"><section class="panel timer-panel" data-fx-card="focus:timer" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
         <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="tz-arrange-btn${tzArrange ? ' is-on' : ''}" type="button" data-fx="tz-arrange" aria-pressed="${tzArrange}">${icon('grip')}<span>${tzArrange ? (isAr() ? 'تم' : 'Done') : (isAr() ? 'ترتيب' : 'Arrange')}</span></button><button class="icon-button timer-tz-button" type="button" data-fx="tz-open" aria-label="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}" title="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}">${icon('timer')}</button><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
-        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body"><div class="tz-el tz-el-clock" data-tz-el="clock">${renderClockVisual(remaining,progress)}<span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span></div>
+        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}${tzArrange ? '<p class="tz-hint">' + (isAr() ? 'اسحب الساعة أو صف الأزرار لأي مكان جوه الكارت، وكبّر من الأركان. لما تخلص اضغط «تم».' : 'Drag the clock or the buttons anywhere inside the card, and resize from the corners. Press Done when finished.') + '</p>' : ''}<div class="timer-body"><div class="tz-el tz-el-clock" data-tz-el="clock">${renderClockVisual(remaining,progress)}<span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span></div>
           <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="tz-el tz-el-actions" data-tz-el="actions"><span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
       <button class="tz-style-btn" type="button" data-fx="tz-styles">${icon('brush')}<span>${isAr()?'تغيير الشكل':'Change style'}</span></button></section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card" data-fx-card="focus:today"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
         ${fxCard('focus','todayplan',planTodayCard())}${fxCard('focus','rest',remainingTodayCard())}<div class="quick-stats" data-fx-card="focus:stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section></div>
@@ -2651,6 +2651,26 @@ function ttAgeValue(v){
         // v91: لو المزامنة فشلت (غالبًا لأن البيانات عدّت الحد) يقولها مرة واحدة
         if(!syncWarned){syncWarned=true;try{toast(isAr()?'المزامنة السحابية مش شغالة دلوقتي، البيانات محفوظة على الجهاز':'Cloud sync is not working now, your data is saved on this device');}catch(err){}}});
   }
+  // v101: دمج بدل استبدال — جهاز قديم ما يمسحش شغل جهاز تاني
+  function syncMergeById(local, remote, key) {
+    const map = new Map();
+    (Array.isArray(local) ? local : []).forEach(function (it) { if (it && it[key] != null) map.set(String(it[key]), it); });
+    (Array.isArray(remote) ? remote : []).forEach(function (it) {
+      if (!it || it[key] == null) return;
+      const k = String(it[key]);
+      const cur = map.get(k);
+      if (!cur) { map.set(k, it); return; }
+      const a = Number(cur.updatedAt || cur.at || cur.completedAt && Date.parse(cur.completedAt) || 0) || 0;
+      const b = Number(it.updatedAt || it.at || it.completedAt && Date.parse(it.completedAt) || 0) || 0;
+      map.set(k, b >= a ? it : cur);
+    });
+    return Array.from(map.values());
+  }
+  function syncMergeMap(local, remote) {
+    const out = Object.assign({}, (local && typeof local === 'object' && !Array.isArray(local)) ? local : {});
+    if (remote && typeof remote === 'object' && !Array.isArray(remote)) Object.keys(remote).forEach(function (k) { out[k] = remote[k]; });
+    return out;
+  }
   function applyRemote(remote){
     if(!remote||typeof remote!=='object')return;
     const stamp=Number(remote.updatedAt)||0;
@@ -2658,7 +2678,15 @@ function ttAgeValue(v){
     syncLastRemote=stamp;
     if(remote.device&&remote.device===syncDeviceId()){syncLastHash=syncHash(syncPayload());return;}
     syncApplying=true;
-    for(const k of SYNC_KEYS)if(remote[k]!==undefined)state[k]=remote[k];
+    for(const k of SYNC_KEYS){
+      if(remote[k]===undefined) continue;
+      if(k==='sessions') state.sessions = syncMergeById(state.sessions, remote.sessions, 'id');
+      else if(k==='tasks') state.tasks = syncMergeById(state.tasks, remote.tasks, 'id');
+      else if(k==='ttDone') state.ttDone = syncMergeMap(state.ttDone, remote.ttDone);
+      else if(k==='uiOwn'){ const merged=Object.assign({},(state.uiOwn&&typeof state.uiOwn==='object')?state.uiOwn:{},remote.uiOwn||{}); if(state.uiOwn&&state.uiOwn.layout&&!(remote.uiOwn&&remote.uiOwn.layout)) merged.layout=state.uiOwn.layout; state.uiOwn=merged; }
+      else if(k==='timetable'){ const r=Array.isArray(remote.timetable)?remote.timetable:null; if(r&&r.length) state.timetable=r; }
+      else state[k]=remote[k];
+    }
     if(!Array.isArray(state.tasks))state.tasks=[];
     if(!Array.isArray(state.sessions))state.sessions=[];
     if(!Array.isArray(state.playlists))state.playlists=[];
@@ -6077,6 +6105,32 @@ function ttAgeValue(v){
     persist(); render();
   }
   document.addEventListener('pointerdown', function (ev) { if (tzArrange) tzGrabStart(ev); }, { passive: false });
+  // v100: long press on the clock or the buttons opens arrange mode
+  let tzPressTimer = null, tzPressX = 0, tzPressY = 0;
+  function tzPressCancel() { if (tzPressTimer) { clearTimeout(tzPressTimer); tzPressTimer = null; } }
+  document.addEventListener('pointerdown', function (ev) {
+    if (tzArrange) return;
+    const el = ev.target && ev.target.closest ? ev.target.closest('.tz-el') : null;
+    if (!el) return;
+    tzPressX = ev.clientX; tzPressY = ev.clientY;
+    tzPressCancel();
+    tzPressTimer = setTimeout(function () {
+      tzPressTimer = null;
+      tzArrange = true;
+      try { render(); } catch (e) {}
+      try { toast(isAr() ? 'وضع الترتيب مفتوح - اسحب أو كبّر من الأركان' : 'Arrange mode is on - drag or resize from the corners'); } catch (e) {}
+    }, 520);
+  }, { passive: true });
+  document.addEventListener('pointermove', function (ev) {
+    if (!tzPressTimer) return;
+    if (Math.abs(ev.clientX - tzPressX) > 10 || Math.abs(ev.clientY - tzPressY) > 10) tzPressCancel();
+  }, { passive: true });
+  document.addEventListener('pointerup', tzPressCancel, { passive: true });
+  document.addEventListener('pointercancel', tzPressCancel, { passive: true });
+  document.addEventListener('dragstart', function (ev) { if (tzArrange) { try { ev.preventDefault(); } catch (e) {} } }, { passive: false });
+  document.addEventListener('contextmenu', function (ev) {
+    if (tzArrange && ev.target && ev.target.closest && ev.target.closest('.tz-el')) { try { ev.preventDefault(); } catch (e) {} }
+  });
   document.addEventListener('pointermove', function (ev) { if (tzGrab) tzGrabMove(ev); }, { passive: false });
   document.addEventListener('pointerup', function (ev) { if (tzGrab) tzGrabEnd(ev); });
   document.addEventListener('pointercancel', function (ev) { if (tzGrab) tzGrabEnd(ev); });
