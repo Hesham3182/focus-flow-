@@ -204,6 +204,10 @@
     askErrSetup: 'الذكاء الاصطناعي لسه مش متفعّل في المشروع. ده إعداد في Firebase.',
     askErrAppCheck: 'التحقق من التطبيق فشل. اقفل الصفحة وافتحها تاني.',
     askErrQuota: 'الحد المجاني خلص دلوقتي. جرّب بعد شوية.',
+    askErrQuotaDay: 'حصة إيمو المجانية خلصت النهاردة. بترجع {t}.',
+    askErrQuotaMinute: 'إيمو مشغول شوية. استنى دقيقة وجرب تاني.',
+    askErrBusy: 'السيرفر مشغول دلوقتي. جرّب تاني بعد شوية.',
+    askErrTimeout: 'إيمو اتأخر في الرد. جرّب تاني.',
     askErrNetwork: 'النت فصل أو السيرفر مش راد.',
     askErrModel: 'الموديل ده مش متاح على المشروع.',
     askNotReady: 'إيمو مش متظبط على الجهاز ده لسه.', askPlanLink: 'اسأل إيمو عن الخطة',
@@ -268,6 +272,10 @@
     askErrSetup: 'The AI is not switched on for this project yet. That is a Firebase setting.',
     askErrAppCheck: 'App verification failed. Close the page and open it again.',
     askErrQuota: 'The free limit is used up right now. Try again in a bit.',
+    askErrQuotaDay: 'IMO free quota is done for today. It comes back at {t}.',
+    askErrQuotaMinute: 'IMO is busy for a moment. Wait a minute and try again.',
+    askErrBusy: 'The server is busy right now. Try again in a bit.',
+    askErrTimeout: 'IMO took too long to answer. Try again.',
     askErrNetwork: 'The connection dropped or the server did not answer.',
     askErrModel: 'That model is not available on this project.',
     askNotReady: 'IMO is not set up on this device yet.', askPlanLink: 'Ask IMO about the plan',
@@ -404,8 +412,56 @@
   // مفتاح reCAPTCHA Enterprise بتاع App Check. سيبه فاضي = الخطة الذكية متوقفة
   // والتطبيق بيشتغل بالخطة العادية زي ما هو.
   const AI_SDK_BASE = 'https://www.gstatic.com/firebasejs/13.4.0';
-  const AI_PLAN_CONFIG = { appCheckSiteKey: '6Leb2EAuAAAAAHz_ij4j5ez2l_d1fJs-bV6fVnWx', model: 'gemini-3.8-flash' };
+  const AI_PLAN_CONFIG = { appCheckSiteKey: '6Leb2EAuAAAAAHz_ij4j5ez2l_d1fJs-bV6fVnWx', model: 'gemini-3.8-flash', askModel: 'gemini-3.5-flash-lite' };
   const AI_FAIL_KEY = 'ff.aiFailAt', AI_LOCK_MS = 60 * 1000;
+  // ---------- v86: free-tier guard. The daily free quota is counted per project and
+  // resets at midnight Pacific, so the block is keyed to the Pacific calendar day.
+  const AI_DAY_KEY = 'ff.aiDayBlock', AI_COOL_KEY = 'ff.aiCoolAt', AI_CACHE_KEY = 'ff.aiCache';
+  const AI_COOL_MS = 60 * 1000, AI_CACHE_TTL = 7 * 86400e3, AI_CACHE_MAX = 80;
+  function aiPacificDayKey(at) {
+    const d = at ? new Date(at) : new Date();
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+    catch (e) { return localDateKey(d); }
+  }
+  // بيرجّع وقت رجوع الحصة بساعة الجهاز بتاعه
+  function aiResetLabel() {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: false });
+      const parts = fmt.format(new Date()).split(':');
+      const minsLeft = 24 * 60 - (Number(parts[0]) * 60 + Number(parts[1]));
+      const reset = new Date(Date.now() + Math.max(1, minsLeft) * 60000);
+      return new Intl.DateTimeFormat(isAr() ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(reset);
+    } catch (e) { return ''; }
+  }
+  function aiQuotaBlocked() {
+    try { return String(localStorage.getItem(AI_DAY_KEY) || '') === aiPacificDayKey(); } catch (e) { return false; }
+  }
+  function aiMarkDay() { try { localStorage.setItem(AI_DAY_KEY, aiPacificDayKey()); } catch (e) {} }
+  function aiCoolLeft() {
+    try { const left = Number(localStorage.getItem(AI_COOL_KEY) || 0) - Date.now(); return left > 0 ? left : 0; } catch (e) { return 0; }
+  }
+  function aiMarkCool() { try { localStorage.setItem(AI_COOL_KEY, String(Date.now() + AI_COOL_MS)); } catch (e) {} }
+  function aiDayText() { return t('askErrQuotaDay').replace('{t}', aiResetLabel() || (isAr() ? '١٠ الصبح' : '10 am')); }
+  function aiCacheKey(q) { return (isAr() ? 'ar|' : 'en|') + String(q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 200); }
+  function aiCacheAll() {
+    try { const arr = JSON.parse(localStorage.getItem(AI_CACHE_KEY) || '[]'); return Array.isArray(arr) ? arr.filter(x => x && typeof x.q === 'string' && typeof x.a === 'string' && x.a) : []; }
+    catch (e) { return []; }
+  }
+  function aiCacheGet(q) {
+    const key = aiCacheKey(q), now = Date.now();
+    const hit = aiCacheAll().find(x => x.q === key && now - Number(x.at || 0) < AI_CACHE_TTL);
+    return hit ? String(hit.a) : '';
+  }
+  function aiCachePut(q, answer) {
+    const key = aiCacheKey(q), text = String(answer || '').trim();
+    if (!key || !text) return;
+    try {
+      const now = Date.now();
+      const keep = aiCacheAll().filter(x => x.q !== key && now - Number(x.at || 0) < AI_CACHE_TTL);
+      keep.push({ q: key, a: text.slice(0, ASK_MAX_A), at: now });
+      localStorage.setItem(AI_CACHE_KEY, JSON.stringify(keep.slice(-AI_CACHE_MAX)));
+    } catch (e) {}
+  }
   let aiServicePromise = null, aiPlanLoading = false;
 
   function aiMarkFailed() { try { localStorage.setItem(AI_FAIL_KEY, String(Date.now())); } catch (e) {} }
@@ -420,14 +476,25 @@
   function aiErrInfo(e) {
     const code = String((e && (e.code || e.status || e.errorCode)) || '').trim();
     const msg = String((e && (e.message || e.errorMessage || e.reason)) || e || '').trim();
-    const raw = (code + ' ' + msg).toLowerCase();
+    // الـ 429 جواه details فيها اسم الحصة (بالدقيقة ولا باليوم) وقيمتها
+    let extra = '';
+    try {
+      const det = e && (e.details || e.customData || e.detail);
+      if (det) extra = typeof det === 'string' ? det : JSON.stringify(det);
+    } catch (err) {}
+    const raw = (code + ' ' + msg + ' ' + extra).toLowerCase();
     let kind = 'unknown';
     if (/not enabled|has not been used|service_disabled|unregistered|api key|api_key|403|permission|denied/.test(raw)) kind = 'setup';
     else if (/app ?check|recaptcha|unauthenticated|invalid.*credential|401/.test(raw)) kind = 'appcheck';
-    else if (/quota|resource_exhausted|rate limit|429/.test(raw)) kind = 'quota';
-    else if (/network|offline|failed to fetch|load failed|timeout|timed out|unavailable|internet/.test(raw)) kind = 'network';
+    else if (/quota|resource[ _-]?exhausted|rate limit|429|too many requests/.test(raw)) {
+      if (/perday|per_day|per day/.test(raw)) kind = 'quotaDay';
+      else if (/perminute|per_minute|per minute/.test(raw)) kind = 'quotaMinute';
+      else kind = 'capacity';
+    }
+    else if (/timeout|timed out|deadline/.test(raw)) kind = 'timeout';
+    else if (/network|offline|failed to fetch|load failed|unavailable|internet/.test(raw)) kind = 'network';
     else if (/not found|404|model/.test(raw)) kind = 'model';
-    return { code: code || 'unknown', msg: msg.replace(/\s+/g, ' ').slice(0, 240), kind };
+    return { code: code || 'unknown', msg: msg.replace(/\s+/g, ' ').slice(0, 240), kind, extra: extra.replace(/\s+/g, ' ').slice(0, 200) };
   }
   function aiLogFail(where, e) {
     const info = aiErrInfo(e);
@@ -435,6 +502,10 @@
     return info;
   }
   function aiErrText(kind) {
+    if (kind === 'quotaDay') return aiDayText();
+    if (kind === 'quotaMinute') return t('askErrQuotaMinute');
+    if (kind === 'capacity') return t('askErrBusy');
+    if (kind === 'timeout') return t('askErrTimeout');
     if (kind === 'setup') return t('askErrSetup');
     if (kind === 'appcheck') return t('askErrAppCheck');
     if (kind === 'quota') return t('askErrQuota');
@@ -607,10 +678,10 @@
     if (a >= 0 && b > a) { try { return JSON.parse(raw.slice(a, b + 1)); } catch (e) {} }
     return null;
   }
-  async function aiGeneratePlan(svc, req) {
+  async function aiGeneratePlan(svc, req, modelName) {
     const aiSdk = svc.aiSdk;
     const model = aiSdk.getGenerativeModel(svc.service, {
-      model: AI_PLAN_CONFIG.model,
+      model: modelName || AI_PLAN_CONFIG.model,
       generationConfig: {
         temperature: 0.8,
         maxOutputTokens: 4096,
@@ -695,21 +766,38 @@
     }
     return days;
   }
+  function aiPlanSig(req) {
+    return [req.exam, req.start, req.daily, req.wake, req.sleep, req.today, req.subjects.map(x => x[0]).join('|')].join('#');
+  }
   async function requestAiPlan() {
     const p = state.studyPlan;
     if (!planOk(p) || !aiPlanAllowed()) return;
+    if (aiQuotaBlocked()) return; // مفيش حصة النهاردة: الخطة العادية بتشتغل زي ما هي
     const req = { exam: p.exam, start: p.start, daily: p.daily, wake: p.wake || '07:00', sleep: p.sleep || '23:00', today: p.today || p.daily, subjects: p.subjects.map(id => [id, aiSubjectPlain(id)]) };
+    const sig = aiPlanSig(req);
+    // نفس الخطة بالظبط ومولّدة قبل كده: مفيش داعي نصرف طلب جديد
+    if (p.ai && p.ai.sig === sig && aiPlanDays(p, p.subjects)) return;
     let svc;
     try { svc = await aiService(); } catch (e) { aiLogFail('service', e); aiMarkFailed(); return; }
     aiPlanLoading = true; render();
     let ok = false;
-    try {
-      const raw = await aiGeneratePlan(svc, req);
-      const clean = normalizeAiPlan(raw, req);
-      const cur = state.studyPlan;
-      const same = cur && planOk(cur) && cur.exam === req.exam && cur.daily === req.daily && (cur.wake || '07:00') === req.wake && (cur.sleep || '23:00') === req.sleep && (cur.today || cur.daily) === req.today && cur.subjects.join('|') === req.subjects.map(x => x[0]).join('|');
-      if (clean && same) { cur.ai = clean; persist(); ok = true; aiMarkOk(); }
-    } catch (e) { aiLogFail('plan', e); aiMarkFailed(); }
+    let raw = null;
+    try { raw = await aiGeneratePlan(svc, req, AI_PLAN_CONFIG.model); }
+    catch (e) {
+      const info = aiLogFail('plan', e);
+      if (info.kind === 'quotaDay') { aiMarkDay(); }
+      else {
+        if (info.kind === 'quotaMinute' || info.kind === 'capacity' || info.kind === 'quota') aiMarkCool();
+        // محاولة واحدة بس على الموديل الأخف لو الأول رد بـ 429
+        try { raw = await aiGeneratePlan(svc, req, AI_PLAN_CONFIG.askModel); }
+        catch (e2) { const info2 = aiLogFail('plan-lite', e2); if (info2.kind === 'quotaDay') aiMarkDay(); }
+      }
+    }
+    const clean = raw ? normalizeAiPlan(raw, req) : null;
+    const cur = state.studyPlan;
+    const same = cur && planOk(cur) && aiPlanSig({ exam: cur.exam, start: cur.start, daily: cur.daily, wake: cur.wake || '07:00', sleep: cur.sleep || '23:00', today: cur.today || cur.daily, subjects: cur.subjects.map(x => [x]) }) === sig;
+    if (clean && same) { clean.sig = sig; cur.ai = clean; persist(); ok = true; aiMarkOk(); }
+    else aiMarkFailed();
     aiPlanLoading = false;
     render();
     if (ok) toast(t('planAiReady'));
@@ -2690,7 +2778,7 @@ function ttAgeValue(v){
   }
   let renderLastView = null;
   // ---------- اسأل إيمو (ask panel: text, dictation, read-aloud) ----------
-  const ASK_MAX_TURNS = 6, ASK_MAX_Q = 500, ASK_MAX_A = 2000, ASK_TIMEOUT_MS = 45000, ASK_MAX_KEEP = 12;
+  const ASK_MAX_TURNS = 4, ASK_MAX_Q = 500, ASK_MAX_A = 2000, ASK_TIMEOUT_MS = 45000, ASK_MAX_KEEP = 12, ASK_TURN_CHARS = 240;
   const ASK_STORE_PREFIX = 'ff.askThread.';
   function askStoreKey() {
     let uid = '';
@@ -2749,15 +2837,15 @@ function ttAgeValue(v){
     const sys = isAr()
       ? 'انت إيمو، مساعد مذاكرة جوه تطبيق FOCUS FLOW. رد بالعربي المصري البسيط، قصير ومفيد، من غير مقدمات ولا قوايم طويلة. ساعد في تنظيم المذاكرة والتركيز والمراجعة وتقسيم الوقت. لو السؤال بعيد عن المذاكرة، رد في سطر واحد ووجّهه للمذاكرة. ممنوع تطلب أو تكرر أي بيانات شخصية عن الطالب.'
       : 'You are IMO, a study assistant inside the FOCUS FLOW app. Answer in simple English, short and useful, with no preamble or long lists. Help with study planning, focus, revision and splitting time. If the question is off-topic, answer in one line and steer back to studying. Never ask for or repeat any personal data about the student.';
-    const lines = askThread.slice(-ASK_MAX_TURNS).map(m => (m.role === 'user' ? (isAr() ? 'الطالب: ' : 'Student: ') : (isAr() ? 'إيمو: ' : 'IMO: ')) + String(m.text || '').slice(0, 400));
+    const lines = askThread.slice(-ASK_MAX_TURNS).map(m => (m.role === 'user' ? (isAr() ? 'الطالب: ' : 'Student: ') : (isAr() ? 'إيمو: ' : 'IMO: ')) + String(m.text || '').slice(0, ASK_TURN_CHARS));
     return sys + '\n\n' + (lines.length ? lines.join('\n') + '\n' : '') + (isAr() ? 'الطالب: ' : 'Student: ') + question + '\n' + (isAr() ? 'إيمو:' : 'IMO:');
   }
   async function aiAskText(question) {
     const svc = await aiService();
     const aiSdk = svc.aiSdk;
     const model = aiSdk.getGenerativeModel(svc.service, {
-      model: AI_PLAN_CONFIG.model,
-      generationConfig: { temperature: 0.6, maxOutputTokens: 800 }
+      model: AI_PLAN_CONFIG.askModel || AI_PLAN_CONFIG.model,
+      generationConfig: { temperature: 0.6, maxOutputTokens: 400 }
     });
     const res = await model.generateContent(askPrompt(question));
     return String((res && res.response && res.response.text && res.response.text()) || '').trim().slice(0, ASK_MAX_A);
@@ -2852,12 +2940,35 @@ function ttAgeValue(v){
     if (typeof navigator !== 'undefined' && navigator.onLine === false) { askThread.push({ role: 'ai', text: t('askOffline') }); askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return; }
     askThread.push({ role: 'user', text: q });
     askThread = askThread.slice(-ASK_MAX_KEEP); askSave();
+    // قبل أي طلب: حصة اليوم خلصت؟ استنى دقيقة؟ نفس السؤال اتسأل قبل كده؟
+    if (aiQuotaBlocked()) {
+      askThread.push({ role: 'ai', text: aiDayText() });
+      askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return;
+    }
+    if (aiCoolLeft() > 0) {
+      askThread.push({ role: 'ai', text: t('askErrQuotaMinute') });
+      askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return;
+    }
+    const cached = aiCacheGet(q);
+    if (cached) {
+      askThread.push({ role: 'ai', text: cached });
+      askThread = askThread.slice(-ASK_MAX_KEEP); askSave(); render(); return;
+    }
     askBusy = true; askNote = ''; render();
     let answer = '', detail = '';
     try {
       answer = await Promise.race([aiAskText(q), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: no answer after 45s')), ASK_TIMEOUT_MS))]);
-      if (answer) aiMarkOk();
-    } catch (e) { const info = aiLogFail('ask', e); detail = aiErrText(info.kind); answer = ''; }
+      if (answer) { aiMarkOk(); aiCachePut(q, answer); }
+    } catch (e) {
+      const info = aiLogFail('ask', e);
+      if (info.kind === 'quotaDay') aiMarkDay();
+      else if (info.kind === 'quotaMinute' || info.kind === 'capacity') aiMarkCool();
+      const soft = aiErrText(info.kind);
+      answer = '';
+      // الحصة والمهل بتتقال في الرسالة نفسها من غير سطر إضافي، والأعطال الحقيقية بس ليها سطر تفاصيل
+      if (info.kind === 'quotaDay' || info.kind === 'quotaMinute' || info.kind === 'capacity' || info.kind === 'timeout') answer = soft;
+      else detail = soft;
+    }
     askBusy = false;
     askThread.push(detail ? { role: 'ai', text: t('askError'), detail } : { role: 'ai', text: answer || t('askError') });
     askThread = askThread.slice(-ASK_MAX_KEEP); askSave();
