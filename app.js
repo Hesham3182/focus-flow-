@@ -189,7 +189,9 @@
     adminEmptyPhones: 'مفيش أرقام لسه.', adminEmptySuggestions: 'مفيش اقتراحات لسه.', adminEmptyAccounts: 'مفيش حسابات لسه.', adminEmptyAdmins: 'مفيش أدمنية زيادة.',
     adminTotal: 'الإجمالي', adminCapped: 'أول 200', adminFailed: 'مش قادر أجيب البيانات. دوس تحديث وجرّب تاني.',
     adminNoName: 'بدون اسم', adminNoDate: 'بدون تاريخ', adminNoPhone: 'مفيش رقم',
-    adminPhonesNote: 'دي بروفايلات التطبيق (مجموعة directory)، مش قايمة حسابات التسجيل. القائمة الكاملة في Firebase ← Authentication ← Users.',
+    adminPhonesNote: 'القايمة دي بتتبني من بروفايلات التطبيق (مجموعة directory). أي حساب بيدخل التطبيق بيتكتب بروفايله أوتوماتيك، فالحسابات اللي لسه ما دخلتش بعد التحديث مش هتظهر هنا. القايمة الكاملة للحسابات في Firebase ← Authentication ← Users.',
+    adminSearchPh: 'دوّر بالاسم أو الإيميل أو الرقم',
+    adminSearchNone: 'مفيش حساب مطابق للبحث.',
     adminAccountsNote: 'بروفايلات التطبيق اللي اتعملت في مجموعة directory. أي حساب لسه مامعهوش بروفايل مش هيظهر هنا.',
     adminPhonesAreTyped: 'الأرقام مكتوبة بإيد المستخدم، مش متأكد منها برسالة.',
     adminAddTitle: 'إضافة أدمن', adminAddPlaceholder: 'إيميل الأدمن الجديد', adminAddBtn: 'إضافة',
@@ -320,7 +322,9 @@
     adminEmptyPhones: 'No phone numbers yet.', adminEmptySuggestions: 'No suggestions yet.', adminEmptyAccounts: 'No accounts yet.', adminEmptyAdmins: 'No extra admins.',
     adminTotal: 'Total', adminCapped: 'first 200', adminFailed: 'Could not load the data. Tap refresh and try again.',
     adminNoName: 'No name', adminNoDate: 'No date', adminNoPhone: 'No number',
-    adminPhonesNote: 'These are app profile entries (the directory collection), not the signup account list. The full account list is Firebase - Authentication - Users.',
+    adminPhonesNote: 'This list is built from app profiles (the directory collection). Every account writes its profile when it signs in, so accounts that have not signed in since the update will not show here. The full account list is in Firebase - Authentication - Users.',
+    adminSearchPh: 'Search by name, email or phone',
+    adminSearchNone: 'No account matches this search.',
     adminAccountsNote: 'App profile entries in the directory collection. An account with no profile entry will not appear here.',
     adminPhonesAreTyped: 'Numbers are typed by users, not confirmed by a message.',
     adminAddTitle: 'Add an admin', adminAddPlaceholder: 'New admin email', adminAddBtn: 'Add',
@@ -935,6 +939,7 @@
   // ===== v95: مخرج طوارئ — ?reset=1 بيرجّع شكل الواجهة للافتراضي =====
   function tzResetUi(showToast) {
     try { state.uiOwn = null; } catch (e) {}
+    try { tzArrange = false; } catch (e) {}
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, state, { uiOwn: null }))); } catch (e) {}
     try { const u = new URL(location.href); u.searchParams.delete('reset'); history.replaceState(null, '', u.toString()); } catch (e) {}
     try { if (typeof fullscreenTimer !== 'undefined') fullscreenTimer = false; } catch (e) {}
@@ -967,7 +972,20 @@ function ttAgeValue(v){
         if (/^c[1-8]$/.test(String(o.analog || ''))) out.analog = String(o.analog);
         if (/^t[1-8]$/.test(String(o.tree || ''))) out.tree = String(o.tree);
         return Object.keys(out).length ? out : null;
-      })(saved.uiOwn); fxNormalize(value);
+      })(saved.uiOwn);
+      value.uiOwn = value.uiOwn || null;
+      if (value.uiOwn && saved.uiOwn && saved.uiOwn.layout && typeof saved.uiOwn.layout === 'object') {
+        const clean = {};
+        ['clock', 'actions'].forEach(k => {
+          const it = saved.uiOwn.layout[k];
+          if (!it || typeof it !== 'object') return;
+          const x = Number(it.x), y = Number(it.y), sc = Number(it.sc);
+          if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+          clean[k] = { x: Math.min(0.94, Math.max(0.06, x)), y: Math.min(0.94, Math.max(0.06, y)), sc: Math.min(1.8, Math.max(0.5, Number.isFinite(sc) ? sc : 1)) };
+        });
+        if (Object.keys(clean).length) value.uiOwn.layout = clean; else delete value.uiOwn.layout;
+      }
+      fxNormalize(value);
       const savedApproach = saved.settings?.prayerApproach;
       value.settings.prayerApproach = { ...base.settings.prayerApproach, ...(savedApproach && typeof savedApproach === 'object' ? savedApproach : {}) };
       for (const [key] of PRAYERS) if (![0,5,10,15,20,30].includes(Number(value.settings.prayerApproach[key]))) value.settings.prayerApproach[key] = 15;
@@ -986,7 +1004,12 @@ function ttAgeValue(v){
       if (![0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 99].includes(Number(value.settings.prayerMethod))) value.settings.prayerMethod = 5;
       if (!value.settings.prayerLocation || typeof value.settings.prayerLocation !== 'object') value.settings.prayerLocation = base.settings.prayerLocation;
       for (const key of ['focus', 'shortBreak', 'longBreak']) value.settings[key] = clamp(Number(value.settings[key]) || base.settings[key], 1, key === 'longBreak' ? 120 : key === 'shortBreak' ? 60 : 100);
-      if (value.timer.running && Number(value.timer.deadline) > 0) value.timer.remainingMs = Math.max(0, Number(value.timer.deadline) - Date.now());
+      if (value.timer.running && Number(value.timer.deadline) > 0) {
+        // v99: جلسة عدّت والتطبيق مقفول ما بتتحسبش جلسة كاملة — بتتقفل بهدوء
+        const left = Number(value.timer.deadline) - Date.now();
+        if (left > -60000) value.timer.remainingMs = Math.max(0, left);
+        else { value.timer.running = false; value.timer.deadline = null; value.timer.remainingMs = durationFor(value.timer.mode, value.settings); }
+      }
       else { value.timer.running = false; value.timer.deadline = null; value.timer.remainingMs = Math.max(0, Number(value.timer.remainingMs) || durationFor(value.timer.mode, value.settings)); }
       return value;
     } catch { return defaultState(); }
@@ -1436,11 +1459,10 @@ function ttAgeValue(v){
     ambMark('paused');
     try { render(); } catch (e) {}
   }
+  // v99: الصوت ما يقفش لما يخرج من التطبيق أو يقفل الشاشة — بنسجل المكان بس
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      ambMemNow();
-      if (state.ambiencePlaying) ambienceInterrupt();
-    }
+    if (document.visibilityState === 'hidden') { ambMemNow(); return; }
+    if (state.ambiencePlaying && ambiencePaused) { try { void ambienceResumeSaved(); } catch (e) {} }
   });
   async function ambienceResumeSaved() {
     const mem = ambMemRead();
@@ -1841,13 +1863,22 @@ function ttAgeValue(v){
   }
   function header() {
     const links = uiNavLinks([['focus','timer',t('focus')],['tasks','list',t('tasks')],['timetable','calendar',t('timetableNav')],['insights','chart',t('insights')],['ambience','music',t('musicNav')],['muslim','crescent',t('muslimCorner')],['settings','settings',t('settings')]]);
-    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="${logoUrl()}" alt="" width="46" height="46"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">${isAr()?'؟':'?'}</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'Switch to Arabic'}">${isAr()?'EN':'عربي'}</button><button class="install-button" type="button" data-action="install">${icon('download')}${t('install')}</button></div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
+    return `<header class="topbar"><div class="brand"><img class="brand-logo" src="${logoUrl()}" alt="" width="46" height="46" onerror="this.style.display='none'"/><div><div class="brand-name"><span>FOCUS</span> <span>FLOW</span></div><div class="brand-note">${t('tagline')}</div></div></div><div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour" aria-label="${t('pageTour')}" title="${t('pageTour')}">${isAr()?'؟':'?'}</button><button class="icon-button tour-help-button tour-video-button" type="button" data-action="tour-video" aria-label="${t('videoOpen')}" title="${t('videoOpen')}">${icon('play')}</button><button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button><button class="language-button" type="button" data-action="toggle-language" aria-label="${isAr()?'Switch to English':'Switch to Arabic'}">${isAr()?'EN':'عربي'}</button>${ffInstallPrompt ? '<button class="install-button" type="button" onclick="ffInstall()">' + icon('download') + t('install') + '</button>' : ''}</div></header><nav class="main-nav" aria-label="${isAr()?'التنقل الرئيسي':'Main navigation'}"><div class="nav-links">${links.map(([id,glyph,label])=>`<button type="button" class="nav-button ${activeView===id?'active':''}" data-action="view" data-view="${id}" ${activeView===id?'aria-current="page"':''}>${icon(glyph)}<span>${label}</span></button>`).join('')}<span class="nav-indicator" aria-hidden="true"></span></div><a class="nav-button channel-nav-link" href="${escapeHtml(CHANNELS_LINK)}" target="_blank" rel="noopener noreferrer" aria-label="${t('channels')}" title="${t('channels')}">${icon('link')}</a></nav>`;
   }
   function pageHead(title, subtitle, showDate = true) {
     const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
     const quote = currentInspiration();
     const quoteSource=isAr()?quote.arSource:quote.enSource;
     return `<div class="page-head"><div class="page-copy"><section class="daily-quote" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
+  }
+  // v99: لو أي حاجة في الرسم رمت، ما نسيبهاش شاشة فاضية
+  function renderCrashScreen(err) {
+    const msg = String((err && (err.message || err.name)) || '').slice(0, 200);
+    return '<section class="panel crash-panel" dir="rtl"><div class="settings-heading"><span>' + (isAr() ? 'حصل خطأ في العرض' : 'Something went wrong') + '</span></div>'
+      + '<p class="card-subtitle">' + (isAr() ? 'بياناتك لسه محفوظة. جرّب ترجع للشكل الافتراضي أو افتح الإعدادات.' : 'Your data is still saved. Try restoring the default look or open settings.') + '</p>'
+      + '<div class="plan-actions"><button class="solid-button" type="button" data-fx="tz-reset">' + (isAr() ? 'استعادة الشكل الافتراضي' : 'Restore the default look') + '</button>'
+      + '<button class="text-button" type="button" data-action="view" data-view="settings">' + t('settings') + '</button></div>'
+      + '<details class="crash-details"><summary>' + (isAr() ? 'تفاصيل الخطأ' : 'Error details') + '</summary><code>' + fxEsc(msg) + '</code></details></section>';
   }
   function renderFocus() {
     const remaining = currentRemaining(), total = durationFor(state.timer.mode,state.settings), progress = clamp(100-remaining/total*100,0,100), count = todaySessions().length, goal = Number(state.settings.dailyTarget)||4, goalPct = clamp(count/goal*100,0,100);
@@ -1859,10 +1890,10 @@ function ttAgeValue(v){
     const greeting=firstName?(isAr()?`أهلًا يا ${escapeHtml(firstName)} 👋`:`Hey ${escapeHtml(firstName)} 👋`):null;
     return `${pageHead(greeting||(isAr()?'ركّز على خطوة واحدة.':'One thing at a time.'),isAr()?'ابدأ جلسة هادئة، واترك الباقي على جنب.':'Settle in for a focused session. The rest can wait.')}
       ${fxCard('focus','cdtop',countdownWidget('top'))}<div class="focus-layout"><section class="panel timer-panel" data-fx-card="focus:timer" data-scene="${state.settings.scene}" aria-label="${t('focusSession')}">
-        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="icon-button timer-tz-button" type="button" data-fx="tz-open" aria-label="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}" title="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}">${icon('timer')}</button><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
+        <div class="timer-topline"><span class="scene-label"><i class="scene-dot"></i>${SCENE_NAME[state.settings.lang][state.settings.scene]}</span><div class="timer-top-actions"><button class="tz-arrange-btn${tzArrange ? ' is-on' : ''}" type="button" data-fx="tz-arrange" aria-pressed="${tzArrange}">${icon('grip')}<span>${tzArrange ? (isAr() ? 'تم' : 'Done') : (isAr() ? 'ترتيب' : 'Arrange')}</span></button><button class="icon-button timer-tz-button" type="button" data-fx="tz-open" aria-label="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}" title="${isAr()?'شكل المؤقت ومكانه':'Timer style and place'}">${icon('timer')}</button><button class="icon-button timer-fs-button" type="button" data-action="timer-fullscreen" aria-label="${fullscreenTimer?(isAr()?'خروج من ملء الشاشة':'Exit full screen'):(isAr()?'ملء الشاشة':'Full screen')}" title="${isAr()?'ملء الشاشة':'Full screen'}">${fullscreenTimer?icon('close'):'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button><span class="focus-cycle-label">${t('rounds')} ${state.timer.cycle+1} ${t('of')} ${cycle}</span><button class="auto-flow-button ${state.settings.autoStart?'active':''}" type="button" data-action="auto-flow" aria-pressed="${state.settings.autoStart}" title="${t('autoStartNote')}">${icon('spark')}<span>${t('autoFlow')}</span><b>${state.settings.autoStart?(isAr()?'مفعّل':'ON'):(isAr()?'متوقف':'OFF')}</b></button></div></div>
         <div class="mode-switch" role="group" aria-label="${isAr()?'نوع الجلسة':'Session type'}">${[['focus',t('focusSession')],['shortBreak',t('shortBreak')],['longBreak',t('longBreak')]].map(([mode,label])=>`<button type="button" data-action="mode" data-mode="${mode}" class="mode-button ${state.timer.mode===mode?'active':''}">${label}</button>`).join('')}</div>
-        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body">${renderClockVisual(remaining,progress)}
-          <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
+        ${renderClockFaceSwitch()}${renderBreakTickControl()}${subjectPicker()}<div class="timer-body"><div class="tz-el tz-el-clock" data-tz-el="clock">${renderClockVisual(remaining,progress)}<span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span></div>
+          <p class="timer-hint" id="timer-hint">${state.timer.mode==='focus'?t('focusNow'):t('breakNow')}</p><div class="tz-el tz-el-actions" data-tz-el="actions"><span class="tz-handle" data-corner="tl"></span><span class="tz-handle" data-corner="tr"></span><span class="tz-handle" data-corner="bl"></span><span class="tz-handle" data-corner="br"></span><div class="timer-controls"><button class="primary-control" type="button" data-action="timer-toggle">${icon(state.timer.running?'pause':'play')}<span>${state.timer.running?t('pause'):remaining<total?t('resume'):t('start')}</span></button><button class="secondary-control" type="button" data-action="timer-reset" aria-label="${t('reset')}" title="${t('reset')}">${icon('reset')}</button><button class="secondary-control" type="button" data-action="timer-skip" aria-label="${t('skip')}" title="${t('skip')}">${icon('skip')}</button></div></div><div class="session-dots" aria-label="${t('rounds')} ${state.timer.cycle} ${t('of')} ${cycle}">${dots}</div><button class="text-button bg-mode-button ${bgModeOn?'active':''}" type="button" data-action="bg-mode">${bgModeOn?(isAr()?'الخلفية مفعّلة ✓':'Background on ✓'):(isAr()?'شغّل في الخلفية':'Run in background')}</button></div>
       <button class="tz-style-btn" type="button" data-fx="tz-styles">${icon('brush')}<span>${isAr()?'تغيير الشكل':'Change style'}</span></button></section><aside class="right-column ${planToday()?'has-plan':''}"><section class="panel today-card" data-fx-card="focus:today"><div class="card-head"><div><div class="card-title">${t('todayFocus')}</div><div class="card-subtitle">${t('dailyGoal')}</div></div><div class="card-icon">${icon('chart')}</div></div><div class="goal-number"><strong>${count}<span class="muted-small"> / ${goal}</span></strong><span>${t('sessions')}</span></div><div class="goal-track"><span style="width:${goalPct}%"></span></div><div class="goal-foot"><span>${fmtMinutes(todayMinutes())} ${t('focusMinutes')}</span><span>${goalPct>=100?t('goalReached'):`${Math.min(count,goal)} / ${goal}`}</span></div></section>
         ${fxCard('focus','todayplan',planTodayCard())}${fxCard('focus','rest',remainingTodayCard())}<div class="quick-stats" data-fx-card="focus:stats"><section class="panel stat-card"><div class="stat-top"><span>${t('completedSessions')}</span>${icon('check')}</div><div class="stat-value">${count} <small>${t('today')}</small></div></section><section class="panel stat-card"><div class="stat-top"><span>${t('streak')}</span>${icon('spark')}</div><div class="stat-value">${streakDays()} <small>${isAr()?'يوم':(streakDays()===1?'day':'days')}</small></div></section></div>
         <section class="panel scenes-card" data-fx-card="focus:scenes"><div class="scenes-head"><div class="card-title">${t('scenes')}</div><button type="button" class="text-button" data-action="random-scene">${isAr()?'عشوائي':'Surprise me'}</button></div><div class="scene-grid">${scenes}</div><div class="focus-task-heading"><span>${t('allStudyTasks')}</span><small>${state.tasks.length} ${isAr()?(state.tasks.length===1?'مهمة':'مهام'):(state.tasks.length===1?'task':'tasks')}</small><button class="arrow-button" type="button" data-action="view" data-view="tasks" aria-label="${t('openTasks')}" title="${t('openTasks')}">${icon('arrow')}</button></div><div class="focus-task-list" aria-label="${t('allStudyTasks')}">${taskRows||`<div class="focus-task-empty">${t('taskListEmpty')}</div>`}</div></section></aside></div>${fxCard('focus','cdmid',countdownWidget('middle'))}<section class="panel study-notes-panel" data-fx-card="focus:notes"><div class="study-notes-heading"><div><h2>${t('studyNotes')}</h2><p>${t('studyNotesDesc')}</p></div><span class="study-notes-save" id="study-notes-save">${t('studyNotesSaved')}</span></div><textarea class="study-notes-field" data-study-notes maxlength="5000" rows="4" placeholder="${t('studyNotesPlaceholder')}" aria-label="${t('studyNotes')}">${escapeHtml(state.studyNotes)}</textarea></section>${fxCard('focus','cdbottom',countdownWidget('bottom'))}`;
@@ -2663,37 +2694,45 @@ function ttAgeValue(v){
     try { await fbDb.collection('directory').doc(user.uid).set(body, { merge: true }); }
     catch (e) { console.warn('directory save', e && e.code); }
   }
-  // مرة واحدة لكل حساب: لو directory/{uid} مش موجودة، اتبنيها من users/{uid} بتاع صاحبها
-  // ومن بيانات حساب الـ auth، وفي نفس الوقت اشيل أي sync قديم من users/{uid}.
+  // v97: كل دخول بيتأكد إن directory/{uid} موجودة ومكتوب فيها الإيميل والاسم.
+  // قبل كده كان في قفل localStorage (ff.dirReady) فالحساب اللي كان دخل مرة قبل v82
+  // ماكانش بيتعمله doc خالص، وكان بيغيب عن قسم الأدمن للأبد.
+  const dirMigrated = new Set();
   async function migrateDirectory(user) {
     if (!fbDb || !user || !user.uid) return;
-    const key = 'ff.dirReady.' + user.uid;
-    try { if (lsGet(key) === '1') return; } catch (e) {}
+    if (dirMigrated.has(user.uid)) return;
     try {
       const dref = fbDb.collection('directory').doc(user.uid);
       const dsnap = await dref.get();
-      if (!(dsnap && dsnap.exists)) {
-        const uref = fbDb.collection('users').doc(user.uid);
-        let own = {};
-        try {
-          const usnap = await uref.get();
-          own = (usnap && usnap.exists && usnap.data && usnap.data()) || {};
-        } catch (e) { console.warn('directory migrate read', e && e.code); }
-        const body = directoryPayload({
-          name: String(own.name || user.displayName || ''),
-          email: String(own.email || user.email || ''),
-          phone: phoneNormalize(own.phone) || '',
-          phoneUpdatedAt: own.phoneUpdatedAt || null,
-          ageRange: String(own.ageRange || '').slice(0, 12),
-          createdAt: own.createdAt || firebase.firestore.FieldValue.serverTimestamp()
-        });
-        await dref.set(body, { merge: true });
-        if (own && Object.prototype.hasOwnProperty.call(own, 'sync')) {
-          try { await uref.set({ sync: firebase.firestore.FieldValue.delete() }, { merge: true }); }
-          catch (e) { console.warn('directory migrate cleanup', e && e.code); }
-        }
+      const cur = (dsnap && dsnap.exists && dsnap.data && dsnap.data()) || null;
+      if (cur) {
+        const patch = {};
+        if (!cur.email && user.email) patch.email = String(user.email).slice(0, 120);
+        if (!cur.name && user.displayName) patch.name = String(user.displayName).slice(0, 60);
+        if (Object.keys(patch).length) await dref.set(directoryPayload(patch), { merge: true });
+        dirMigrated.add(user.uid);
+        return;
       }
-      lsSet(key, '1');
+      const uref = fbDb.collection('users').doc(user.uid);
+      let own = {};
+      try {
+        const usnap = await uref.get();
+        own = (usnap && usnap.exists && usnap.data && usnap.data()) || {};
+      } catch (e) { console.warn('directory migrate read', e && e.code); }
+      const body = directoryPayload({
+        name: String(own.name || user.displayName || ''),
+        email: String(own.email || user.email || ''),
+        phone: phoneNormalize(own.phone) || '',
+        phoneUpdatedAt: own.phoneUpdatedAt || null,
+        ageRange: String(own.ageRange || '').slice(0, 12),
+        createdAt: own.createdAt || firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await dref.set(body, { merge: true });
+      if (own && Object.prototype.hasOwnProperty.call(own, 'sync')) {
+        try { await uref.set({ sync: firebase.firestore.FieldValue.delete() }, { merge: true }); }
+        catch (e) { console.warn('directory migrate cleanup', e && e.code); }
+      }
+      dirMigrated.add(user.uid);
     } catch (e) { console.warn('directory migrate', e && e.code); }
   }
   // ---------- v81: study data lives in syncs/{uid}, owner only ----------
@@ -3390,9 +3429,11 @@ function ttAgeValue(v){
   if (/[?&]reset=1\b/.test(location.search) && !window.__tzResetDone) { window.__tzResetDone = true; setTimeout(function () { tzResetUi(true); }, 60); }
     root.style.zoom=(Number(state.settings.fontScale)||100)/100;
     document.documentElement.lang=state.settings.lang; document.documentElement.dir=isAr()?'rtl':'ltr'; document.title=activeView==='focus'?'FOCUS FLOW':`${t(activeView==='muslim'?'muslimCorner':activeView==='ambience'?'musicNav':activeView==='timetable'?'timetableNav':activeView==='admin'?'adminTitle':activeView)} — FOCUS FLOW`;
-    const body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():activeView==='admin'?renderAdminPage():renderSettings();
-    root.innerHTML=`${header()}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${tzSheetHtml()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
-    root.querySelector('.install-button')?.remove();
+    let body;
+    try { body=activeView==='focus'?renderFocus():activeView==='tasks'?renderTasks():activeView==='timetable'?renderTimetable():activeView==='ambience'?renderAmbience():activeView==='insights'?renderInsights():activeView==='muslim'?renderMuslimCorner():activeView==='admin'?renderAdminPage():renderSettings(); }
+    catch (e) { console.warn('render failed', e); body = renderCrashScreen(e); }
+    let head=''; try { head = header(); } catch (e) { console.warn('header failed', e); head = ''; }
+    root.innerHTML=`${head}<main>${body}</main><footer class="footer-note">${t('appFooter')}</footer>${completionModal()}${tzSheetHtml()}${renderSubjectManager()}${ttModalHtml()}${welcomeModal()}${fontModal()}${studioPanel()}${askUiHtml()}<div class="mini-timer" id="mini-timer"><span class="mini-grip" aria-hidden="true">${icon('grip')}</span><span class="mini-dot"></span><strong id="mini-time" data-action="mini-top">${fmtTime(currentRemaining())}</strong><span class="mini-label" id="mini-hint">${state.timer.running?(state.timer.mode==='focus'?t('focusSession'):t('shortBreak')):(isAr()?'متوقف مؤقتًا':'Paused')}</span><button class="mini-button" type="button" data-action="timer-toggle" aria-label="${t('start')}">${icon(state.timer.running?'pause':'play')}</button><button class="mini-button" type="button" data-action="mini-notes" aria-label="${t('studyNotes')}">${icon('list')}</button></div>`;
     if (keepScroll) {
       window.scrollTo(0, prevY);
       const tt = document.querySelector('.tt-scroll');
@@ -3406,6 +3447,7 @@ function ttAgeValue(v){
     afterAdminRender();
     fxLayoutApply();
     fxTimerApply();
+    try { tzApplyLayout(); } catch (e) {}
     fxRangeFillAll();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
@@ -3496,11 +3538,18 @@ function ttAgeValue(v){
   }
   function schedulePreview(sec){clearTimeout(previewTimer);const wait=Math.max(0,previewLast+700-Date.now());previewTimer=setTimeout(()=>{previewLast=Date.now();playPreview(sec);},wait);}
   // ---- sleep timer: stops everything, even with no focus session running ----
-  let sleepTick=null,sleepTimeout=null;
+  let sleepTick=null,sleepTimeout=null,sleepPrevSilent=null;
+  let ffInstallPrompt = null;
+  window.ffInstall = function () {
+    const p = ffInstallPrompt;
+    if (!p) return;
+    try { p.prompt(); } catch (e) {}
+    Promise.resolve(p.userChoice).then(() => { ffInstallPrompt = null; try { render(); } catch (e) {} }).catch(() => {});
+  };
   function sleepRemaining(){return Math.max(0,(Number(state.settings.sleepEndAt)||0)-Date.now());}
   function fmtSleep(ms){const total=Math.ceil(ms/1000),m=Math.floor(total/60);return String(m).padStart(2,'0')+':'+String(total%60).padStart(2,'0');}
   function armSleepTimer(){clearInterval(sleepTick);clearTimeout(sleepTimeout);sleepTick=null;sleepTimeout=null;if(!state.settings.sleepEndAt)return;sleepTick=setInterval(()=>{const left=sleepRemaining();if(left<=0){finishSleepTimer();return;}document.querySelectorAll('[data-sleep-left]').forEach(node=>{node.textContent=fmtSleep(left);});},1000);sleepTimeout=setTimeout(()=>{if(state.settings.sleepEndAt)finishSleepTimer();},sleepRemaining()+60);}
-  function startSleepTimer(minutes){const m=clamp(Math.round(Number(minutes))||0,1,600);state.settings.sleepEndAt=Date.now()+m*60000;persist();armSleepTimer();render();toast(t('sleepStarted'));}
+  function startSleepTimer(minutes){const m=clamp(Math.round(Number(minutes))||0,1,600);sleepPrevSilent=(state.settings.silent===true);state.settings.sleepEndAt=Date.now()+m*60000;persist();armSleepTimer();render();toast(t('sleepStarted'));}
   function cancelSleepTimer(){state.settings.sleepEndAt=0;persist();armSleepTimer();render();toast(t('sleepCanceled'));}
   function finishSleepTimer(){
     clearInterval(sleepTick);clearTimeout(sleepTimeout);sleepTick=null;sleepTimeout=null;state.settings.sleepEndAt=0;
@@ -3510,7 +3559,7 @@ function ttAgeValue(v){
     customEffectPlayers.forEach(player=>{try{player.pause();}catch{}});customEffectPlayers.clear();
     if('speechSynthesis' in window)window.speechSynthesis.cancel();
     if(state.timer.running)pauseTimer();
-    state.settings.silent=true;sound.setMuted(true);
+    state.settings.silent = (typeof sleepPrevSilent === 'boolean') ? sleepPrevSilent : false; sound.setMuted(state.settings.silent);
     persist();render();toast(t('sleepDone'));
   }
   function sleepCardHtml(){
@@ -3532,15 +3581,15 @@ function ttAgeValue(v){
   }
   // v92: ساعة العقارب لازم تفضل ماشية حتى لو المؤقت واقف
   setInterval(()=>{try{if(document.getElementById('analog-clock'))updateClock();}catch(e){}},1000);
-  function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},200);}
+  function startTicker(){clearInterval(interval);if(!state.timer.running){lastRestTickSecond=null;return;}updateRestSounds();interval=setInterval(()=>{if(currentRemaining()<=0){if(state.timer.mode!=='focus'&&state.settings.silent)sound.playChime('complete',true);completeSession();}else{updateRestSounds();updateClock();}},250);}
   function setMode(mode){if(!['focus','shortBreak','longBreak'].includes(mode))return;state.timer.running=false;state.timer.deadline=null;state.timer.mode=mode;state.timer.remainingMs=durationFor(mode,state.settings);lastRestTickSecond=null;restAudioMode=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();}
-  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus'){void playEventSound('focusStart','start');maybeAutoplayPlaylist();}else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
+  function beginTimer(){if(currentRemaining()<=0)state.timer.remainingMs=durationFor(state.timer.mode,state.settings);state.timer.startedMinutes=Math.max(1,Math.round((Number(state.timer.remainingMs)||0)/60000));state.timer.deadline=Date.now()+state.timer.remainingMs;state.timer.running=true;window.scrollTo({top:0,behavior:'smooth'});if(state.timer.mode==='focus'){void playEventSound('focusStart','start');maybeAutoplayPlaylist();}else if(state.timer.mode==='longBreak')void playEventSound('longBreak','complete');updateSalawatTimer();persist();render();startTicker();}
   function pauseTimer(){state.timer.remainingMs=currentRemaining();state.timer.deadline=null;state.timer.running=false;updateSalawatTimer();persist();render();startTicker();}
   function resetTimer(){state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=durationFor(state.timer.mode,state.settings);restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;if(!state.settings.silent)sound.playChime('click');updateSalawatTimer();persist();render();startTicker();}
   function skipTimer(){if(!state.settings.silent)sound.playChime('click');setMode(state.timer.mode==='focus'?'shortBreak':'focus');}
   function completeSession(){
     if(!state.timer.running)return;const finishedMode=state.timer.mode;state.timer.running=false;state.timer.deadline=null;state.timer.remainingMs=0;
-    if(finishedMode==='focus'){const now=new Date();state.sessions.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,date:localDateKey(now),completedAt:now.toISOString(),minutes:state.settings.focus,subject:currentStudySubject(),weekday:now.getDay()});state.timer.cycle=(Number(state.timer.cycle)+1)%Number(state.settings.rounds||4);state.timer.mode=state.timer.cycle===0?'longBreak':'shortBreak';}else state.timer.mode='focus';
+    if(finishedMode==='focus'){const now=new Date();state.sessions.unshift({id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,date:localDateKey(now),completedAt:now.toISOString(),minutes:Math.max(1,Number(state.timer.startedMinutes)||Number(state.settings.focus)||25),subject:currentStudySubject(),weekday:now.getDay()});state.timer.cycle=(Number(state.timer.cycle)+1)%Number(state.settings.rounds||4);state.timer.mode=state.timer.cycle===0?'longBreak':'shortBreak';if(state.sessions.length>4000)state.sessions.length=4000;}else state.timer.mode='focus';
     state.timer.remainingMs=durationFor(state.timer.mode,state.settings);modalKind=finishedMode;modalOpen=!state.settings.autoStart;if(finishedMode==='focus')void playEventSound('focusEnd','complete');else if(!state.settings.silent)sound.playChime('complete');restAudioMode=null;lastRestTickSecond=null;restWarningPlayed=false;updateSalawatTimer();persist();render();startTicker();if(state.settings.autoStart)setTimeout(()=>{if(!state.timer.running&&!modalOpen){beginTimer();toast(t('nextAutoStarted'));}},650);
   }
   function toggleTask(id){const task=state.tasks.find(item=>item.id===id);if(!task)return;task.done=!task.done;persist();render();}
@@ -3645,6 +3694,23 @@ function ttAgeValue(v){
     body.innerHTML = `${accDelHeader(t('deleteAccount'))}<p class="danger-copy">${t('deleteWorking')}</p>`;
     const user = (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser : null;
     if (user) {
+      // v99: الوعد في الشاشة «هيتحذف كل حاجة» — بنمسح مستندات السيرفر الأول
+      const failed = [];
+      if (fbDb) {
+        for (const col of ['syncs', 'users', 'directory']) {
+          try { await fbDb.collection(col).doc(user.uid).delete(); }
+          catch (e) { failed.push(col + ':' + ((e && (e.code || e.message)) || 'error')); }
+        }
+        try {
+          const sug = await fbDb.collection(SUGGESTION_COLLECTION).where('uid', '==', user.uid).limit(20).get();
+          const docs = []; sug.forEach(d => docs.push(d.ref.delete().catch(() => {})));
+          await Promise.all(docs);
+        } catch (e) { /* الاقتراحات اختيارية */ }
+      }
+      if (failed.length) {
+        body.innerHTML = `${accDelHeader(t('deleteFailedTitle'))}<p class="danger-copy">${isAr() ? 'الحذف ماكملش. بياناتك على السيرفر لسه موجودة، وحسابك زي ما هو. جرّب تاني بعد شوية.' : 'The deletion did not finish. Your data is still on the server and your account is unchanged. Please try again later.'}</p><p class="danger-note" dir="ltr">${escapeHtml(failed.join(' · '))}</p><div class="plan-actions"><button class="text-button" type="button" data-fx="modal-close">${t('close')}</button></div>`;
+        return;
+      }
       try { await user.delete(); }
       catch (e) {
         const code = (e && e.code) ? String(e.code) : '';
@@ -4663,8 +4729,8 @@ function ttAgeValue(v){
   }
   // ---------- v80: admin view (phones / suggestions / accounts / admins, owner only) ----------
   const ADMIN_EMAIL = 'hesham0106937@gmail.com';
-  const ADMIN_LIMIT = 200;
-  let adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '', adminNoteOk = false;
+  const ADMIN_LIMIT = 400;
+  let adminQuery = '', adminTab = 'phones', adminBusy = false, adminErr = '', adminRows = [], adminTotal = 0, adminAt = 0, adminNote = '', adminNoteOk = false;
   let adminSelf = null, adminPermsEmail = '', adminPermsDraft = null;
   let sugReplyId = '', sugReplyUid = '', sugReplySubject = '', sugReplyBody = '';
   const sugEmailByUid = {}, sugEmailTried = {};
@@ -5032,7 +5098,6 @@ function ttAgeValue(v){
     return '<article class="admin-row">'
       + '<div class="admin-row-head"><strong class="admin-name">' + name + '</strong><span class="admin-when">' + (adminWhen(row.at) || t('adminNoDate')) + '</span></div>'
       + ((mail || phone) ? '<div class="admin-row-sub">' + mail + phone + '</div>' : '')
-      + '<div class="admin-row-foot"><span class="admin-uid">' + fxEsc(row.id) + '</span></div>'
       + '</article>';
   }
   function uiRowHtml(list, id, label, locked) {
@@ -5164,6 +5229,10 @@ function ttAgeValue(v){
       + ADMIN_SECTIONS.filter(s => allowed.indexOf(s.id) >= 0).map(s => chip(s.id, t(s.label))).join('')
       + '</div>';
     const bar = tab === 'appearance' ? '' : '<div class="adm-bar"><div class="admin-meta">' + meta + '</div>' + refresh + '</div>';
+    const search = (tab === 'phones' || tab === 'accounts')
+      ? '<div class="adm-search"><input class="field" type="search" data-admin-q value="' + fxEsc(adminQuery) + '" placeholder="' + t('adminSearchPh') + '" aria-label="' + t('adminSearchPh') + '" autocomplete="off"/></div>'
+        + '<div class="admin-state" data-admin-empty hidden><p>' + t('adminSearchNone') + '</p></div>'
+      : '';
     return '<section class="adm-page" data-admin-panel data-admin-tab="' + tab + '">'
       + '<div class="adm-hero">'
       + '<div class="adm-hero-top"><button class="adm-back" type="button" data-fx="admin-back"><span class="adm-back-glyph" aria-hidden="true">' + (isAr() ? '→' : '←') + '</span><span>' + t('adminBack') + '</span></button><span class="adm-badge">' + (isRootAdmin() ? t('adminOwnerBadge') : t('adminAdminBadge')) + '</span></div>'
@@ -5171,9 +5240,20 @@ function ttAgeValue(v){
       + '<p class="adm-hero-sub">' + t('adminPageSub') + '</p>'
       + '</div>'
       + tabs
-      + '<div class="adm-panel">' + bar + addForm + rootNote + note + '<div class="adm-list">' + list + '</div>' + typed + sub + '</div>'
+      + '<div class="adm-panel">' + bar + search + addForm + rootNote + note + '<div class="adm-list">' + list + '</div>' + typed + sub + '</div>'
       + '<p class="adm-hint">' + t('adminPageTip') + '</p>'
       + '</section>';
+  }
+  function adminFilterRows() {
+    const q = String(adminQuery || '').trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('[data-admin-panel] .admin-row').forEach(el => {
+      const hit = !q || el.textContent.toLowerCase().indexOf(q) >= 0;
+      el.hidden = !hit;
+      if (hit) shown++;
+    });
+    const empty = document.querySelector('[data-admin-empty]');
+    if (empty) empty.hidden = !(q && shown === 0);
   }
   function afterAdminRender() {
     if (!isAdmin()) return;
@@ -5193,7 +5273,7 @@ function ttAgeValue(v){
   ];
   const UI_RADII = [{ id: 'sharp', px: 10 }, { id: 'soft', px: 16 }, { id: 'round', px: 22 }];
   const UI_DENSITIES = [{ id: 'comfortable' }, { id: 'compact' }];
-  let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0, tzSheetOpen = false, tzSheetMode = 'zone';
+  let uiPublished = null, uiDraft = null, uiCfg = null, uiBusy = false, uiNote = '', uiSaveTimer = 0, tzSheetOpen = false, tzSheetMode = 'zone', tzArrange = false;
 
   const UI_LOGO_MAX = 120000;
   function uiLogoClean(v) {
@@ -5487,6 +5567,7 @@ function ttAgeValue(v){
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
     else if (a === 'tz-open') { tzSheetMode = 'zone'; tzSheetOpen = true; render(); }
     else if (a === 'tz-styles') { tzSheetMode = 'styles'; tzSheetOpen = true; render(); }
+    else if (a === 'tz-arrange') { tzArrange = !tzArrange; render(); }
     else if (a === 'tz-reset') { tzResetUi(true); }
     else if (a === 'tz-close') { tzSheetOpen = false; render(); }
     else if (a === 'tz-pos') { const id = b.dataset.id; if (id === 'hidden') { if (!tzOwn().hidden && fullscreenTimer) { fullscreenTimer = false; } tzSave({ hidden: !tzOwn().hidden }); } else tzSave({ pos: id, hidden: false }); }
@@ -5909,6 +5990,97 @@ function ttAgeValue(v){
   document.addEventListener('pointercancel', function (ev) { tzPointers.delete(ev.pointerId); if (tzPointers.size < 2) tzPinch = null; });
   document.addEventListener('touchmove', function (ev) { if (tzPinch && ev.cancelable) ev.preventDefault(); }, { passive: false });
 
+  // ===== v97: ترتيب اللي جوه الكارت — سحب حر + مقبض تكبير، ماوس وإصبع =====
+  function tzLayout() { const o = (state && state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : null; const lay = o && o.layout; return (lay && typeof lay === 'object') ? lay : null; }
+  function tzElOf(name) { return document.querySelector('.timer-body [data-tz-el="' + name + '"]'); }
+  function tzApplyLayout() {
+    const panel = tzPanelEl();
+    if (!panel) return;
+    panel.classList.toggle('is-arranging', tzArrange);
+    const lay = tzLayout();
+    ['clock', 'actions'].forEach(function (name) {
+      const el = tzElOf(name);
+      if (!el) return;
+      const it = lay && lay[name];
+      if (it) {
+        el.classList.add('is-placed');
+        el.style.setProperty('--tz-x', (it.x * 100).toFixed(2) + '%');
+        el.style.setProperty('--tz-y', (it.y * 100).toFixed(2) + '%');
+        el.style.setProperty('--tz-s', String(it.sc));
+      } else {
+        el.classList.remove('is-placed');
+        el.style.removeProperty('--tz-x'); el.style.removeProperty('--tz-y'); el.style.removeProperty('--tz-s');
+      }
+    });
+  }
+  function tzBox() { const b = document.querySelector('.timer-body'); return b ? b.getBoundingClientRect() : null; }
+  function tzClampPct(v) { return Math.min(0.94, Math.max(0.06, v)); }
+  let tzGrab = null;
+
+  function tzGrabStart(ev) {
+    if (!tzArrange) return;
+    const handle = ev.target.closest ? ev.target.closest('.tz-handle') : null;
+    const el = ev.target.closest ? ev.target.closest('.tz-el') : null;
+    if (!el) return;
+    const name = el.getAttribute('data-tz-el');
+    const box = tzBox(); if (!box) return;
+    const r = el.getBoundingClientRect();
+    const lay = tzLayout() || {};
+    const cur = lay[name] || { x: (r.left + r.width / 2 - box.left) / box.width, y: (r.top + r.height / 2 - box.top) / box.height, sc: 1 };
+    tzGrab = {
+      el: el, name: name, box: box, handle: handle ? handle.getAttribute('data-corner') : null,
+      id: ev.pointerId, sx: ev.clientX, sy: ev.clientY,
+      x: cur.x, y: cur.y, sc: cur.sc, startDist: 1
+    };
+    if (tzGrab.handle) {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      tzGrab.startDist = Math.max(18, Math.hypot(ev.clientX - cx, ev.clientY - cy));
+      tzGrab.cx = cx; tzGrab.cy = cy;
+    }
+    el.classList.add('is-dragging');
+    try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (ev.cancelable) ev.preventDefault();
+  }
+  function tzGrabMove(ev) {
+    if (!tzGrab || ev.pointerId !== tzGrab.id) return;
+    const g = tzGrab, el = g.el;
+    if (g.handle) {
+      const d = Math.hypot(ev.clientX - g.cx, ev.clientY - g.cy);
+      const sc = Math.min(1.8, Math.max(0.5, g.sc * (d / g.startDist)));
+      el.style.setProperty('--tz-s', String(sc));
+      g.newSc = sc;
+    } else {
+      const x = tzClampPct(g.x + (ev.clientX - g.sx) / g.box.width);
+      const y = tzClampPct(g.y + (ev.clientY - g.sy) / g.box.height);
+      el.classList.add('is-placed');
+      el.style.setProperty('--tz-x', (x * 100).toFixed(2) + '%');
+      el.style.setProperty('--tz-y', (y * 100).toFixed(2) + '%');
+      if (g.newSc == null) el.style.setProperty('--tz-s', String(g.sc));
+      g.newX = x; g.newY = y;
+    }
+    if (ev.cancelable) ev.preventDefault();
+  }
+  function tzGrabEnd(ev) {
+    if (!tzGrab) return;
+    const g = tzGrab; tzGrab = null;
+    g.el.classList.remove('is-dragging');
+    try { g.el.releasePointerCapture(ev.pointerId); } catch (e) {}
+    const base = (state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
+    const layout = Object.assign({}, (base.layout && typeof base.layout === 'object') ? base.layout : {});
+    const prev = layout[g.name] || { x: g.x, y: g.y, sc: g.sc };
+    layout[g.name] = {
+      x: tzClampPct(g.newX != null ? g.newX : prev.x),
+      y: tzClampPct(g.newY != null ? g.newY : prev.y),
+      sc: Math.min(1.8, Math.max(0.5, g.newSc != null ? g.newSc : (prev.sc || 1)))
+    };
+    state.uiOwn = Object.assign({}, base, { layout: layout });
+    persist(); render();
+  }
+  document.addEventListener('pointerdown', function (ev) { if (tzArrange) tzGrabStart(ev); }, { passive: false });
+  document.addEventListener('pointermove', function (ev) { if (tzGrab) tzGrabMove(ev); }, { passive: false });
+  document.addEventListener('pointerup', function (ev) { if (tzGrab) tzGrabEnd(ev); });
+  document.addEventListener('pointercancel', function (ev) { if (tzGrab) tzGrabEnd(ev); });
+
   function tzSheetHtml() {
     if (!tzSheetOpen) return '';
     const own = tzOwn(), cfg = uiCfg || uiDefaults();
@@ -6289,7 +6461,7 @@ function ttAgeValue(v){
       sound.setMuted(state.settings.silent);if(key==='silent'||key==='salawatReminder')updateSalawatTimer();
     }else return;if(control.matches('[data-duration="focus"]'))updateSalawatTimer();persist();render();if(control.matches('[data-setting="prayerMethod"]'))void fetchPrayerTimes();if(control.matches('[data-setting="autoPrayerLocation"]')&&state.settings.autoPrayerLocation)requestPrayerLocation(true);
   });
-  root.addEventListener('input',event=>{if(event.target.matches('[data-plan-daily]')){syncPlanDaily();return;}else if(event.target.matches('[data-theme-color]')){const key=event.target.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=event.target.value;applyTheme();}return;}else if(event.target.matches('[data-theme-range]')){const key=event.target.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(event.target.value)||0,0,34);applyTheme();document.querySelectorAll('[data-theme-range-value]').forEach(node=>{node.textContent=state.settings.theme.radius+'px';});}return;}else if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-vol-sec]')){const sec=event.target.dataset.volSec;state.settings['vol'+sec]=clamp(Number(event.target.value)/100,0,1);setAmbienceVolume();document.querySelectorAll('[data-vol-value="'+sec+'"]').forEach(node=>{node.textContent=Math.round(state.settings['vol'+sec]*100)+'%';});schedulePreview(sec);}else if(event.target.matches('[data-amb-seek]')){ambSeekDragging=true;const p=customAudioElement,d=p&&Number.isFinite(p.duration)?p.duration:0;event.target.style.setProperty('--seek-fill',(Number(event.target.value)/10)+'%');const el=document.querySelector('[data-amb-elapsed]');if(el&&d)el.textContent=ambSeekTime((Number(event.target.value)/1000)*d);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
+  root.addEventListener('input',event=>{if(event.target.matches('[data-admin-q]')){adminQuery=event.target.value;adminFilterRows();return;}else if(event.target.matches('[data-plan-daily]')){syncPlanDaily();return;}else if(event.target.matches('[data-theme-color]')){const key=event.target.dataset.themeColor;if(['accent','accent2','bg','panel'].includes(key)){state.settings.theme[key]=event.target.value;applyTheme();}return;}else if(event.target.matches('[data-theme-range]')){const key=event.target.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(event.target.value)||0,0,34);applyTheme();document.querySelectorAll('[data-theme-range-value]').forEach(node=>{node.textContent=state.settings.theme.radius+'px';});}return;}else if(event.target.matches('[data-setting="fontScale"]')){state.settings.fontScale=clamp(Number(event.target.value)||100,80,200);root.style.zoom=state.settings.fontScale/100;$('#font-scale-value')?.replaceChildren(`${state.settings.fontScale}%`);}else if(event.target.matches('[data-setting="volume"]')){state.settings.volume=clamp(Number(event.target.value),0,.5);setAmbienceVolume(state.settings.volume);$('#volume-value')?.replaceChildren(`${Math.round(state.settings.volume*200)}%`);}else if(event.target.matches('[data-vol-sec]')){const sec=event.target.dataset.volSec;state.settings['vol'+sec]=clamp(Number(event.target.value)/100,0,1);setAmbienceVolume();document.querySelectorAll('[data-vol-value="'+sec+'"]').forEach(node=>{node.textContent=Math.round(state.settings['vol'+sec]*100)+'%';});schedulePreview(sec);}else if(event.target.matches('[data-amb-seek]')){ambSeekDragging=true;const p=customAudioElement,d=p&&Number.isFinite(p.duration)?p.duration:0;event.target.style.setProperty('--seek-fill',(Number(event.target.value)/10)+'%');const el=document.querySelector('[data-amb-elapsed]');if(el&&d)el.textContent=ambSeekTime((Number(event.target.value)/1000)*d);}else if(event.target.matches('[data-study-notes]')){state.studyNotes=event.target.value.slice(0,5000);try{persist();$('#study-notes-save')?.replaceChildren(t('studyNotesSaved'));}catch{}}});
   let swipeX = 0, swipeY = 0, swiping = false, swipeLocked = false, indDragStart = null;
   function navIndicatorEl() { return document.querySelector('.nav-indicator'); }
   function navTabMetrics() {
@@ -6362,7 +6534,9 @@ function ttAgeValue(v){
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
     const hadController=Boolean(navigator.serviceWorker.controller);
     let updateReloaded=false;
-    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'&&hadController&&!updateReloaded){updateReloaded=true;location.reload();}});
+    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'){updateReloaded=true;}});
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ffInstallPrompt = e; try { render(); } catch (err) {} });
+    window.addEventListener('appinstalled', () => { ffInstallPrompt = null; try { render(); } catch (err) {} });
     navigator.serviceWorker.register('./sw.js').then(()=>{navigator.serviceWorker.ready.then(registration=>{try{registration.active&&registration.active.postMessage({type:'focus-flow-warm-videos'});}catch(e){}}).catch(()=>{});}).catch(()=>{});
   }
   if(state.settings.sleepEndAt){if(sleepRemaining()>0)armSleepTimer();else{state.settings.sleepEndAt=0;persist();}}

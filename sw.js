@@ -1,5 +1,5 @@
-const CACHE = 'focus-flow-v96';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './adhan.mp3', './salawat.mp3', './fajr.mp3', './dhuhr.mp3', './asr.mp3', './maghrib.mp3', './isha.mp3', './index.html?v=66', './styles.css?v=66', './app.js?v=66', './manifest.json?v=66', './icon.svg?v=66', './icon-192.png?v=66', './icon-512.png?v=66', './icon-maskable-512.png?v=66'];
+const CACHE = 'focus-flow-v99';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './adhan.mp3', './salawat.mp3', './fajr.mp3', './dhuhr.mp3', './asr.mp3', './maghrib.mp3', './isha.mp3', './index.html?v=69', './styles.css?v=69', './app.js?v=69', './manifest.json?v=69', './icon.svg?v=69', './icon-192.png?v=69', './icon-512.png?v=69', './icon-maskable-512.png?v=69'];
 // Tour videos stay out of SHELL: they are warmed in the background after install and
 // cached on first play, so install never waits on the whole video set.
 const VIDEOS = ['./welcome.mp4', './tour.mp4', './tour-focus.mp4', './tour-tasks.mp4', './tour-timetable.mp4', './tour-insights.mp4', './tour-muslim.mp4', './tour-settings.mp4', './tour-ambience.mp4'];

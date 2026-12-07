@@ -1315,7 +1315,7 @@ html, body { touch-action: pan-x pan-y; }
   .focus-layout .timer-panel .timer-body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
   .focus-layout .timer-panel .timer-controls { flex: 0 0 auto; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
   .focus-layout .timer-panel .timer-hint { margin: 0; }
-  .focus-layout .timer-ring { width: min(calc(clamp(260px, 34vh, 520px) * var(--ff-timer-zoom, 1)), 86%); }
+  .focus-layout .timer-ring { width: min(calc(clamp(260px, 34vh, 520px) * var(--ff-timer-zoom, 1)), 86cqw); }
   .focus-layout .timer-time { font-size: calc(clamp(62px, 7.4vh, 118px) * var(--ff-timer-zoom, 1)); }
   .focus-layout .clock-digits { font-size: calc(clamp(20px, 2.2vh, 30px) * var(--ff-timer-zoom, 1)); }
   .focus-layout .right-column, .focus-layout.is-pos-free .right-column, .focus-layout.is-pos-center .right-column, .focus-layout.is-pos-top .right-column {
@@ -1328,7 +1328,43 @@ html, body { touch-action: pan-x pan-y; }
   .daily-quote { margin-bottom: 8px; }
 }
 @media (min-width: 1500px) {
-  .focus-layout .timer-ring { width: min(calc(clamp(300px, 36vh, 560px) * var(--ff-timer-zoom, 1)), 84%); }
+  .focus-layout .timer-ring { width: min(calc(clamp(300px, 36vh, 560px) * var(--ff-timer-zoom, 1)), 84cqw); }
   .focus-layout .timer-time { font-size: calc(clamp(70px, 8vh, 132px) * var(--ff-timer-zoom, 1)); }
 }
-}
+
+/* ===== v97: وضع الترتيب — كل عنصر بيتحرك ويتكبر لوحده ===== */
+.timer-body { position: relative; container-type: inline-size; }
+.tz-el { position: relative; touch-action: none; }
+.tz-el.is-placed { position: absolute; left: var(--tz-x, 50%); top: var(--tz-y, 50%); transform: translate(-50%, -50%) scale(var(--tz-s, 1)); z-index: 3; width: max-content; max-width: 94%; }
+.tz-el.is-placed.tz-el-actions { width: max-content; max-width: 94%; }
+.tz-el.is-placed.tz-el-actions { z-index: 4; }
+.tz-handle { display: none; position: absolute; width: 15px; height: 15px; border-radius: 4px; background: var(--gold); border: 2px solid #0b100e; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.is-arranging .tz-el { outline: 1px dashed color-mix(in srgb, var(--gold) 70%, transparent); outline-offset: 7px; cursor: grab; }
+.is-arranging .tz-el.is-dragging { cursor: grabbing; }
+.is-arranging .tz-el .tz-handle { display: block; cursor: nwse-resize; }
+.tz-handle[data-corner="tl"] { top: -10px; inset-inline-start: -10px; }
+.tz-handle[data-corner="tr"] { top: -10px; inset-inline-end: -10px; }
+.tz-handle[data-corner="bl"] { bottom: -10px; inset-inline-start: -10px; }
+.tz-handle[data-corner="br"] { bottom: -10px; inset-inline-end: -10px; }
+.tz-arrange-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.tz-arrange-btn .icon { width: 14px; height: 14px; }
+.tz-arrange-btn.is-on { border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--text); }
+.is-arranging .timer-body { min-height: 300px; }
+@media (min-width: 901px) { .is-arranging .timer-body { min-height: 420px; } }
+
+/* ===== v97: بحث في قسم الأدمن ===== */
+.adm-search { margin: 0 0 10px; }
+.adm-search .field { width: 100%; }
+.admin-row[hidden] { display: none !important; }
+.admin-state[hidden] { display: none !important; }
+
+/* ===== v98: عناصر التحكم الأساسية تفضل قابلة للدوس حتى لو عنصر متحرك فوقها ===== */
+.clock-face-picker, .break-tick-control, .subject-pick, .tz-style-btn, .mode-switch, .timer-hint { position: relative; z-index: 6; }
+.brand-logo { background: transparent; }
+
+/* ===== v99: تواريخ الأدمن تتفقرأ في RTL + مساحة تحت الفقاعة + شاشة الخطأ ===== */
+.admin-when { direction: ltr; unicode-bidi: isolate; }
+@media (max-width: 640px) { main { padding-bottom: 92px; } }
+.crash-panel { max-width: 560px; margin: 24px auto; }
+.crash-details { margin-top: 14px; font-size: 12px; color: var(--muted); }
+.crash-details code { display: block; margin-top: 8px; direction: ltr; unicode-bidi: isolate; word-break: break-word; }
