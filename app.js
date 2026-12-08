@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v25';
+  const APP_BUILD = 'v110';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -1069,6 +1069,7 @@ function ttAgeValue(v){
   const toastEl = $('#toast');
   Object.assign(TEXT.ar, {
     adminTabAppearance: 'المظهر والترتيب',
+    adminTabNotifs: 'الإشعارات',
     uiDesc: 'رتّب أقسام التطبيق وكروت الإعدادات، وغيّر لون التمييز وشكل الكروت. أي تعديل هنا بتشوفه إنت بس لحد ما تنشره للكل.',
     uiStatusDefault: 'الشكل الافتراضي', uiStatusDefaultNote: 'مفيش شكل منشور لحد دلوقتي، وكل الناس شايفين الشكل الافتراضي.',
     uiStatusDraft: 'مسودة عندك بس', uiStatusDraftNote: 'التعديلات دي شايفها إنت بس. اضغط «نشر للكل» عشان تبقى للكل.',
@@ -1096,6 +1097,7 @@ function ttAgeValue(v){
   });
   Object.assign(TEXT.en, {
     adminTabAppearance: 'Appearance',
+    adminTabNotifs: 'Notifications',
     uiDesc: 'Order the app sections and the settings cards, and pick the accent colour and card shape. Your edits stay yours until you publish them.',
     uiStatusDefault: 'Default look', uiStatusDefaultNote: 'Nothing is published yet, so everyone sees the default look.',
     uiStatusDraft: 'Draft, only you', uiStatusDraftNote: 'Only you can see these edits. Tap publish to give them to everyone.',
@@ -1887,7 +1889,8 @@ function ttAgeValue(v){
     const date = new Intl.DateTimeFormat(isAr()?'ar':'en',{day:'numeric',month:'short'}).format(new Date());
     const quote = currentInspiration();
     const quoteSource=isAr()?quote.arSource:quote.enSource;
-    return `<div class="page-head"><div class="page-copy"><section class="daily-quote" data-fx="quote-toggle" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
+    const quoteHtml = (activeView === 'focus' || activeView === 'muslim') ? `<section class="daily-quote" data-fx="quote-toggle" aria-label="${t('quoteOfHour')}"><div class="eyebrow">${t('quoteOfHour')}</div><p class="quote-text" data-inspiration-text lang="${state.settings.lang}">${escapeHtml(isAr()?quote.ar:quote.en)}</p><small class="quote-source" data-inspiration-source ${quoteSource?'':'hidden'}>${quoteSource?`(${escapeHtml(quoteSource)})`:''}</small></section>` : '';
+    return `<div class="page-head"><div class="page-copy">${quoteHtml}<h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${showDate?`<div class="date-pill">${icon('timer')}<span>${date}</span></div>`:''}</div>`;
   }
   // v99: لو أي حاجة في الرسم رمت، ما نسيبهاش شاشة فاضية
   function renderCrashScreen(err) {
@@ -1939,6 +1942,7 @@ function ttAgeValue(v){
     const out = { id: typeof item.id === 'string' && item.id ? item.id.slice(0, 40) : ttNewId(), k: ['l','p','r','w'].includes(item.k) ? item.k : 'l', s: String(item.s || 'general').slice(0, 40), n: name, a, b };
     const bk = ttCleanTime(item.bk); if (bk) out.bk = bk;
     if (item.sub) out.sub = String(item.sub).slice(0, 40);
+    const uu = Number(item.u); if (uu > 0) out.u = Math.round(uu);
     return out;
   }
   function ttNormalizeDays(raw){
@@ -1948,6 +1952,11 @@ function ttAgeValue(v){
       if (!day || index > 6) return;
       const items = Array.isArray(day.items) ? day.items : [];
       days[index].items = items.map(ttCleanItem).filter(Boolean).slice(0, 80);
+      const g = day.gone;
+      if (g && typeof g === 'object' && !Array.isArray(g)) {
+        const o = {}; Object.keys(g).slice(-60).forEach(k => { const v = Number(g[k]); if (v > 0) o[String(k).slice(0, 40)] = Math.round(v); });
+        if (Object.keys(o).length) days[index].gone = o;
+      }
     });
     return days;
   }
@@ -2161,7 +2170,7 @@ function ttAgeValue(v){
       const day = days[entry.index]; if (!day) continue;
       if (day.items.some(item => item.a === entry.item.a && item.n === entry.item.n)) { skipped++; continue; }
       if (day.items.length >= 80) continue;
-      day.items.push(ttCleanItem(entry.item));
+      { const ci = ttCleanItem(entry.item); if (ci) ci.u = Date.now(); day.items.push(ci); }
       added++;
     }
     days.forEach(day => day.items.sort((x, y) => ttMinutes(x.a) - ttMinutes(y.a)));
@@ -2186,6 +2195,7 @@ function ttAgeValue(v){
     const before = day.items.length;
     day.items = day.items.filter(item => item.id !== id);
     if (day.items.length === before) return;
+    day.gone = Object.assign({}, day.gone || {}); day.gone[String(id).slice(0, 40)] = Date.now();
     persist(); render(); toast(isAr() ? 'اتمسحت' : 'Deleted');
   }
   function ttAddItem(form){
@@ -2196,6 +2206,7 @@ function ttAgeValue(v){
     if (!item) { toast(isAr() ? 'اكتب اسم الحصة ووقت صحيح' : 'Add a name and a valid time'); return; }
     if (ttMinutes(item.b) <= ttMinutes(item.a)) { toast(isAr() ? 'وقت النهاية لازم يكون بعد البداية' : 'End time must be after the start'); return; }
     if (day.items.length >= 80) { toast(isAr() ? 'اليوم ده مليان' : 'That day is full'); return; }
+    item.u = Date.now();
     day.items.push(item);
     day.items.sort((x, y) => ttMinutes(x.a) - ttMinutes(y.a));
     ttModal = ''; persist(); render(); toast(isAr() ? 'اتضافت في الجدول' : 'Added to your timetable');
@@ -2663,7 +2674,7 @@ function ttAgeValue(v){
     const payload=syncPayload(),hash=syncHash(payload);
     if(hash===syncLastHash)return;
     syncLastHash=hash;
-    const stamp=Date.now();
+    const stamp=Math.max(Date.now(),(Number(syncLastRemote)||0)+1);
     syncRef.set({...payload,updatedAt:stamp,device:syncDeviceId()},{merge:true})
       .catch(e=>{syncLastHash='';console.warn('sync push',e&&e.code);
         // v91: لو المزامنة فشلت (غالبًا لأن البيانات عدّت الحد) يقولها مرة واحدة
@@ -2689,6 +2700,26 @@ function ttAgeValue(v){
     if (remote && typeof remote === 'object' && !Array.isArray(remote)) Object.keys(remote).forEach(function (k) { out[k] = remote[k]; });
     return out;
   }
+  // v110: الجدول بيتدمج حصة حصة بدل ما يتبدل كله. الحذف بيسيب علامة (gone) عشان الحصة ماترجعش من جهاز تاني.
+  function ttMergeDays(local, remote) {
+    const L = Array.isArray(local) ? local : [], R = Array.isArray(remote) ? remote : [], out = [];
+    for (let i = 0; i < 7; i++) {
+      const ld = (L[i] && typeof L[i] === 'object') ? L[i] : {}, rd = (R[i] && typeof R[i] === 'object') ? R[i] : {};
+      const gone = Object.assign({}, ld.gone || {});
+      Object.keys(rd.gone || {}).forEach(k => { gone[k] = Math.max(Number(gone[k]) || 0, Number(rd.gone[k]) || 0); });
+      const map = new Map();
+      (Array.isArray(ld.items) ? ld.items : []).concat(Array.isArray(rd.items) ? rd.items : []).forEach(it => {
+        if (!it || !it.id) return;
+        const cur = map.get(it.id);
+        if (!cur || (Number(it.u) || 0) > (Number(cur.u) || 0)) map.set(it.id, it);
+      });
+      const items = Array.from(map.values()).filter(it => !(gone[it.id] && gone[it.id] >= (Number(it.u) || 0)));
+      const day = Object.assign({}, ld, { items: items });
+      if (Object.keys(gone).length) day.gone = gone; else delete day.gone;
+      out.push(day);
+    }
+    return out;
+  }
   function applyRemote(remote){
     if(!remote||typeof remote!=='object')return;
     const stamp=Number(remote.updatedAt)||0;
@@ -2702,7 +2733,7 @@ function ttAgeValue(v){
       else if(k==='tasks') state.tasks = syncMergeById(state.tasks, remote.tasks, 'id');
       else if(k==='ttDone') state.ttDone = syncMergeMap(state.ttDone, remote.ttDone);
       else if(k==='uiOwn'){ const merged=Object.assign({},(state.uiOwn&&typeof state.uiOwn==='object')?state.uiOwn:{},remote.uiOwn||{}); if(state.uiOwn&&state.uiOwn.layout&&!(remote.uiOwn&&remote.uiOwn.layout)) merged.layout=state.uiOwn.layout; state.uiOwn=merged; }
-      else if(k==='timetable'){ const r=Array.isArray(remote.timetable)?remote.timetable:null; if(r&&r.length) state.timetable=r; }
+      else if(k==='timetable'){ const r=Array.isArray(remote.timetable)?remote.timetable:null; if(r&&r.length) state.timetable=ttMergeDays(state.timetable,r); }
       else state[k]=remote[k];
     }
     if(!Array.isArray(state.tasks))state.tasks=[];
@@ -4823,7 +4854,7 @@ function ttAgeValue(v){
     const d = adminStamp(v);
     if (!d) return '';
     try {
-      return d.toLocaleString(isAr() ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleString(isAr() ? 'ar-EG' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/[\u200e\u200f\u061c]/g, '');
     } catch (e) {
       const p = n => String(n).padStart(2, '0');
       return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
@@ -4837,7 +4868,8 @@ function ttAgeValue(v){
     { id: 'suggestions', icon: 'spark', label: 'adminTabSuggestions', empty: 'adminEmptySuggestions' },
     { id: 'accounts', icon: 'list', label: 'adminTabAccounts', empty: 'adminEmptyAccounts' },
     { id: 'admins', icon: 'check', label: 'adminTabAdmins', empty: 'adminEmptyAdmins' },
-    { id: 'appearance', icon: 'settings', label: 'adminTabAppearance', empty: '' }
+    { id: 'appearance', icon: 'settings', label: 'adminTabAppearance', empty: '' },
+    { id: 'notifications', icon: 'timer', label: 'adminTabNotifs', empty: '' }
   ];
   const ADMIN_ROLES = [
     { id: 'general', label: 'adminRoleGeneral' },
@@ -4846,7 +4878,7 @@ function ttAgeValue(v){
   // الأدمن اللي لسه معندوش دور محفوظ بيفضل شايف نفس اللي كان شايفه قبل v88
   const ADMIN_LEGACY_SECTIONS = ['phones', 'suggestions', 'accounts', 'admins'];
   // القسم ده بيكتب في config/ui، والقواعد بتسمح للمالك بس
-  const ADMIN_ROOT_ONLY_SECTIONS = ['appearance'];
+  const ADMIN_ROOT_ONLY_SECTIONS = ['appearance', 'notifications'];
 
   function adminSectionIds() { return ADMIN_SECTIONS.map(s => s.id); }
   function adminSectionMeta(id) { return ADMIN_SECTIONS.filter(s => s.id === id)[0] || { id: id, icon: 'list', label: '', empty: '' }; }
@@ -4957,7 +4989,7 @@ function ttAgeValue(v){
   async function adminLoad(tab) {
     tab = adminTabOf(tab);
     if (!tab || !isAdmin() || adminBusy) return;
-    if (tab === 'appearance') { adminTab = tab; adminRows = []; adminTotal = 0; adminErr = ''; render(); return; }
+    if (tab === 'appearance' || tab === 'notifications') { adminTab = tab; adminTried[tab] = true; adminRows = []; adminTotal = 0; adminErr = ''; render(); if (tab === 'notifications') void nfLoad(); return; }
     adminTab = tab; adminTried[tab] = true; adminBusy = true; adminErr = ''; adminNote = ''; render();
     const col = tab === 'suggestions' ? SUGGESTION_COLLECTION : (tab === 'admins' ? 'admins' : 'directory');
     let rows = [];
@@ -5254,19 +5286,20 @@ function ttAgeValue(v){
     let list;
     if (!allowed.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon('user') + '</span><p>' + t('adminNoAccess') + '</p></div>';
     else if (tab === 'appearance') list = '<div class="adm-appearance">' + uiPanelHtml() + '</div>';
+    else if (tab === 'notifications') list = nfPanelHtml();
     else if (adminBusy) list = '<div class="admin-state is-loading"><span class="admin-state-dot" aria-hidden="true"></span><p>' + t('adminLoading') + '</p></div>';
     else if (adminErr) list = '<div class="admin-state is-bad"><span class="admin-state-icon">' + icon('close') + '</span><p>' + adminErr + '</p><button class="text-button admin-state-retry" type="button" data-fx="admin-refresh">' + icon('reset') + t('adminRetry') + '</button></div>';
     else if (!adminRows.length) list = '<div class="admin-state"><span class="admin-state-icon">' + icon(adminTabIcon(tab)) + '</span><p>' + t(adminEmptyKey(tab)) + '</p></div>';
     else list = '<div class="admin-rows">' + adminRows.map(adminRowHtml).join('') + '</div>';
     const note = adminNote ? '<div class="admin-note' + (adminNoteOk ? '' : ' admin-note-bad') + '">' + fxEsc(adminNote) + '</div>' : '';
-    const sub = (tab === 'suggestions' || tab === 'appearance') ? '' : '<div class="adm-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
+    const sub = (tab === 'suggestions' || tab === 'appearance' || tab === 'notifications') ? '' : '<div class="adm-foot">' + t(tab === 'accounts' ? 'adminAccountsNote' : 'adminPhonesNote') + '</div>';
     const typed = tab === 'phones' ? '<div class="adm-foot">' + t('adminPhonesAreTyped') + '</div>' : '';
-    const meta = tab === 'appearance'
-      ? '<span>' + t('adminTabAppearance') + '</span>'
+    const meta = (tab === 'appearance' || tab === 'notifications')
+      ? '<span>' + t(tab === 'notifications' ? 'adminTabNotifs' : 'adminTabAppearance') + '</span>'
       : '<span>' + t('adminTotal') + ': ' + adminTotal + '</span>'
         + (adminTotal >= ADMIN_LIMIT ? '<span>· ' + t('adminCapped') + '</span>' : '')
         + (adminAt ? '<span>· ' + adminWhen(adminAt) + '</span>' : '');
-    const refresh = tab === 'appearance' ? '' : '<button class="admin-refresh" type="button" data-fx="admin-refresh" aria-label="' + t('adminRefresh') + '">' + icon('reset') + '<span>' + t('adminRefresh') + '</span></button>';
+    const refresh = (tab === 'appearance' || tab === 'notifications') ? '' : '<button class="admin-refresh" type="button" data-fx="admin-refresh" aria-label="' + t('adminRefresh') + '">' + icon('reset') + '<span>' + t('adminRefresh') + '</span></button>';
     const addForm = (tab === 'admins' && isRootAdmin())
       ? '<form class="admin-add" data-form="admin-add"><input class="field" name="email" type="email" maxlength="120" dir="ltr" autocomplete="off" placeholder="' + t('adminAddPlaceholder') + '" aria-label="' + t('adminAddPlaceholder') + '"/><button class="solid-button admin-add-btn" type="submit">' + t('adminAddBtn') + '</button></form>'
       : '';
@@ -5274,7 +5307,7 @@ function ttAgeValue(v){
     const tabs = '<div class="adm-tabs" role="tablist" aria-label="' + t('adminTitle') + '">'
       + ADMIN_SECTIONS.filter(s => allowed.indexOf(s.id) >= 0).map(s => chip(s.id, t(s.label))).join('')
       + '</div>';
-    const bar = tab === 'appearance' ? '' : '<div class="adm-bar"><div class="admin-meta">' + meta + '</div>' + refresh + '</div>';
+    const bar = (tab === 'appearance' || tab === 'notifications') ? '' : '<div class="adm-bar"><div class="admin-meta">' + meta + '</div>' + refresh + '</div>';
     const search = (tab === 'phones' || tab === 'accounts')
       ? '<div class="adm-search"><input class="field" type="search" data-admin-q value="' + fxEsc(adminQuery) + '" placeholder="' + t('adminSearchPh') + '" aria-label="' + t('adminSearchPh') + '" autocomplete="off"/></div>'
         + '<div class="admin-state" data-admin-empty hidden><p>' + t('adminSearchNone') + '</p></div>'
@@ -6659,6 +6692,12 @@ function ttAgeValue(v){
     else if(action==='push-enable')void pushEnable();
     else if(action==='push-disable')void pushDisable();
     else if(action==='push-test')void pushTest();
+    else if(action==='nf-master')void nfSaveCfg({master:!(nfS.cfg&&nfS.cfg.master)});
+    else if(action==='nf-welcome-on')void nfSaveCfg({welcome:{on:!(nfS.cfg&&nfS.cfg.welcome&&nfS.cfg.welcome.on)}});
+    else if(action==='nf-welcome-save')void nfSaveCfg({welcome:{title:nfS.wTitle,body:nfS.wBody}});
+    else if(action==='nf-sound-test')nfPlaySound(nfS.cfg&&nfS.cfg.sound);
+    else if(action==='nf-send')void nfSend();
+    else if(action==='nf-reload')void nfLoad();
     else if(action==='timer-skip')skipTimer();
     else if(action==='auto-flow'){state.settings.autoStart=!state.settings.autoStart;persist();render();toast(state.settings.autoStart?t('autoFlowOn'):t('autoFlowOff'));}
     else if(action==='scene')chooseScene(button.dataset.scene);
@@ -6944,13 +6983,14 @@ function ttAgeValue(v){
       if (!/^https:\/\//i.test(pushUrl())) { pushNote = ar ? 'اكتب عنوان الخادم الأول (بيبدأ بـ https)' : 'Enter the server address first (starts with https)'; return; }
       if (!pushSupported()) { pushNote = ar ? 'المتصفح ده مش بيدعم إشعارات الخلفية' : 'This browser does not support background notifications'; return; }
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { pushNote = ar ? 'لازم توافق على الإشعارات من إعدادات المتصفح' : 'Allow notifications in the browser settings'; return; }
+      if (perm !== 'granted') { try { localStorage.setItem('ff.pushAskAt', String(Date.now())); } catch (e) {} pushNote = ar ? 'لازم توافق على الإشعارات من إعدادات المتصفح' : 'Allow notifications in the browser settings'; return; }
       try { await pushSub(true); } catch (se) {
         const brave = !!(navigator.brave);
         pushNote = ar ? (brave ? 'متصفح Brave بيمنع إشعارات الخلفية. افتح brave://settings/privacy وفعّل «Use Google services for push messaging» وبعدها اعمل Relaunch وجرّب تاني.' : 'خدمة الإشعارات في المتصفح رفضت التسجيل. جرّب Chrome أو تأكد إن المتصفح بيسمح بخدمات Google للإشعارات.') : (brave ? 'Brave blocks background push. Open brave://settings/privacy, turn on "Use Google services for push messaging", relaunch, and try again.' : 'The browser push service refused registration. Try Chrome or allow Google push services in the browser.');
         return;
       }
       pushSet({ on: true });
+      try { await nfRegister(true); } catch (re) {}
       await pushTellSw();
       pushSigT = ''; pushSigP = '';
       const sub = await pushSub(false);
@@ -6968,7 +7008,7 @@ function ttAgeValue(v){
       const sub = await pushSub(false);
       if (sub) { try { await pushPost('/sync', { endpoint: sub.endpoint, kind: 'timer', items: [] }); await pushPost('/sync', { endpoint: sub.endpoint, kind: 'prayer', items: [] }); } catch (e) {} await sub.unsubscribe(); }
     } catch (e) {}
-    pushSet({ on: false }); pushNote = ar ? 'اتقفل.' : 'Turned off.';
+    pushSet({ on: false }); try { localStorage.setItem('ff.pushAskAt', String(Date.now() + 3650 * 86400000)); } catch (e) {} pushNote = ar ? 'اتقفل.' : 'Turned off.';
     try { render(); } catch (e) {}
   }
   async function pushTest() {
@@ -6999,13 +7039,143 @@ function ttAgeValue(v){
     try { if (kind === 'adhan') void playEventSound('adhan', 'complete'); else if (kind === 'timer' && !state.timer.running) void playEventSound('focusEnd', 'complete'); } catch (e) {}
   }
   try { const q = new URLSearchParams(location.search).get('ff'); if (q) { history.replaceState(null, '', location.pathname); setTimeout(function () { ffPlayFromNotice(q); }, 1200); } } catch (e) {}
+
+  // ===== v109: قسم الإشعارات للأدمن + تسجيل المستخدم في الـWorker + طلب التفعيل عند أول فتح =====
+  const nfS = { cfg: null, uids: [], users: [], busy: false, note: '', ok: true, target: 'all', title: '', body: '', wTitle: '', wBody: '', loaded: false };
+  async function nfToken(force) { const u = currentAuthUser(); if (!u || !u.getIdToken) return ''; try { return await u.getIdToken(!!force); } catch (e) { return ''; } }
+  async function nfCall(path, body) {
+    const token = await nfToken();
+    if (!token) throw new Error(isAr() ? 'سجّل دخول الأول' : 'Sign in first');
+    const r = await fetch(pushUrl() + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ token: token }, body || {})) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(r.status === 403 ? (isAr() ? 'الحساب ده مش أدمن الإشعارات' : 'Not the notifications admin') : (j.error || ('HTTP ' + r.status)));
+    return j;
+  }
+  async function nfLoad() {
+    nfS.busy = true; nfS.note = ''; try { render(); } catch (e) {}
+    try {
+      const st = await nfCall('/admin/state', {});
+      nfS.cfg = st.cfg; nfS.uids = st.uids || [];
+      nfS.wTitle = st.cfg.welcome.title; nfS.wBody = st.cfg.welcome.body;
+      const users = [];
+      try { if (fbDb) { const snap = await fbDb.collection('directory').limit(200).get(); snap.forEach(d => { const x = d.data() || {}; users.push({ id: String(d.id), name: String(x.name || ''), email: String(x.email || '') }); }); } } catch (e) {}
+      nfS.users = users; nfS.loaded = true; nfS.ok = true;
+    } catch (e) { nfS.ok = false; nfS.note = String(e && e.message || e).slice(0, 120); }
+    nfS.busy = false; try { render(); } catch (e) {}
+  }
+  async function nfSaveCfg(patch) {
+    nfS.busy = true; try { render(); } catch (e) {}
+    try { const r = await nfCall('/admin/cfg', { cfg: patch }); nfS.cfg = r.cfg; nfS.wTitle = r.cfg.welcome.title; nfS.wBody = r.cfg.welcome.body; nfS.ok = true; nfS.note = isAr() ? 'اتحفظ.' : 'Saved.'; }
+    catch (e) { nfS.ok = false; nfS.note = String(e && e.message || e).slice(0, 120); }
+    nfS.busy = false; try { render(); } catch (e) {}
+  }
+  async function nfSend() {
+    const ar = isAr();
+    if (!nfS.title.trim() && !nfS.body.trim()) { nfS.ok = false; nfS.note = ar ? 'اكتب نص الإشعار.' : 'Write the notification text.'; render(); return; }
+    nfS.busy = true; try { render(); } catch (e) {}
+    try {
+      const r = await nfCall('/admin/send', { target: nfS.target, title: nfS.title.trim(), body: nfS.body.trim() });
+      if (r.ok) { nfS.ok = true; nfS.note = (ar ? 'اتبعت لـ ' : 'Queued for ') + r.sent + (ar ? ' جهاز. بيوصل خلال دقيقة تقريبًا.' : ' device(s). Arrives within about a minute.'); nfS.title = ''; nfS.body = ''; }
+      else { nfS.ok = false; nfS.note = ar ? 'المستخدم ده مفعّلش إشعارات الخلفية، فمفيش جهاز يتبعتله.' : 'That user has not enabled background notifications.'; }
+    } catch (e) { nfS.ok = false; nfS.note = String(e && e.message || e).slice(0, 120); }
+    nfS.busy = false; try { render(); } catch (e) {}
+  }
+  function nfPlaySound(kind) {
+    try {
+      if (state.settings.silent) return;
+      if (kind === 'file') { const au = new Audio('./notify.mp3'); au.play().catch(function () {}); }
+      else sound.playChime(kind === 'click' ? 'click' : 'complete');
+    } catch (e) {}
+  }
+  function nfOnItems(d) {
+    const items = (d && d.items) || [];
+    if (d.shown && items.some(x => x.tag === 'ff-timer-end') && state.timer.running && Number(state.timer.deadline) <= Date.now() + 4000) { try { completeSession(); } catch (e) {} }
+    const msgs = items.filter(x => /^ff-(admin|welcome)/.test(x.tag || ''));
+    if (!msgs.length) return;
+    nfPlaySound(d.sound);
+    if (!d.shown) { try { toast(msgs.map(x => [x.title, x.body].filter(Boolean).join(' · ')).join(' | ')); } catch (e) {} }
+  }
+  function nfPanelHtml() {
+    const ar = isAr(), c = nfS.cfg, esc = fxEsc;
+    if (!pushUrl()) return '<div class="admin-state"><p>' + (ar ? 'عنوان الـWorker مش متظبط في التطبيق.' : 'Worker address is not set in the app.') + '</p></div>';
+    if (!c) return '<div class="admin-state ' + (nfS.busy ? 'is-loading' : 'is-bad') + '"><p>' + (nfS.busy ? (ar ? 'بنحمّل…' : 'Loading…') : esc(nfS.note || (ar ? 'ماحمّلش.' : 'Could not load.'))) + '</p><button class="text-button admin-state-retry" type="button" data-action="nf-reload">' + (ar ? 'جرّب تاني' : 'Retry') + '</button></div>';
+    const sw = (on, act, label) => '<button class="nf-switch' + (on ? ' is-on' : '') + '" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="' + act + '"' + (nfS.busy ? ' disabled' : '') + '><span class="nf-knob"></span><span class="nf-label">' + label + '</span></button>';
+    const sopt = [['complete', ar ? 'رنّة التنبيه' : 'Chime'], ['click', ar ? 'نقرة خفيفة' : 'Soft click'], ['file', ar ? 'ملف notify.mp3 (استبدله بملفك)' : 'notify.mp3 file (swap it)']];
+    const users = nfS.users.slice().sort((x, y) => (x.name || x.email).localeCompare(y.name || y.email));
+    const uopts = '<option value="all"' + (nfS.target === 'all' ? ' selected' : '') + '>' + (ar ? 'كل المستخدمين المفعّلين (' + nfS.uids.length + ')' : 'All enabled users (' + nfS.uids.length + ')') + '</option>'
+      + users.map(u => { const has = nfS.uids.indexOf(u.id) >= 0; return '<option value="' + esc(u.id) + '"' + (nfS.target === u.id ? ' selected' : '') + (has ? '' : ' disabled') + '>' + esc((u.name || u.email || u.id) + (has ? '' : (ar ? ' (مش مفعّل)' : ' (not enabled)'))) + '</option>'; }).join('');
+    return '<div class="nf-panel">'
+      + '<div class="nf-card">' + sw(c.master, 'nf-master', ar ? 'الإشعارات شغّالة لكل المستخدمين' : 'Notifications on for everyone') + '<p class="nf-hint">' + (ar ? 'لو قفلتها، مفيش إشعار خلفية بيتبعت لأي حد (الصلاة والتايمر والرسائل).' : 'When off, no background push is sent to anyone (prayer, timer, messages).') + '</p></div>'
+      + '<div class="nf-card"><h3>' + (ar ? 'رسالة الترحيب بالمستخدم الجديد' : 'Welcome to new users') + '</h3>' + sw(c.welcome.on, 'nf-welcome-on', ar ? 'ابعت ترحيب لأول تفعيل' : 'Send on first enable')
+      + '<input class="field" data-nf="wTitle" maxlength="80" value="' + esc(nfS.wTitle) + '" placeholder="' + (ar ? 'العنوان' : 'Title') + '"/>'
+      + '<textarea class="field" data-nf="wBody" maxlength="160" rows="2" placeholder="' + (ar ? 'النص' : 'Text') + '">' + esc(nfS.wBody) + '</textarea>'
+      + '<button class="solid-button" type="button" data-action="nf-welcome-save"' + (nfS.busy ? ' disabled' : '') + '>' + (ar ? 'احفظ نص الترحيب' : 'Save welcome text') + '</button>'
+      + '<p class="nf-hint">' + (ar ? 'بيتبعت للحسابات الجديدة بس (اتعملت من أقل من 3 أيام) مرة واحدة عند أول تفعيل.' : 'Sent once, only to accounts created in the last 3 days, when they first enable.') + '</p></div>'
+      + '<div class="nf-card"><h3>' + (ar ? 'صوت الإشعار جوه التطبيق' : 'In-app notification sound') + '</h3>'
+      + '<select class="field" data-nf="sound">' + sopt.map(o => '<option value="' + o[0] + '"' + (c.sound === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>'
+      + '<button class="secondary-control" type="button" data-action="nf-sound-test">' + (ar ? 'جرّب الصوت' : 'Test sound') + '</button>'
+      + '<p class="nf-hint">' + (ar ? 'ده الصوت اللي بيتسمع والتطبيق مفتوح. لما التطبيق يبقى مقفول، أندرويد بيشغّل صوت إشعارات الموبايل نفسه، ومفيش ملف صوت بنقدر نفرضه.' : 'This plays while the app is open. With the app closed, Android plays the phone\'s own notification sound; a custom file cannot be forced.') + '</p></div>'
+      + '<div class="nf-card"><h3>' + (ar ? 'ابعت إشعار' : 'Send a notification') + '</h3>'
+      + '<select class="field" data-nf="target">' + uopts + '</select>'
+      + '<input class="field" data-nf="title" maxlength="80" value="' + esc(nfS.title) + '" placeholder="' + (ar ? 'العنوان' : 'Title') + '"/>'
+      + '<textarea class="field" data-nf="body" maxlength="160" rows="3" placeholder="' + (ar ? 'نص الإشعار' : 'Message') + '">' + esc(nfS.body) + '</textarea>'
+      + '<button class="solid-button" type="button" data-action="nf-send"' + (nfS.busy ? ' disabled' : '') + '>' + (ar ? 'إرسال' : 'Send') + '</button></div>'
+      + (nfS.note ? '<div class="admin-note' + (nfS.ok ? '' : ' admin-note-bad') + '">' + esc(nfS.note) + '</div>' : '')
+      + '</div>';
+  }
+  document.addEventListener('input', function (e) {
+    const el = e.target && e.target.closest && e.target.closest('[data-nf]'); if (!el) return;
+    const k = el.dataset.nf; if (k === 'title' || k === 'body' || k === 'wTitle' || k === 'wBody') nfS[k] = el.value;
+  });
+  document.addEventListener('change', function (e) {
+    const el = e.target && e.target.closest && e.target.closest('[data-nf]'); if (!el) return;
+    if (el.dataset.nf === 'target') nfS.target = el.value;
+    if (el.dataset.nf === 'sound') { nfPlaySound(el.value); void nfSaveCfg({ sound: el.value }); }
+  });
+  // تسجيل جهاز المستخدم عند الـWorker مربوط بحسابه (التوكن بيتتأكد منه الـWorker)
+  async function nfRegister(force) {
+    if (!pushOn()) return;
+    const u = currentAuthUser(); if (!u) return;
+    const sub = await pushSub(false); if (!sub) return;
+    const key = u.uid + '|' + sub.endpoint;
+    let at = 0, last = ''; try { last = localStorage.getItem('ff.pushReg') || ''; at = Number(localStorage.getItem('ff.pushRegAt')) || 0; } catch (e) {}
+    if (!force && last === key && Date.now() - at < 3 * 86400000) return;
+    const token = await nfToken(); if (!token) return;
+    const cr = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : null;
+    await pushPost('/register', { token: token, endpoint: sub.endpoint, created: cr && !isNaN(cr) ? cr.toISOString() : '' });
+    try { localStorage.setItem('ff.pushReg', key); localStorage.setItem('ff.pushRegAt', String(Date.now())); } catch (e) {}
+  }
+  // طلب التفعيل عند أول فتح: المتصفح لازم يشوف ضغطة من المستخدم قبل إذن الإشعارات
+  let nfAskEl = null;
+  function nfAskHide() { if (nfAskEl) { nfAskEl.remove(); nfAskEl = null; } }
+  function nfAskTick() {
+    try {
+      if (nfAskEl || authView !== 'app' || !currentAuthUser() || !pushSupported() || pushOn() || !pushUrl()) return;
+      if (Notification.permission === 'denied') return;
+      const last = Number(localStorage.getItem('ff.pushAskAt')) || 0;
+      if (last && Date.now() - last < 3 * 86400000) return;
+      if (document.visibilityState !== 'visible' || modalOpen) return;
+      const ar = isAr();
+      nfAskEl = document.createElement('div'); nfAskEl.className = 'push-ask'; nfAskEl.setAttribute('role', 'dialog'); nfAskEl.dir = ar ? 'rtl' : 'ltr';
+      nfAskEl.innerHTML = '<div class="push-ask-title">' + (ar ? 'فعّل إشعارات الخلفية' : 'Turn on background notifications') + '</div><p>' + (ar ? 'عشان تيجيلك الصلاة وانتهاء التايمر والرسائل المهمة حتى لو التطبيق مقفول. المتصفح هيطلب موافقتك مرة واحدة.' : 'Get prayer times, timer end and important messages even when the app is closed. The browser will ask you once.') + '</p><div class="push-ask-actions"><button class="solid-button" type="button" data-ask="yes">' + (ar ? 'فعّل' : 'Turn on') + '</button><button class="secondary-control" type="button" data-ask="no">' + (ar ? 'مش دلوقتي' : 'Not now') + '</button></div>';
+      nfAskEl.addEventListener('click', function (ev) {
+        const b = ev.target.closest && ev.target.closest('[data-ask]'); if (!b) return;
+        nfAskHide();
+        if (b.dataset.ask === 'yes') void pushEnable();
+        else { try { localStorage.setItem('ff.pushAskAt', String(Date.now())); } catch (e) {} }
+      });
+      document.body.appendChild(nfAskEl);
+    } catch (e) {}
+  }
+  setInterval(function () { nfAskTick(); nfRegister(false).catch(function () {}); }, 8000);
+  (function () { let st = 0; window.addEventListener('scroll', function () { document.documentElement.classList.add('is-scrolling'); clearTimeout(st); st = setTimeout(function () { document.documentElement.classList.remove('is-scrolling'); }, 700); }, { passive: true }); })();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { pushSigP = ''; try { pushAuto(); } catch (e) {} } });
   setTimeout(function () { try { pushTellSw(); pushAuto(); } catch (e) {} }, 2500);
 
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
     const hadController=Boolean(navigator.serviceWorker.controller);
     let updateReloaded=false;
-    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'){updateReloaded=true;}if(event.data?.type==='ff-play'){ffPlayFromNotice(event.data.kind);}if(event.data?.type==='ff-push-shown'&&(event.data.tags||[]).includes('ff-timer-end')&&state.timer.running&&Number(state.timer.deadline)<=Date.now()+4000){try{completeSession();}catch(e){}}});
+    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'){updateReloaded=true;}if(event.data?.type==='ff-play'){ffPlayFromNotice(event.data.kind);}if(event.data?.type==='ff-push-items'){nfOnItems(event.data);}if(event.data?.type==='ff-push-shown'&&(event.data.tags||[]).includes('ff-timer-end')&&state.timer.running&&Number(state.timer.deadline)<=Date.now()+4000){try{completeSession();}catch(e){}}});
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ffInstallPrompt = e; try { render(); } catch (err) {} });
     window.addEventListener('appinstalled', () => { ffInstallPrompt = null; try { render(); } catch (err) {} });
     navigator.serviceWorker.register('./sw.js').then(()=>{navigator.serviceWorker.ready.then(registration=>{try{registration.active&&registration.active.postMessage({type:'focus-flow-warm-videos'});}catch(e){}}).catch(()=>{});}).catch(()=>{});
