@@ -6856,7 +6856,7 @@ function ttAgeValue(v){
 
   // ===== v107: إشعارات الخلفية (Web Push) — الوقت والصلاة بيوصلوا والتطبيق مقفول =====
   const PUSH_PUB = 'BFbRfw9HiVpcx-wfGK_siQ8yfoQUp0dSk3_WVwwelHCOenlidKn6J_Ku7_4m06HIma1zS5lHRBsvRrSM7c63yr0';
-  const PUSH_URL_DEFAULT = '';
+  const PUSH_URL_DEFAULT = 'https://focus-push.hesham0106937.workers.dev';
   let pushSigT = '', pushSigP = '', pushDeb = 0, pushNote = '', pushBusy = false;
   function pushCfg() { try { return JSON.parse(localStorage.getItem('ff.push') || '{}') || {}; } catch (e) { return {}; } }
   function pushSet(o) { try { localStorage.setItem('ff.push', JSON.stringify(Object.assign(pushCfg(), o))); } catch (e) {} }
@@ -6945,7 +6945,11 @@ function ttAgeValue(v){
       if (!pushSupported()) { pushNote = ar ? 'المتصفح ده مش بيدعم إشعارات الخلفية' : 'This browser does not support background notifications'; return; }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { pushNote = ar ? 'لازم توافق على الإشعارات من إعدادات المتصفح' : 'Allow notifications in the browser settings'; return; }
-      await pushSub(true);
+      try { await pushSub(true); } catch (se) {
+        const brave = !!(navigator.brave);
+        pushNote = ar ? (brave ? 'متصفح Brave بيمنع إشعارات الخلفية. افتح brave://settings/privacy وفعّل «Use Google services for push messaging» وبعدها اعمل Relaunch وجرّب تاني.' : 'خدمة الإشعارات في المتصفح رفضت التسجيل. جرّب Chrome أو تأكد إن المتصفح بيسمح بخدمات Google للإشعارات.') : (brave ? 'Brave blocks background push. Open brave://settings/privacy, turn on "Use Google services for push messaging", relaunch, and try again.' : 'The browser push service refused registration. Try Chrome or allow Google push services in the browser.');
+        return;
+      }
       pushSet({ on: true });
       await pushTellSw();
       pushSigT = ''; pushSigP = '';
