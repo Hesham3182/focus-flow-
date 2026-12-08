@@ -1158,6 +1158,7 @@ function ttAgeValue(v){
       }
     }
     schedulePush();
+    try { pushAuto(); } catch (e) {}
   }
   function openAudioDb() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
@@ -2421,7 +2422,7 @@ function ttAgeValue(v){
         ${settingRow(t('salawatInCorner'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatInCorner')}"/>`)}
         ${settingRow(isAr()?'التذكير كل':'Remind every',' ',`<select class="select-field compact-select" data-setting="salawatInterval">${[1,2,3,5,10,15,30,60].map(m=>`<option value="${m}" ${Number(state.settings.salawatInterval||5)===m?'selected':''}>${new Intl.NumberFormat(isAr()?'ar-EG':'en-US').format(m)} ${isAr()?'دقيقة':'min'}</option>`).join('')}</select>`)}<div class="custom-audio-row effect-audio-row"><input class="audio-file-input" id="effect-salawat-file" data-effect-audio="salawat" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.webm" aria-label="${t('salawatAudioLabel')}"/><div class="custom-audio-copy"><strong>${salawatRecord?escapeHtml(salawatRecord.name):t('salawatDefaultName')}</strong><span>${t('salawatAudioNote')}</span></div><div class="custom-audio-actions"><button class="solid-button" type="button" data-action="choose-effect" data-effect="salawat">${icon('plus')}${salawatRecord?t('changeAudio'):t('addAudio')}</button>${salawatRecord?`<button class="delete-task" type="button" data-action="remove-effect" data-effect="salawat" aria-label="${t('removeAudio')}" title="${t('removeAudio')}">${icon('trash')}</button>`:''}</div></div>
         <button class="secondary-control prayer-preview" type="button" data-action="salawat-preview">${icon(salawatIsPlaying?'pause':'play')}${salawatIsPlaying?t('stopSalawatPreview'):t('salawatPreview')}</button>
-        <p class="prayer-note">${t('muslimCornerNotice')}</p>
+        <p class="prayer-note">${t('muslimCornerNotice')}</p>${pushCardHtml()}
       </section></div>`;
   }
   function renderClockFaceSwitch() {
@@ -5614,7 +5615,10 @@ function ttAgeValue(v){
     else if (a === 'admin-del') { void adminDel(b.dataset.email); }
     else if (a === 'tz-open') { tzSheetMode = 'zone'; tzSheetOpen = true; render(); }
     else if (a === 'tz-styles') { tzSheetMode = 'styles'; tzSheetOpen = true; render(); }
-    else if (a === 'tz-arrange') { tzArrange = !tzArrange; render(); }
+    else if (a === 'tz-arrange') {
+      if (!tzArrange) { const pn = document.querySelector('.timer-panel'); tzCardH0 = pn ? Math.round(pn.getBoundingClientRect().height) : 0; }
+      tzArrange = !tzArrange; render();
+    }
     else if (a === 'tz-reset') { tzResetUi(true); }
     else if (a === 'tz-close') { tzSheetOpen = false; render(); }
     else if (a === 'tz-pos') { const id = b.dataset.id; if (id === 'hidden') { if (!tzOwn().hidden && fullscreenTimer) { fullscreenTimer = false; } tzSave({ hidden: !tzOwn().hidden }); } else tzSave({ pos: id, hidden: false }); }
@@ -6051,17 +6055,45 @@ function ttAgeValue(v){
       const it = lay && lay[name];
       if (it) {
         el.classList.add('is-placed');
-        el.style.setProperty('--tz-x', (it.x * 100).toFixed(2) + '%');
-        el.style.setProperty('--tz-y', (it.y * 100).toFixed(2) + '%');
-        el.style.setProperty('--tz-s', String(it.sc));
+        tzApplyPos(name, el, it.x, it.y, it.sc);
       } else {
         el.classList.remove('is-placed');
         el.style.removeProperty('--tz-x'); el.style.removeProperty('--tz-y'); el.style.removeProperty('--tz-s');
+        el.style.transform = '';
       }
     });
     try { tzArrangeUi(); } catch (e) {}
   }
   function tzBox() { const b = document.querySelector('.timer-body'); return b ? b.getBoundingClientRect() : null; }
+  // v106: المرجع بقى صندوق محتوى الكارت نفسه، عشان الشكل ما يتغيرش بين وضع الترتيب والوضع العادي
+  function tzCardBox() {
+    const card = document.querySelector('.timer-panel');
+    if (!card) return null;
+    const r = card.getBoundingClientRect(), cs = getComputedStyle(card);
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    return { left: r.left + pl, top: r.top + pt, width: Math.max(1, r.width - pl - pr), height: Math.max(1, r.height - pt - pb) };
+  }
+  // v106: العنصر يفضل في مكانه الطبيعي في الصفحة، والتحريك بيحصل بـ translate
+  // عشان الكارت ما يغيرش طوله بين وضع الترتيب والوضع العادي
+  function tzNatural(name) {
+    const el = tzElOf(name);
+    if (!el) return null;
+    const prev = el.style.transform;
+    el.style.transform = 'none';
+    const r = el.getBoundingClientRect();
+    el.style.transform = prev;
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+  }
+  function tzApplyPos(name, el, x, y, sc) {
+    const card = tzCardBox();
+    if (!card || !el) return;
+    const nat = tzNatural(name);
+    if (!nat) return;
+    const tx = (card.left + x * card.width) - nat.cx;
+    const ty = (card.top + y * card.height) - nat.cy;
+    el.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (sc || 1) + ')';
+  }
   function tzClampPct(v) { return Math.min(0.94, Math.max(0.06, v)); }
   let tzGrab = null;
 
@@ -6072,14 +6104,15 @@ function ttAgeValue(v){
     if (!el) return;
     const name = el.getAttribute('data-tz-el');
     if (tzSel !== name) { tzSel = name; try { tzArrangeUi(); } catch (e) {} }
-    const box = tzBox(); if (!box) return;
+    const box = tzBox(), card = tzCardBox(); if (!box || !card) return;
     const r = el.getBoundingClientRect();
     const lay = tzLayout() || {};
-    const cur = lay[name] || { x: (r.left + r.width / 2 - box.left) / box.width, y: (r.top + r.height / 2 - box.top) / box.height, sc: 1 };
+    const cur = lay[name] || { x: (r.left + r.width / 2 - card.left) / card.width, y: (r.top + r.height / 2 - card.top) / card.height, sc: 1 };
     tzGrab = {
-      el: el, name: name, box: box, handle: handle ? handle.getAttribute('data-corner') : null,
+      el: el, name: name, box: box, card: card, handle: handle ? handle.getAttribute('data-corner') : null,
       id: ev.pointerId, sx: ev.clientX, sy: ev.clientY,
-      x: cur.x, y: cur.y, sc: cur.sc, startDist: 1
+      x: cur.x, y: cur.y, sc: cur.sc, startDist: 1,
+      cx0: r.left + r.width / 2, cy0: r.top + r.height / 2, nat: tzNatural(name)
     };
     if (tzGrab.handle) {
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -6096,15 +6129,22 @@ function ttAgeValue(v){
     if (g.handle) {
       const d = Math.hypot(ev.clientX - g.cx, ev.clientY - g.cy);
       const sc = Math.min(1.8, Math.max(0.5, g.sc * (d / g.startDist)));
-      el.style.setProperty('--tz-s', String(sc));
       g.newSc = sc;
+      if (g.nat) {
+        const tx = (g.card.left + g.x * g.card.width) - g.nat.cx;
+        const ty = (g.card.top + g.y * g.card.height) - g.nat.cy;
+        el.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + sc + ')';
+      }
     } else {
-      const x = tzClampPct(g.x + (ev.clientX - g.sx) / g.box.width);
-      const y = tzClampPct(g.y + (ev.clientY - g.sy) / g.box.height);
+      const tcx = g.cx0 + (ev.clientX - g.sx), tcy = g.cy0 + (ev.clientY - g.sy);
+      const c = tzClampToCard(g.name, (tcx - g.card.left) / g.card.width, (tcy - g.card.top) / g.card.height, g.sc || 1);
+      const x = c.x, y = c.y;
       el.classList.add('is-placed');
-      el.style.setProperty('--tz-x', (x * 100).toFixed(2) + '%');
-      el.style.setProperty('--tz-y', (y * 100).toFixed(2) + '%');
-      if (g.newSc == null) el.style.setProperty('--tz-s', String(g.sc));
+      if (g.nat) {
+        const tx = (g.card.left + x * g.card.width) - g.nat.cx;
+        const ty = (g.card.top + y * g.card.height) - g.nat.cy;
+        el.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (g.newSc != null ? g.newSc : (g.sc || 1)) + ')';
+      }
       g.newX = x; g.newY = y;
     }
     if (ev.cancelable) ev.preventDefault();
@@ -6117,11 +6157,9 @@ function ttAgeValue(v){
     const base = (state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
     const layout = Object.assign({}, (base.layout && typeof base.layout === 'object') ? base.layout : {});
     const prev = layout[g.name] || { x: g.x, y: g.y, sc: g.sc };
-    layout[g.name] = {
-      x: tzClampPct(g.newX != null ? g.newX : prev.x),
-      y: tzClampPct(g.newY != null ? g.newY : prev.y),
-      sc: Math.min(1.8, Math.max(0.5, g.newSc != null ? g.newSc : (prev.sc || 1)))
-    };
+    const fsc = Math.min(1.8, Math.max(0.5, g.newSc != null ? g.newSc : (prev.sc || 1)));
+    const fc = tzClampToCard(g.name, g.newX != null ? g.newX : prev.x, g.newY != null ? g.newY : prev.y, fsc);
+    layout[g.name] = { x: fc.x, y: fc.y, sc: fsc };
     state.uiOwn = Object.assign({}, base, { layout: layout });
     persist(); render();
   }
@@ -6137,6 +6175,7 @@ function ttAgeValue(v){
     tzPressCancel();
     tzPressTimer = setTimeout(function () {
       tzPressTimer = null;
+      const pn0 = document.querySelector('.timer-panel'); tzCardH0 = pn0 ? Math.round(pn0.getBoundingClientRect().height) : 0;
       tzArrange = true;
       try { render(); } catch (e) {}
       try { toast(isAr() ? 'وضع الترتيب مفتوح - اسحب أو كبّر من الأركان' : 'Arrange mode is on - drag or resize from the corners'); } catch (e) {}
@@ -6157,17 +6196,35 @@ function ttAgeValue(v){
   document.addEventListener('pointercancel', function (ev) { if (tzGrab) tzGrabEnd(ev); });
 
   // ===== v104: تحكم باللمس — أسهم وتكبير من غير أي سحب =====
-  let tzPinnedH = 0, tzScrolledFor = null;
+  let tzPinnedH = 0, tzScrolledFor = null, tzCardH0 = 0, tzMatQueued = false;
   function tzSelName() { return tzSel && tzElOf(tzSel) ? tzSel : null; }
+  // v106: حدود الكارت — العنصر كله لازم يفضل جوه الكارت
+  function tzCardBounds(name, sc) {
+    const el = tzElOf(name), card = tzCardBox();
+    if (!el || !card) return null;
+    const k = sc || 1;
+    const hw = (el.offsetWidth * k) / 2 + 2, hh = (el.offsetHeight * k) / 2 + 2;
+    let minX = hw / card.width, maxX = 1 - hw / card.width;
+    let minY = hh / card.height, maxY = 1 - hh / card.height;
+    if (minX > maxX) { const m = (minX + maxX) / 2; minX = m; maxX = m; }
+    if (minY > maxY) { const m = (minY + maxY) / 2; minY = m; maxY = m; }
+    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+  }
+  function tzClampToCard(name, x, y, sc) {
+    const b = tzCardBounds(name, sc);
+    if (!b) return { x: tzClampPct(x), y: tzClampPct(y) };
+    return { x: Math.min(b.maxX, Math.max(b.minX, x)), y: Math.min(b.maxY, Math.max(b.minY, y)) };
+  }
   function tzMaterialize() {
-    const lay = tzLayout() || {}, box = tzBox();
-    if (!box) return;
+    const lay = tzLayout() || {}, card = tzCardBox();
+    if (!card) return;
     const todo = ['clock', 'actions'].filter(function (n) { return !lay[n] && tzElOf(n); });
     if (!todo.length) return;
     const got = {};
     todo.forEach(function (n) {
       const r = tzElOf(n).getBoundingClientRect();
-      got[n] = { x: tzClampPct((r.left + r.width / 2 - box.left) / box.width), y: tzClampPct((r.top + r.height / 2 - box.top) / box.height), sc: 1 };
+      const c = tzClampToCard(n, (r.left + r.width / 2 - card.left) / card.width, (r.top + r.height / 2 - card.top) / card.height, 1);
+      got[n] = { x: c.x, y: c.y, sc: 1 };
     });
     todo.forEach(function (n) { tzWrite(n, got[n]); });
   }
@@ -6177,12 +6234,21 @@ function ttAgeValue(v){
     const old = document.querySelector('[data-tz-cluster]');
     if (old) old.remove();
     document.querySelectorAll('.tz-el.is-sel').forEach(function (el) { el.classList.remove('is-sel'); });
-    if (!tzArrange) { body.style.minHeight = ''; tzPinnedH = 0; return; }
+    if (!tzArrange) { body.style.minHeight = ''; tzPinnedH = 0; tzCardH0 = 0; return; }
     if (!tzSel || !tzElOf(tzSel)) tzSel = 'clock';
     const sel = tzElOf(tzSel);
     if (!sel) return;
-    if (!tzPinnedH) { const h0 = Math.round(body.getBoundingClientRect().height); if (h0 > 0) { tzPinnedH = h0; body.style.minHeight = h0 + 'px'; } }
-    try { tzMaterialize(); } catch (e) {}
+    const panel = document.querySelector('.timer-panel');
+    if (panel && tzCardH0 > 0 && panel.style.height !== tzCardH0 + 'px') panel.style.height = tzCardH0 + 'px';
+    // v106: المادة بتتقاس بعد ما التخطيط يستقر (تثبيت طول الكارت بيغيّر مكان العنصر)
+    if (!tzMatQueued) {
+      tzMatQueued = true;
+      requestAnimationFrame(function () {
+        tzMatQueued = false;
+        try { tzMaterialize(); } catch (e) {}
+        try { tzPlaceCluster(); } catch (e) {}
+      });
+    }
     sel.classList.add('is-sel');
     const ar = isAr();
     const cluster = document.createElement('div');
@@ -6197,7 +6263,7 @@ function ttAgeValue(v){
       + '<button class="tz-nub" type="button" data-tz-scale="-1" aria-label="' + (ar ? 'أصغر' : 'Smaller') + '">−</button>'
       + '<button class="tz-nub" type="button" data-tz-scale="1" aria-label="' + (ar ? 'أكبر' : 'Bigger') + '">+</button>'
       + '<button class="tz-nub tz-nub-done" type="button" data-tz-done>' + (ar ? 'تم' : 'Done') + '</button>'
-      + '</div>';
+      + '</div><button class="tz-reset" type="button" data-tz-reset>' + (ar ? 'رجّع مكانها' : 'Reset place') + '</button>';
     body.appendChild(cluster);
     tzPlaceCluster();
   }
@@ -6232,13 +6298,13 @@ function ttAgeValue(v){
     cluster.style.top = Math.round(top) + 'px';
   }
   function tzCurOf(name) {
-    const el = tzElOf(name), box = tzBox();
-    if (!el || !box) return null;
+    const el = tzElOf(name), card = tzCardBox();
+    if (!el || !card) return null;
     const lay = tzLayout() || {};
     const it = lay[name];
     if (it) return { x: it.x, y: it.y, sc: it.sc };
     const r = el.getBoundingClientRect();
-    return { x: (r.left + r.width / 2 - box.left) / box.width, y: (r.top + r.height / 2 - box.top) / box.height, sc: 1 };
+    return { x: (r.left + r.width / 2 - card.left) / card.width, y: (r.top + r.height / 2 - card.top) / card.height, sc: 1 };
   }
   function tzWrite(name, next) {
     const el = tzElOf(name); if (!el) return;
@@ -6247,32 +6313,39 @@ function ttAgeValue(v){
     layout[name] = next;
     state.uiOwn = Object.assign({}, base, { layout: layout });
     el.classList.add('is-placed');
-    el.style.setProperty('--tz-x', (next.x * 100).toFixed(2) + '%');
-    el.style.setProperty('--tz-y', (next.y * 100).toFixed(2) + '%');
-    el.style.setProperty('--tz-s', String(next.sc));
+    tzApplyPos(name, el, next.x, next.y, next.sc);
     try { persist(); } catch (e) {}
-    try { tzPlaceCluster(); } catch (e) {}
   }
   function tzStep(name, dx, dy, dsc) {
-    const cur = tzCurOf(name), box = tzBox(), el = tzElOf(name);
-    if (!cur || !box || !el) return null;
-    const nx = cur.x + (dx || 0) / box.width, ny = cur.y + (dy || 0) / box.height;
-    const next = {
-      x: tzClampPct(nx),
-      y: tzClampPct(ny),
-      sc: Math.min(1.8, Math.max(0.5, Math.round((cur.sc + (dsc || 0)) * 1000) / 1000))
-    };
+    const cur = tzCurOf(name), card = tzCardBox(), el = tzElOf(name);
+    if (!cur || !card || !el) return null;
+    const sc = Math.min(1.8, Math.max(0.5, Math.round((cur.sc + (dsc || 0)) * 1000) / 1000));
+    const c = tzClampToCard(name, cur.x + (dx || 0) / card.width, cur.y + (dy || 0) / card.height, sc);
+    const next = { x: c.x, y: c.y, sc: sc };
     tzWrite(name, next);
     return next;
   }
   function tzArrangeDone() {
-    tzHoldStop(); tzArrange = false; tzSel = null; tzScrolledFor = null; tzPinnedH = 0;
+    tzHoldStop(); tzArrange = false; tzSel = null; tzScrolledFor = null; tzPinnedH = 0; tzCardH0 = 0;
     const b = document.querySelector('.timer-body'); if (b) b.style.minHeight = '';
+    const pn = document.querySelector('.timer-panel'); if (pn) pn.style.height = '';
+    try { render(); } catch (e) {}
+  }
+  function tzResetSel() {
+    const name = tzSelName(); if (!name) return;
+    tzHoldStop();
+    const base = (state.uiOwn && typeof state.uiOwn === 'object') ? state.uiOwn : {};
+    const layout = Object.assign({}, (base.layout && typeof base.layout === 'object') ? base.layout : {});
+    delete layout[name];
+    state.uiOwn = Object.assign({}, base, { layout: layout });
+    const el = tzElOf(name);
+    if (el) { el.classList.remove('is-placed'); el.style.removeProperty('--tz-x'); el.style.removeProperty('--tz-y'); el.style.removeProperty('--tz-s'); }
+    try { persist(); } catch (e) {}
     try { render(); } catch (e) {}
   }
   function tzAct(kind, val) {
     const name = tzSelName(); if (!name) return;
-    const STEP = 8;
+    const STEP = 4;
     if (kind === 'move') tzStep(name, val === 'left' ? -STEP : val === 'right' ? STEP : 0, val === 'up' ? -STEP : val === 'down' ? STEP : 0, 0);
     else if (kind === 'scale') tzStep(name, 0, 0, (Number(val) || 1) * 0.08);
     else if (kind === 'done') tzArrangeDone();
@@ -6283,24 +6356,37 @@ function ttAgeValue(v){
   }
   document.addEventListener('pointerdown', function (ev) {
     if (!tzArrange) return;
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-tz-move],[data-tz-scale],[data-tz-done]') : null;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-tz-move],[data-tz-scale],[data-tz-done],[data-tz-reset]') : null;
     if (!b) return;
     if (ev.cancelable) ev.preventDefault();
     if (b.hasAttribute('data-tz-done')) { tzArrangeDone(); return; }
+    if (b.hasAttribute('data-tz-reset')) { tzResetSel(); return; }
     const mv = b.getAttribute('data-tz-move'), sc = b.getAttribute('data-tz-scale');
     const run = function () { if (mv) tzAct('move', mv); else if (sc) tzAct('scale', sc); };
     run();
     tzHoldStop();
-    tzHoldDelay = setTimeout(function () { tzHoldDelay = null; tzHold = setInterval(run, 90); }, 400);
+    tzHoldDelay = setTimeout(function () { tzHoldDelay = null; tzHold = setInterval(run, 120); }, 500);
   }, { passive: false });
   document.addEventListener('pointerup', tzHoldStop, { passive: true });
   document.addEventListener('pointercancel', tzHoldStop, { passive: true });
+  let tzResizeRaf = 0, tzResizeT = 0;
+  window.addEventListener('resize', function () {
+    // v106: المقاسات اتغيرت — نعيد حساب المكان من نسب الكارت بعد ما التخطيط يستقر
+    if (tzCardH0) { const pn = document.querySelector('.timer-panel'); if (pn) pn.style.height = ''; tzCardH0 = 0; }
+    try { cancelAnimationFrame(tzResizeRaf); } catch (e) {}
+    tzResizeRaf = requestAnimationFrame(function () { try { tzApplyLayout(); } catch (e) {} });
+    clearTimeout(tzResizeT);
+    tzResizeT = setTimeout(function () {
+      try { tzApplyLayout(); } catch (e) {}
+      if (tzArrange) { try { tzPlaceCluster(); } catch (e) {} }
+    }, 200);
+  });
   document.addEventListener('keydown', function (ev) {
     if (!tzArrange) return;
     const name = tzSelName(); if (!name) return;
     const tag = (ev.target && ev.target.tagName) || '';
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
-    const k = ev.key, STEP = ev.shiftKey ? 24 : 8;
+    const k = ev.key, STEP = ev.shiftKey ? 20 : 4;
     let dx = 0, dy = 0, ds = 0;
     if (k === 'ArrowLeft') dx = -STEP;
     else if (k === 'ArrowRight') dx = STEP;
@@ -6570,6 +6656,9 @@ function ttAgeValue(v){
     else if(action==='clock-face'){if(['digital','analog','tree'].includes(button.dataset.face)){state.settings.clockFace=button.dataset.face;persist();render();}}
     else if(action==='timer-toggle')state.timer.running?pauseTimer():beginTimer();
     else if(action==='timer-reset')resetTimer();
+    else if(action==='push-enable')void pushEnable();
+    else if(action==='push-disable')void pushDisable();
+    else if(action==='push-test')void pushTest();
     else if(action==='timer-skip')skipTimer();
     else if(action==='auto-flow'){state.settings.autoStart=!state.settings.autoStart;persist();render();toast(state.settings.autoStart?t('autoFlowOn'):t('autoFlowOff'));}
     else if(action==='scene')chooseScene(button.dataset.scene);
@@ -6764,10 +6853,155 @@ function ttAgeValue(v){
   }, { passive: true });
   window.addEventListener('pagehide',()=>{if(state.timer.running){state.timer.remainingMs=currentRemaining();persist();}stopAmbiencePlayback();customEffectPlayers.forEach(player=>{player.pause();player.src='';});customEffectPlayers.clear();adhanPlayer=null;salawatPlayer=null;clearTimeout(salawatTimer);clearInterval(prayerInterval);cancelSalawatSpeech();});
   window.addEventListener('pageshow',()=>{updateSalawatTimer();startTicker();startPrayerMonitor();});
+
+  // ===== v107: إشعارات الخلفية (Web Push) — الوقت والصلاة بيوصلوا والتطبيق مقفول =====
+  const PUSH_PUB = 'BFbRfw9HiVpcx-wfGK_siQ8yfoQUp0dSk3_WVwwelHCOenlidKn6J_Ku7_4m06HIma1zS5lHRBsvRrSM7c63yr0';
+  const PUSH_URL_DEFAULT = '';
+  let pushSigT = '', pushSigP = '', pushDeb = 0, pushNote = '', pushBusy = false;
+  function pushCfg() { try { return JSON.parse(localStorage.getItem('ff.push') || '{}') || {}; } catch (e) { return {}; } }
+  function pushSet(o) { try { localStorage.setItem('ff.push', JSON.stringify(Object.assign(pushCfg(), o))); } catch (e) {} }
+  function pushUrl() { return String(pushCfg().url || PUSH_URL_DEFAULT || '').replace(/\/+$/, ''); }
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pushOn() { return pushSupported() && !!pushCfg().on && !!pushUrl() && Notification.permission === 'granted'; }
+  function pushKey() { const b = PUSH_PUB.replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(b + '==='.slice((b.length + 3) % 4)); const u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); return u; }
+  async function pushSub(create) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { const cur = sub.options && sub.options.applicationServerKey; if (cur) { const a = new Uint8Array(cur), b = pushKey(); let same = a.length === b.length; for (let i = 0; same && i < a.length; i++) if (a[i] !== b[i]) same = false; if (!same) { await sub.unsubscribe(); sub = null; } } }
+    if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey() });
+    return sub;
+  }
+  async function pushPost(path, body) {
+    const r = await fetch(pushUrl() + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('push ' + r.status);
+    return r.json();
+  }
+  async function pushTellSw() {
+    try { const reg = await navigator.serviceWorker.ready; if (reg.active) reg.active.postMessage({ type: 'ff-push-config', url: pushUrl() }); } catch (e) {}
+  }
+  function tzOffsetMs(utcMs, tz) {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(utcMs));
+    const g = k => Number(p.find(x => x.type === k).value);
+    return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - utcMs;
+  }
+  function tzEpoch(y, m, d, hh, mm, tz) {
+    const guess = Date.UTC(y, m - 1, d, hh, mm);
+    if (!tz) return new Date(y, m - 1, d, hh, mm).getTime();
+    try { let u = guess - tzOffsetMs(guess, tz); u = guess - tzOffsetMs(u, tz); return u; } catch (e) { return new Date(y, m - 1, d, hh, mm).getTime(); }
+  }
+  function pushPrayerItems() {
+    const pd = state.prayerData;
+    if (!pd || !pd.timings || !/^\d{4}-\d{2}-\d{2}$/.test(String(pd.date))) return [];
+    const [Y, M, D] = pd.date.split('-').map(Number), ar = isAr(), now = Date.now(), out = [];
+    for (let off = 0; off < 3; off++) {
+      const day = new Date(Date.UTC(Y, M - 1, D + off));
+      for (const [key, id] of PRAYERS) {
+        const mm = String(pd.timings[key] || '').match(/^(\d{1,2}):(\d{2})$/); if (!mm) continue;
+        const at = tzEpoch(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), Number(mm[1]), Number(mm[2]), pd.tz);
+        const name = t(id);
+        const lead = Number(state.settings.prayerApproach && state.settings.prayerApproach[key]);
+        if (lead && at - lead * 60000 > now + 15000) out.push({ at: at - lead * 60000, title: ar ? 'اقتربت صلاة ' + name : name + ' is near', body: ar ? 'باقي حوالي ' + lead + ' دقيقة' : 'About ' + lead + ' minutes left', tag: 'ff-near-' + id + '-' + off });
+        if (state.settings.adhanEnabled && at > now + 15000) out.push({ at: at, title: ar ? 'حان الآن موعد صلاة ' + name + ' 🕌' : 'It is time for ' + name + ' 🕌', body: ar ? 'اللهم صل وسلم على نبينا محمد' : '', tag: 'ff-prayer-' + id + '-' + off });
+      }
+    }
+    return out.sort((a, b) => a.at - b.at).slice(0, 40);
+  }
+  function pushTimerItems() {
+    const tm = state.timer, ar = isAr();
+    if (!tm || !tm.running || !(Number(tm.deadline) > Date.now() + 2000)) return [];
+    const focus = tm.mode === 'focus';
+    return [{ at: Number(tm.deadline), title: ar ? (focus ? 'خلصت جلسة التركيز' : 'خلصت الاستراحة') : (focus ? 'Focus session finished' : 'Break finished'), body: ar ? (focus ? 'خد استراحة، أنت تستاهل' : 'ارجع للتركيز') : (focus ? 'Take a break' : 'Back to focus'), tag: 'ff-timer-end' }];
+  }
+  async function wpSync(kind, items) {
+    const sub = await pushSub(false);
+    if (!sub) return;
+    await pushPost('/sync', { endpoint: sub.endpoint, kind: kind, items: items });
+  }
+  function pushAuto() {
+    if (!pushOn()) return;
+    const tm = state.timer || {};
+    const sigT = (tm.running ? tm.deadline : 0) + '|' + tm.mode + '|' + state.settings.lang;
+    const pd = state.prayerData || {};
+    const sigP = [pd.date, pd.tz, JSON.stringify(pd.timings || {}), JSON.stringify(state.settings.prayerApproach || {}), state.settings.adhanEnabled ? 1 : 0, state.settings.lang].join('|');
+    if (sigT === pushSigT && sigP === pushSigP) return;
+    clearTimeout(pushDeb);
+    pushDeb = setTimeout(async function () {
+      const nt = pushSigT !== sigT, np = pushSigP !== sigP;
+      try {
+        if (nt) await wpSync('timer', pushTimerItems());
+        if (np) await wpSync('prayer', pushPrayerItems());
+        pushSigT = sigT; pushSigP = sigP;
+      } catch (e) { try { console.warn('[push]', e && e.message); } catch (err) {} }
+    }, 1200);
+  }
+  async function pushEnable() {
+    if (pushBusy) return;
+    pushBusy = true;
+    const ar = isAr();
+    try {
+      const input = document.querySelector('[data-push-url]');
+      if (input && input.value.trim()) pushSet({ url: input.value.trim() });
+      if (!/^https:\/\//i.test(pushUrl())) { pushNote = ar ? 'اكتب عنوان الخادم الأول (بيبدأ بـ https)' : 'Enter the server address first (starts with https)'; return; }
+      if (!pushSupported()) { pushNote = ar ? 'المتصفح ده مش بيدعم إشعارات الخلفية' : 'This browser does not support background notifications'; return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { pushNote = ar ? 'لازم توافق على الإشعارات من إعدادات المتصفح' : 'Allow notifications in the browser settings'; return; }
+      await pushSub(true);
+      pushSet({ on: true });
+      await pushTellSw();
+      pushSigT = ''; pushSigP = '';
+      const sub = await pushSub(false);
+      await pushPost('/sync', { endpoint: sub.endpoint, kind: 'timer', items: pushTimerItems() });
+      await pushPost('/sync', { endpoint: sub.endpoint, kind: 'prayer', items: pushPrayerItems() });
+      pushSigT = 'x'; pushSigP = 'x'; pushAuto();
+      pushNote = ar ? 'اتفعّل. جرّب «إشعار تجريبي» وبعدها اقفل الشاشة.' : 'Enabled. Try the test, then lock the screen.';
+    } catch (e) {
+      pushNote = (ar ? 'ماتفعلش: ' : 'Failed: ') + String(e && e.message || e).slice(0, 80);
+    } finally { pushBusy = false; try { render(); } catch (e) {} }
+  }
+  async function pushDisable() {
+    const ar = isAr();
+    try {
+      const sub = await pushSub(false);
+      if (sub) { try { await pushPost('/sync', { endpoint: sub.endpoint, kind: 'timer', items: [] }); await pushPost('/sync', { endpoint: sub.endpoint, kind: 'prayer', items: [] }); } catch (e) {} await sub.unsubscribe(); }
+    } catch (e) {}
+    pushSet({ on: false }); pushNote = ar ? 'اتقفل.' : 'Turned off.';
+    try { render(); } catch (e) {}
+  }
+  async function pushTest() {
+    const ar = isAr();
+    try {
+      const sub = await pushSub(false);
+      if (!sub) { pushNote = ar ? 'فعّل الأول' : 'Enable first'; render(); return; }
+      await pushPost('/sync', { endpoint: sub.endpoint, kind: 'prayer', items: [{ at: Date.now() + 25000, title: ar ? 'إشعار تجريبي' : 'Test notification', body: ar ? 'شغال والتطبيق مقفول' : 'Works with the app closed', tag: 'ff-test' }] });
+      pushSigP = '';
+      pushNote = ar ? 'هيجيلك بعد حوالي نص دقيقة. اقفل الشاشة أو اطلع من التطبيق.' : 'Arrives in about 30 seconds. Lock the screen or leave the app.';
+    } catch (e) { pushNote = (ar ? 'فشل: ' : 'Failed: ') + String(e && e.message || e).slice(0, 80); }
+    try { render(); } catch (e) {}
+  }
+  function pushCardHtml() {
+    const ar = isAr(), on = pushOn(), url = pushUrl();
+    const denied = pushSupported() && Notification.permission === 'denied';
+    const status = !pushSupported() ? (ar ? 'المتصفح ده مش بيدعم إشعارات الخلفية.' : 'This browser does not support background notifications.')
+      : denied ? (ar ? 'الإشعارات محظورة. فعّلها من إعدادات الموقع في المتصفح.' : 'Notifications are blocked. Allow them in the site settings.')
+      : on ? (ar ? 'شغّالة: الصلاة وانتهاء التايمر هيوصلوك والتطبيق مقفول.' : 'On: prayer times and timer end reach you with the app closed.')
+      : (ar ? 'مقفولة. فعّلها عشان الصلاة وانتهاء التايمر يوصلوك والتطبيق مقفول.' : 'Off. Turn on to get prayer times and timer end with the app closed.');
+    const urlField = (!PUSH_URL_DEFAULT && !on) ? '<input class="field" data-push-url type="url" inputmode="url" dir="ltr" placeholder="https://focus-push.xxxx.workers.dev" value="' + escapeHtml(url) + '" aria-label="' + (ar ? 'عنوان خادم الإشعارات' : 'Push server address') + '"/>' : '';
+    const buttons = on
+      ? '<button class="solid-button" type="button" data-action="push-test">' + (ar ? 'إشعار تجريبي' : 'Test notification') + '</button><button class="secondary-control" type="button" data-action="push-disable">' + (ar ? 'إيقاف' : 'Turn off') + '</button>'
+      : '<button class="solid-button" type="button" data-action="push-enable"' + (!pushSupported() || denied ? ' disabled' : '') + '>' + (ar ? 'فعّل إشعارات الخلفية' : 'Turn on background notifications') + '</button>';
+    return '<section class="panel settings-card push-card"><div class="settings-heading"><span>' + icon('timer') + (ar ? 'إشعارات الخلفية' : 'Background notifications') + '</span><div class="card-subtitle">' + status + '</div></div>' + urlField + '<div class="push-actions">' + buttons + '</div>' + (pushNote ? '<p class="prayer-note push-note">' + escapeHtml(pushNote) + '</p>' : '') + '</section>';
+  }
+  function ffPlayFromNotice(kind) {
+    try { if (kind === 'adhan') void playEventSound('adhan', 'complete'); else if (kind === 'timer' && !state.timer.running) void playEventSound('focusEnd', 'complete'); } catch (e) {}
+  }
+  try { const q = new URLSearchParams(location.search).get('ff'); if (q) { history.replaceState(null, '', location.pathname); setTimeout(function () { ffPlayFromNotice(q); }, 1200); } } catch (e) {}
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { pushSigP = ''; try { pushAuto(); } catch (e) {} } });
+  setTimeout(function () { try { pushTellSw(); pushAuto(); } catch (e) {} }, 2500);
+
   if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
     const hadController=Boolean(navigator.serviceWorker.controller);
     let updateReloaded=false;
-    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'){updateReloaded=true;}});
+    navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='focus-flow-update'){updateReloaded=true;}if(event.data?.type==='ff-play'){ffPlayFromNotice(event.data.kind);}if(event.data?.type==='ff-push-shown'&&(event.data.tags||[]).includes('ff-timer-end')&&state.timer.running&&Number(state.timer.deadline)<=Date.now()+4000){try{completeSession();}catch(e){}}});
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ffInstallPrompt = e; try { render(); } catch (err) {} });
     window.addEventListener('appinstalled', () => { ffInstallPrompt = null; try { render(); } catch (err) {} });
     navigator.serviceWorker.register('./sw.js').then(()=>{navigator.serviceWorker.ready.then(registration=>{try{registration.active&&registration.active.postMessage({type:'focus-flow-warm-videos'});}catch(e){}}).catch(()=>{});}).catch(()=>{});
