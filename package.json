@@ -1,0 +1,15 @@
+{
+  "name": "focus-flow-apk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FOCUS FLOW Android wrapper (Capacitor). Builds an APK on GitHub Actions.",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/geolocation": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
