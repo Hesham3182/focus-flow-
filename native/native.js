@@ -30,14 +30,17 @@
   var NEAR_BASE = 1200;
   var PRAYERS = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
   var SALAWAT_BASE = 1300;
-  var SALAWAT_MAX = 36;
+  var SALAWAT_MAX = 144;
+  var ADHAN_BASE = 2000;
+  var HORIZON_DAYS = 7;
+  var CAL_KEY = 'ff.prayer-cal';
   // Android fixes a channel's sound when the channel is created, so the sound
   // only ever changes by using new channel ids. These are the v2 ids; the old
   // ones are deleted on start.
   var CH = { prayer: 'ff-prayer-v2', fajr: 'ff-prayer-fajr-v2', timer: 'ff-timer-v2', salawat: 'ff-salawat-v2' };
   var lastSig = '';
   var busy = false;
-  var diag = { perm: 'unknown', hasPlugin: !!LN, scheduled: 0, syncs: 0, lastError: '', geo: 'idle', pending: null, exact: null, sdk: null, pluginVer: '', ftErr: '' };
+  var diag = { perm: 'unknown', hasPlugin: !!LN, scheduled: 0, syncs: 0, lastError: '', geo: 'idle', pending: null, exact: null, sdk: null, pluginVer: '', ftErr: '', battery: null, adhanAlarms: 0, nextAt: 0, cal: 0, calErr: '', paVer: '', paErr: '' };
 
 
 
@@ -167,6 +170,9 @@
       'النافذة العائمة: ' + (plugins.FloatingTimer ? ('موجودة' + (diag.pluginVer ? ' v' + diag.pluginVer : '')) : 'مش موجودة'),
       'إذن المنبهات الدقيقة: ' + (diag.exact === true ? 'مسموح' : diag.exact === false ? 'مقفول' : '؟'),
       'إذن الإشعارات: ' + (diag.perm || 'unknown'),
+      'استثناء البطارية: ' + (diag.battery === true ? 'مسموح' : diag.battery === false ? 'مش مسموح' : '؟'),
+      'أذان مجدول: ' + (diag.adhanAlarms || 0) + ' منبه' + (diag.nextAt ? ' · الجاي ' + fmtTime(diag.nextAt) : ''),
+      'أيام المواقيت المحفوظة: ' + (diag.cal || 0) + ' شهر',
       'أندرويد شايف: ' + pend + ' إشعار',
       'service worker: ' + swState()
     ];
@@ -284,12 +290,112 @@
     if (!tz) return new Date(y, m - 1, d, hh, mm).getTime();
     try { var u = guess - tzOffsetMs(guess, tz); u = guess - tzOffsetMs(u, tz); return u; } catch (e) { return new Date(y, m - 1, d, hh, mm).getTime(); }
   }
-  function plan(st) {
-    var out = [], now = Date.now();
+  function paPlugin() {
+    try { return (CAP && CAP.Plugins && CAP.Plugins.PrayerAlarms) || null; } catch (e) { return null; }
+  }
+
+  // ---- Prayer times for a whole week. The web app only keeps today, which is
+  // why the APK could only ever queue today: any day he did not open the app had
+  // nothing scheduled. One month at a time is cached in localStorage.
+  function calKey(set) {
+    var loc = (set && set.prayerLocation) || {};
+    var meth = Number(set && set.prayerMethod) || 5;
+    var where = loc.type === 'city'
+      ? 'c:' + String(loc.city || '') + '/' + String(loc.country || '')
+      : 'g:' + String(loc.latitude || '') + ',' + String(loc.longitude || '');
+    return meth + '|' + where;
+  }
+  function readCal() {
+    try { return JSON.parse(localStorage.getItem(CAL_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function writeCal(o) { try { localStorage.setItem(CAL_KEY, JSON.stringify(o)); } catch (e) {} }
+  function monthKey(d) { return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1); }
+  function isoKey(d) { return monthKey(d) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+  function calUrl(set, y, m) {
+    var loc = (set && set.prayerLocation) || {}, meth = Number(set && set.prayerMethod) || 5;
+    if (loc.type === 'city' && loc.city) {
+      return 'https://api.aladhan.com/v1/calendarByCity/' + y + '/' + m + '?city=' + encodeURIComponent(loc.city) + '&country=' + encodeURIComponent(loc.country || 'Egypt') + '&method=' + meth;
+    }
+    var lat = Number(loc.latitude), lon = Number(loc.longitude);
+    if (!isFinite(lat) || !isFinite(lon)) return '';
+    return 'https://api.aladhan.com/v1/calendar/' + y + '/' + m + '?latitude=' + lat + '&longitude=' + lon + '&method=' + meth;
+  }
+  async function ensureCal(st) {
+    var set = st.settings || {};
+    var key = calKey(set);
+    var cache = readCal();
+    if (!cache || cache.key !== key || !cache.months) {
+      cache = { key: key, months: {}, tz: (st.prayerData && st.prayerData.tz) || '' };
+    }
+    var want = [], now = new Date(), i;
+    for (i = 0; i <= HORIZON_DAYS; i++) {
+      var d = new Date(now.getTime() + i * 86400000);
+      var mk = monthKey(d);
+      if (!cache.months[mk] && want.indexOf(mk) < 0) want.push(mk);
+    }
+    for (i = 0; i < want.length; i++) {
+      var bits = want[i].split('-');
+      var url = calUrl(set, bits[0], bits[1]);
+      if (!url) { diag.calErr = 'no location for the calendar'; continue; }
+      try {
+        var res = await fetch(url, { cache: 'no-store' });
+        var json = await res.json();
+        var rows = (json && json.data) || [];
+        var days = {}, j;
+        for (j = 0; j < rows.length; j++) {
+          var g = rows[j] && rows[j].date && rows[j].date.gregorian;
+          if (!g || !g.date) continue;
+          var gb = String(g.date).split('-');
+          if (gb.length !== 3) continue;
+          // The API returns "05:01 (EET)" while the app stores "05:01". Keep the
+          // same shape here or the planner silently matches nothing.
+          var rawT = rows[j].timings || {}, cleanT = {};
+          for (var pk in rawT) {
+            if (!Object.prototype.hasOwnProperty.call(rawT, pk)) continue;
+            var hm = String(rawT[pk] || '').match(/\d{1,2}:\d{2}/);
+            if (hm) cleanT[pk] = hm[0].length === 4 ? '0' + hm[0] : hm[0];
+          }
+          days[gb[2] + '-' + gb[1] + '-' + gb[0]] = cleanT;
+        }
+        if (j > 0) { cache.months[want[i]] = days; }
+        if (rows[0] && rows[0].meta && rows[0].meta.timezone) cache.tz = rows[0].meta.timezone;
+        diag.calErr = '';
+      } catch (e) {
+        diag.calErr = 'cal ' + want[i] + ': ' + String((e && e.message) || e).slice(0, 70);
+      }
+    }
+    var n = 0, k;
+    for (k in cache.months) if (Object.prototype.hasOwnProperty.call(cache.months, k)) n++;
+    diag.cal = n;
+    writeCal(cache);
+    return cache;
+  }
+  function dayTimings(cache, st, offset) {
+    var d = new Date(Date.now() + offset * 86400000);
+    var k = isoKey(d);
+    if (offset === 0 && st.prayerData && st.prayerData.timings) {
+      return { key: k, timings: st.prayerData.timings, tz: st.prayerData.tz || (cache && cache.tz) || '' };
+    }
+    var m = cache && cache.months && cache.months[monthKey(d)];
+    if (m && m[k]) return { key: k, timings: m[k], tz: (cache && cache.tz) || '' };
+    return null;
+  }
+
+  // The adhan itself is started by the native side from an exact alarm, so it can
+  // ring with the app closed and nothing of ours running. When that path is not
+  // available (no exact-alarm permission, or an older build) the adhan falls back
+  // to a notification on the adhan channel, exactly like before.
+  function adhanPathOn() {
+    return !!(paPlugin() && diag.exact !== false);
+  }
+
+  function plan(st, cache) {
+    var out = { notifs: [], adhan: [] };
+    var now = Date.now();
     var tm = st.timer || {};
     if (tm.running && Number(tm.deadline) > now + 5000) {
       var focus = tm.mode === 'focus';
-      out.push({
+      out.notifs.push({
         id: TIMER_ID,
         title: focus ? 'خلصت جلسة التركيز' : 'خلصت الاستراحة',
         body: focus ? 'خد استراحة، أنت تستاهل' : 'ارجع للتركيز',
@@ -298,29 +404,36 @@
         autoCancel: true
       });
     }
-    var pd = st.prayerData || {};
     var set = st.settings || {};
-    if (pd && pd.timings && /^\d{4}-\d{2}-\d{2}$/.test(String(pd.date || ''))) {
-      var parts = String(pd.date).split('-').map(Number);
-      for (var i = 0; i < PRAYERS.length; i++) {
-        var key = PRAYERS[i][0], ar = PRAYERS[i][1];
-        var mm = String(pd.timings[key] || '').match(/^(\d{1,2}):(\d{2})$/);
+    var useNativeAdhan = adhanPathOn();
+    var di, k, key, ar, mm, at, lead, nearAt;
+    for (di = 0; di < HORIZON_DAYS; di++) {
+      var day = dayTimings(cache, st, di);
+      if (!day || !day.timings) continue;
+      var parts = day.key.split('-').map(Number);
+      for (k = 0; k < PRAYERS.length; k++) {
+        key = PRAYERS[k][0]; ar = PRAYERS[k][1];
+        mm = String(day.timings[key] || '').match(/^(\d{1,2}):(\d{2})$/);
         if (!mm) continue;
-        var at = tzEpoch(parts[0], parts[1], parts[2], Number(mm[1]), Number(mm[2]), pd.tz);
-        if (set.adhanEnabled && at > now + 5000) {
-          out.push({
-            id: PRAYER_BASE + i,
-            title: 'حان الآن موعد صلاة ' + ar + ' 🕌',
-            body: 'اللهم صل وسلم على نبينا محمد',
-            schedule: { at: new Date(at), allowWhileIdle: true },
-            channelId: (key === 'Fajr' ? CH.fajr : CH.prayer)
-          });
+        at = tzEpoch(parts[0], parts[1], parts[2], Number(mm[1]), Number(mm[2]), day.tz);
+        if (at > now + 5000 && set.adhanEnabled) {
+          if (useNativeAdhan) {
+            out.adhan.push({ id: ADHAN_BASE + di * 10 + k, at: at, kind: key === 'Fajr' ? 'fajr' : 'adhan', prayer: ar });
+          } else {
+            out.notifs.push({
+              id: PRAYER_BASE + di * 10 + k,
+              title: 'حان الآن موعد صلاة ' + ar + ' 🕌',
+              body: 'اللهم صل وسلم على نبينا محمد',
+              schedule: { at: new Date(at), allowWhileIdle: true },
+              channelId: (key === 'Fajr' ? CH.fajr : CH.prayer)
+            });
+          }
         }
-        var lead = Number(set.prayerApproach && set.prayerApproach[key]);
-        var nearAt = at - lead * 60000;
+        lead = Number(set.prayerApproach && set.prayerApproach[key]);
+        nearAt = at - lead * 60000;
         if (lead && nearAt > now + 5000) {
-          out.push({
-            id: NEAR_BASE + i,
+          out.notifs.push({
+            id: NEAR_BASE + di * 10 + k,
             title: 'اقتربت صلاة ' + ar,
             body: 'باقي حوالي ' + lead + ' دقيقة',
             schedule: { at: new Date(nearAt), allowWhileIdle: true },
@@ -330,13 +443,13 @@
       }
     }
     // Salawat reminder: the web app only shows it while the app is open, so the
-    // APK queues real notifications for the next few hours instead.
+    // APK queues real notifications. Twelve hours at the chosen interval.
     if (set.salawatReminder !== false) {
       var step = Math.max(5, Number(set.salawatInterval) || 5) * 60000;
-      var until = now + 3 * 3600 * 1000, k = 0;
-      for (var t = now + step; t < until && k < SALAWAT_MAX; t += step, k++) {
-        out.push({
-          id: SALAWAT_BASE + k,
+      var until = now + 12 * 3600 * 1000, c = 0;
+      for (var t = now + step; t < until && c < SALAWAT_MAX; t += step, c++) {
+        out.notifs.push({
+          id: SALAWAT_BASE + c,
           title: 'صلّوا على النبي ﷺ',
           body: 'اللهم صل وسلم على نبينا محمد',
           schedule: { at: new Date(t), allowWhileIdle: true },
@@ -346,16 +459,28 @@
     }
     return out;
   }
+
   function signature(st) {
     var tm = st.timer || {}, pd = st.prayerData || {}, set = st.settings || {};
     return [tm.running ? 1 : 0, Number(tm.deadline) || 0, tm.mode || '', pd.date || '', (pd.timings && pd.timings.Fajr) || '',
       set.adhanEnabled ? 1 : 0, JSON.stringify(set.prayerApproach || {}),
-      set.salawatReminder === false ? 0 : 1, Number(set.salawatInterval) || 5].join('|');
+      set.salawatReminder === false ? 0 : 1, Number(set.salawatInterval) || 5,
+      new Date().toDateString(), diag.cal || 0, paPlugin() ? 'pa' : 'nopa', diag.exact === false ? 'inx' : 'ex'].join('|');
   }
   var OUR_IDS = [];
-  for (var i = 0; i < 5; i++) { OUR_IDS.push({ id: PRAYER_BASE + i }); OUR_IDS.push({ id: NEAR_BASE + i }); }
-  OUR_IDS.push({ id: TIMER_ID });
-  for (var i = 0; i < SALAWAT_MAX; i++) OUR_IDS.push({ id: SALAWAT_BASE + i });
+  (function () {
+    for (var di = 0; di < HORIZON_DAYS; di++) {
+      for (var k = 0; k < 5; k++) {
+        OUR_IDS.push({ id: PRAYER_BASE + di * 10 + k });
+        OUR_IDS.push({ id: NEAR_BASE + di * 10 + k });
+      }
+    }
+    OUR_IDS.push({ id: TIMER_ID });
+    for (var s = 0; s < SALAWAT_MAX; s++) OUR_IDS.push({ id: SALAWAT_BASE + s });
+    // ids used by the previous build, so they cannot linger after an update
+    for (var old = 0; old < 5; old++) { OUR_IDS.push({ id: PRAYER_BASE + old }); OUR_IDS.push({ id: NEAR_BASE + old }); }
+    for (var old2 = 0; old2 < 36; old2++) OUR_IDS.push({ id: SALAWAT_BASE + old2 });
+  })();
 
   function sync() {
     if (busy) return; busy = true;
@@ -366,20 +491,90 @@
         if (sig === lastSig) return;
         lastSig = sig;
         try { await LN.cancel({ notifications: OUR_IDS }); } catch (e) {}
-        var list = plan(st);
-        diag.scheduled = list.length;
+        var cache = await ensureCal(st);
+        var p = plan(st, cache);
+        diag.scheduled = p.notifs.length;
         diag.syncs++;
         diag.prayer = !!(st.prayerData && st.prayerData.timings);
         diag.timer = !!(st.timer && st.timer.running);
         try { localStorage.setItem('ff-native-diag', JSON.stringify(diag)); } catch (e) {}
         pendingIds(function (ids) { diag.pending = ids ? ids.length : -1; refreshTests(); });
-        if (list.length) {
-          try { await LN.schedule({ notifications: list }); } catch (e) { lastSig = ''; diag.lastError = 'schedule: ' + (e && e.message ? e.message : e); }
+        if (p.notifs.length) {
+          try { await LN.schedule({ notifications: p.notifs }); } catch (e) { lastSig = ''; diag.lastError = 'schedule: ' + (e && e.message ? e.message : e); }
         }
+        var PA = paPlugin();
+        if (PA && PA.schedule) {
+          try {
+            var r = await PA.schedule({ alarms: p.adhan });
+            diag.adhanAlarms = (r && r.scheduled) || 0;
+            diag.paErr = '';
+          } catch (e) {
+            diag.paErr = 'alarms: ' + String((e && e.message) || e).slice(0, 70);
+          }
+        } else {
+          diag.adhanAlarms = 0;
+        }
+        prayerAlarmState();
       } catch (e) {
         diag.lastError = 'sync: ' + (e && e.message ? e.message : e);
       } finally { busy = false; paint(); }
     })();
+  }
+
+  // ---- Native adhan alarms, battery exemption and the honest numbers ----
+  function prayerAlarmState() {
+    var PA = paPlugin();
+    if (!PA) { diag.paVer = ''; return; }
+    try {
+      if (PA.version) PA.version().then(function (r) { diag.paVer = String((r && r.version) || '؟'); refreshTests(); }).catch(function () {});
+      if (PA.exactState) PA.exactState().then(function (r) { diag.exact = !!(r && r.allowed); diag.sdk = r && r.sdk; refreshTests(); }).catch(function () {});
+      if (PA.batteryState) PA.batteryState().then(function (r) { diag.battery = !!(r && r.exempt); refreshTests(); }).catch(function () {});
+      if (PA.list) PA.list().then(function (r) {
+        var list = (r && r.alarms) || [], next = 0;
+        for (var i = 0; i < list.length; i++) {
+          var at = Number(list[i] && list[i].at) || 0;
+          if (at && (!next || at < next)) next = at;
+        }
+        diag.adhanAlarms = Number(r && r.count) || list.length;
+        diag.nextAt = next;
+        refreshTests();
+      }).catch(function () {});
+    } catch (e) { diag.paErr = String((e && e.message) || e).slice(0, 70); }
+  }
+
+  function askBattery() {
+    var PA = paPlugin();
+    if (!PA || !PA.requestBatteryExemption) { overlayMsg = 'الإضافة مش متسجلة في النسخة دي'; refreshTests(); return; }
+    try {
+      PA.requestBatteryExemption().then(function () {
+        setTimeout(prayerAlarmState, 4000);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // ---- First run inside the APK: location, then notifications, then arm.
+  // The exact-alarm and battery settings cannot be granted from a dialog, so the
+  // panel keeps a button for those two instead of pretending they are automatic.
+  function firstRunArm() {
+    try {
+      if (localStorage.getItem('ff.native.onboard') === '1') return;
+      var st = readState();
+      if (!(st.profile && st.profile.welcomed)) return;
+      localStorage.setItem('ff.native.onboard', '1');
+      var arm = function () { lastSig = ''; sync(); prayerAlarmState(); refreshTests(); };
+      var askNotif = function () {
+        try {
+          if (LN && LN.requestPermissions) {
+            LN.requestPermissions().then(function (r) { diag.perm = (r && r.display) || diag.perm; arm(); }).catch(arm);
+          } else { arm(); }
+        } catch (e) { arm(); }
+      };
+      try {
+        if (navigator.geolocation && navigator.geolocation.getCurrentPosition) {
+          navigator.geolocation.getCurrentPosition(function () { askNotif(); }, function () { askNotif(); }, { timeout: 15000, maximumAge: 60000 });
+        } else { askNotif(); }
+      } catch (e) { askNotif(); }
+    } catch (e) {}
   }
 
   function paint() {
@@ -554,6 +749,11 @@
         + '<button class="secondary-control" type="button" data-ffexact="1" style="width:100%">فعّل إذن "المنبهات والتنبيهات"</button>'
         + '<div style="font-size:11px;opacity:.7;margin-top:6px">من غيره أندرويد بيأخر الإشعارات أو يلغيها.</div></div>';
     }
+    if (diag.battery === false) {
+      rows += '<div style="padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">'
+        + '<button class="secondary-control" type="button" data-ffbat="1" style="width:100%">اسمح بالتشغيل في الخلفية (استثناء البطارية)</button>'
+        + '<div style="font-size:11px;opacity:.7;margin-top:6px">من غيره النظام بيوقف التطبيق وممكن الأذان يضيع.</div></div>';
+    }
     rows += '<div style="padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">'
       + '<button class="secondary-control" type="button" data-ffset="open" style="width:100%">افتح إعدادات التطبيق (الإشعارات والمنبهات)</button></div>';
     return '<div class="settings-heading"><span>اختبار الإشعارات · ' + BUILD + '</span><div class="card-subtitle" data-fftest-head>' + headText() + '</div></div>'
@@ -574,6 +774,8 @@
         else { diag.ftErr = 'الإضافة مش متسجلة — مش عارف أفتح الإعداد'; refreshTests(); }
         return;
       }
+      var sb = ev.target.closest && ev.target.closest('[data-ffbat]');
+      if (sb) { ev.preventDefault(); ev.stopPropagation(); askBattery(); return; }
       var s1 = ev.target.closest && ev.target.closest('[data-ffset]');
       if (s1) { ev.preventDefault(); ev.stopPropagation(); openAppSettings(); return; }
       var b = ev.target.closest && ev.target.closest('[data-fftest]');
@@ -853,11 +1055,15 @@
     } catch (e) {}
     paint();
     watchAuth();
+    prayerAlarmState();
+    setTimeout(firstRunArm, 5000);
     sync();
     watch();
     setInterval(sync, 20000);
     setInterval(function () { try { if (anyPendingTest()) refreshTests(); } catch (e) {} }, 1000);
     setInterval(function () { try { if (LN.checkPermissions) LN.checkPermissions().then(function (r) { if (r && r.display) diag.perm = r.display; paint(); schedulePatch(); }).catch(function () {}); } catch (e) {} }, 15000);
+    setInterval(function () { try { prayerAlarmState(); } catch (e) {} }, 30000);
+    setInterval(function () { try { firstRunArm(); } catch (e) {} }, 20000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { sync(); schedulePatch(); } });
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
