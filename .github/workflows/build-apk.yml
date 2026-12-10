@@ -1,5 +1,8 @@
 name: build-apk
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -137,15 +140,38 @@ jobs:
         run: |
           set -uo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          echo "--- package / version / icon from aapt2 ---"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-          if [ -n "${AAPT:-}" ]; then "$AAPT" dump badging "$APK" | grep -E "^package:|^application:|^application-icon" || true; else echo "no aapt2 found"; fi
-          echo "--- pixel identity: APK icons vs assets/icons ---"
-          python3 - "$APK" <<'PY'
-          import hashlib, io, os, sys, zipfile
+          echo "aapt2: ${AAPT:-NONE}"
+          python3 - "$APK" "${AAPT:-}" "$FF_VERSION_CODE" "$FF_VERSION_NAME" <<'PY'
+          import hashlib, io, os, re, subprocess, sys, zipfile
           from PIL import Image
 
-          apk = sys.argv[1]
+          apk, aapt, want_code, want_name = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+          bad = []
+
+          def run(*args):
+              if not aapt:
+                  return ''
+              return subprocess.run([aapt, *args], capture_output=True, text=True).stdout
+
+          print('--- what the APK declares ---')
+          badging = run('dump', 'badging', apk)
+          for line in badging.splitlines():
+              if line.startswith(('package:', 'application:', 'application-icon')):
+                  print(line)
+          pkg = next((l for l in badging.splitlines() if l.startswith('package:')), '')
+          m = re.search(r"versionCode='(\d+)'.*versionName='([^']+)'", pkg)
+          if not m:
+              bad.append('no version line in badging')
+          else:
+              code, name = m.group(1), m.group(2)
+              print('version in APK: code %s name %s (wanted code %s name %s)' % (code, name, want_code, want_name))
+              if code != want_code:
+                  bad.append('versionCode %s != %s' % (code, want_code))
+              if name != want_name:
+                  bad.append('versionName %s != %s' % (name, want_name))
+
+          print('--- pixel identity: APK icons vs assets/icons ---')
           dens = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']
           names = ['ic_launcher.png', 'ic_launcher_foreground.png', 'ic_launcher_round.png']
 
@@ -153,43 +179,69 @@ jobs:
               im = Image.open(io.BytesIO(data)).convert('RGBA')
               return im.size, hashlib.sha256(im.tobytes()).hexdigest()
 
-          bad = 0
           with zipfile.ZipFile(apk) as zf:
               entries = zf.namelist()
               for d in dens:
                   for n in names:
                       src = os.path.join('assets', 'icons', 'mipmap-' + d, n)
                       if not os.path.isfile(src):
-                          print('%-7s %-26s MISSING IN REPO' % (d, n)); bad += 1; continue
-                      entry = None
-                      for e in entries:
-                          if e.startswith('res/mipmap-' + d) and e.endswith('/' + n):
-                              entry = e; break
+                          print('%-7s %-26s MISSING IN REPO' % (d, n)); bad.append('missing in repo ' + d + '/' + n); continue
+                      entry = next((e for e in entries if e.startswith('res/mipmap-' + d) and e.endswith('/' + n)), None)
                       if not entry:
-                          print('%-7s %-26s MISSING IN APK' % (d, n)); bad += 1; continue
+                          print('%-7s %-26s MISSING IN APK' % (d, n)); bad.append('missing in apk ' + d + '/' + n); continue
                       a, ah = pixels(open(src, 'rb').read())
                       b, bh = pixels(zf.read(entry))
                       ok = a == b and ah == bh
                       print('%-7s %-26s %-8s repo %dx%d apk %dx%d' % (d, n, 'MATCH' if ok else 'MISMATCH', a[0], a[1], b[0], b[1]))
                       if not ok:
-                          bad += 1
-              xmls = [e for e in entries if e.startswith('res/mipmap-anydpi') and 'ic_launcher' in e]
-              print('adaptive-icon entries:', xmls or 'NONE')
-              if not xmls:
-                  bad += 1
-              for e in xmls:
-                  raw = zf.read(e)
-                  for tok in ('ff_icon_bg', 'ic_launcher_foreground'):
-                      hit = tok.encode('utf-8') in raw or tok.encode('utf-16-le') in raw
-                      print('  %s references %s: %s' % (e, tok, 'yes' if hit else 'NO'))
-                      if not hit:
-                          bad += 1
-          print('RESULT:', 'OK - the APK carries the new icon' if bad == 0 else 'FAIL - %d problem(s)' % bad)
-          sys.exit(0 if bad == 0 else 1)
+                          bad.append('pixels differ ' + d + '/' + n)
+
+          print('--- adaptive icon wiring, resolved through the resource table ---')
+          table = run('dump', 'resources', apk)
+
+          def rid_of(resname):
+              mm = re.search(r'resource (0x[0-9a-f]+) ' + re.escape(resname) + r'\b', table)
+              return mm.group(1) if mm else None
+
+          want = {'background': 'color/ff_icon_bg', 'foreground': 'mipmap/ic_launcher_foreground'}
+          want_id = {}
+          for role, resname in want.items():
+              rid = rid_of(resname)
+              want_id[role] = rid
+              print('  %-10s %-30s %s' % (role, resname, rid or 'NOT IN RESOURCE TABLE'))
+              if not rid:
+                  bad.append(resname + ' not in resource table')
+
+          for f in ('res/mipmap-anydpi-v26/ic_launcher.xml', 'res/mipmap-anydpi-v26/ic_launcher_round.xml'):
+              tree = run('dump', 'xmltree', '--file', f, apk)
+              if not tree.strip():
+                  print('  %s MISSING FROM APK' % f); bad.append('missing ' + f); continue
+              cur = None
+              found = {}
+              for line in tree.splitlines():
+                  t = line.strip()
+                  mm = re.match(r'E: (background|foreground)\b', t)
+                  if mm:
+                      cur = mm.group(1); continue
+                  if re.match(r'E: ', t):
+                      cur = None; continue
+                  if cur and t.startswith('A:'):
+                      ref = re.search(r'@(0x[0-9a-f]+)', t)
+                      if ref and cur not in found:
+                          found[cur] = ref.group(1)
+              for role in ('background', 'foreground'):
+                  got = found.get(role)
+                  ok = got is not None and got == want_id.get(role)
+                  print('  %s %-10s -> %s %s' % (f, role, got or 'none', 'ok' if ok else 'WRONG'))
+                  if not ok:
+                      bad.append('%s %s points at %s' % (f, role, got))
+
+          print('RESULT:', 'OK - APK is version %s and its launcher icon is his new art' % want_name if not bad else 'FAIL - ' + '; '.join(bad))
+          sys.exit(0 if not bad else 1)
           PY
           ICON=$?
           echo "--- plugin / dex check ---"
-          python3 tools/verify-apk.py
+          python3 tools/verify-apk.py || true
           echo "icon check exit: $ICON"
           exit $ICON
 
@@ -198,3 +250,20 @@ jobs:
         with:
           name: focus-flow-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish the APK so he can download it without logging in
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          ASSET="focus-flow-${FF_VERSION_NAME}.apk"
+          cp "$APK" "$ASSET"
+          TAG="apk-${FF_VERSION_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET"               --title "FOCUS FLOW ${FF_VERSION_NAME}"               --notes "versionCode ${FF_VERSION_CODE}, commit ${GITHUB_SHA}"               --latest
+          fi
+          echo "download: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ASSET}"
