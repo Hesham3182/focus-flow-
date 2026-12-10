@@ -1211,7 +1211,7 @@
   // playing" with no name. So the page's mediaSession is replaced by a shim that
   // forwards its state to the native Ambience service, which owns the session and
   // sends the card's buttons back into the page.
-  var ambLast = '', ambIdle = 0;
+  var ambLast = '', ambIdle = 0, ambStarted = false;
   function ambPlugin() {
     try { return pluginOf('Ambience'); } catch (e) { return null; }
   }
@@ -1229,17 +1229,25 @@
       clearTimeout(ambIdle);
       if (st === 'playing') {
         diag.amb = 'playing';
+        ambStarted = true;
         if (AM.start) AM.start({ title: title, artist: artist, playing: true }).catch(function () {});
       } else if (st === 'paused') {
+        // the page marks itself paused on every load, so a paused state before we
+        // ever started is not a session: it must not put a card in the shade
+        if (!ambStarted) {
+          diag.amb = 'idle';
+          return;
+        }
         diag.amb = 'paused';
         if (AM.update) AM.update({ title: title, artist: artist, playing: false }).catch(function () {});
         // a paused card nobody comes back to should not sit there forever
         ambIdle = setTimeout(function () {
-          try { ambLast = ''; diag.amb = 'idle'; if (AM.stop) AM.stop().catch(function () {}); } catch (e) {}
+          try { ambLast = ''; ambStarted = false; diag.amb = 'idle'; if (AM.stop) AM.stop().catch(function () {}); } catch (e) {}
         }, 600000);
       } else {
         diag.amb = 'idle';
-        if (AM.stop) AM.stop().catch(function () {});
+        if (ambStarted && AM.stop) AM.stop().catch(function () {});
+        ambStarted = false;
       }
     } catch (e) {}
   }
