@@ -4,8 +4,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.PowerManager;
 
-/** Woken by an exact alarm, starts the adhan player. */
+/**
+ * Woken by an exact alarm. Posts the notification here, in the receiver, so the
+ * notification does not depend on a foreground service being allowed to start,
+ * and only then asks the service to play the adhan. Nothing in the page runs.
+ */
 public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -14,19 +19,45 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (kind == null || kind.isEmpty()) {
             kind = "adhan";
         }
-        Intent svc = new Intent(context, AdhanService.class);
-        svc.putExtra("kind", kind);
-        svc.putExtra("prayer", prayer == null ? "" : prayer);
+        if (prayer == null) {
+            prayer = "";
+        }
+        PowerManager.WakeLock wl = null;
         try {
-            if (Build.VERSION.SDK_INT >= 26) {
-                context.startForegroundService(svc);
-            } else {
-                context.startService(svc);
+            PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "focusflow:adhan");
+                wl.acquire(20000L);
             }
-        } catch (Exception e) {
-            // Android can refuse a background start; the channel notification is
-            // the fallback so the adhan still reaches him.
-            AdhanService.postFallback(context, kind, prayer == null ? "" : prayer);
+        } catch (Exception ignored) {
+        }
+        // 1. the notification, always, before anything that can be refused
+        boolean posted = AdhanService.postAlarm(context, kind, prayer);
+        // 2. the sound, from the foreground service
+        boolean wantSound = "adhan".equals(kind) || "fajr".equals(kind);
+        if (wantSound) {
+            try {
+                Intent svc = new Intent(context, AdhanService.class);
+                svc.putExtra("kind", kind);
+                svc.putExtra("prayer", prayer);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    context.startForegroundService(svc);
+                } else {
+                    context.startService(svc);
+                }
+            } catch (Exception e) {
+                // Android refused the background service start: ring the sound
+                // through the adhan notification channel instead.
+                AdhanService.postFallback(context, kind, prayer);
+            }
+        } else if (!posted) {
+            AdhanService.postFallback(context, kind, prayer);
+        }
+        if (wl != null) {
+            try {
+                wl.release();
+            } catch (Exception ignored) {
+            }
         }
     }
 }
