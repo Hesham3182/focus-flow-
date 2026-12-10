@@ -3,7 +3,7 @@ import io, os, shutil, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 www = os.path.join(root, 'www')
 os.makedirs(www, exist_ok=True)
-for f in ('index.html', 'app.js', 'styles.css'):
+for f in ('index.html', 'app.js', 'styles.css', 'prayer-live.js'):
     shutil.copyfile(os.path.join(root, 'web', f), os.path.join(www, f))
 shutil.copyfile(os.path.join(root, 'native', 'native.js'), os.path.join(www, 'native.js'))
 
