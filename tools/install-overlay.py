@@ -5,7 +5,7 @@ src = os.path.join(root, 'native-android', 'com', 'hesham', 'focusflow')
 dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham', 'focusflow')
 if not os.path.isdir(dst):
     sys.exit('missing generated java dir: ' + dst)
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
 
 man = os.path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
@@ -15,6 +15,8 @@ perms = [
     'android.permission.SYSTEM_ALERT_WINDOW',
     'android.permission.FOREGROUND_SERVICE',
     'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
+    'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+    'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
 ]
 add = []
 for p in perms:
@@ -42,7 +44,45 @@ if 'FloatingTimerService' not in s:
     if i < 0:
         sys.exit('cannot find </application>')
     s = s[:i] + service + '    ' + s[i:]
+# The adhan player: a foreground service started from an exact alarm, plus the
+# receiver that wakes it and the boot receiver that puts the alarms back.
+extra = []
+if 'AdhanService' not in s:
+    extra.append(
+        '        <service\n'
+        '            android:name=".AdhanService"\n'
+        '            android:exported="false"\n'
+        '            android:foregroundServiceType="mediaPlayback" />\n'
+    )
+if 'AdhanReceiver' not in s:
+    extra.append(
+        '        <receiver\n'
+        '            android:name=".AdhanReceiver"\n'
+        '            android:exported="false">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="com.hesham.focusflow.ADHAN" />\n'
+        '            </intent-filter>\n'
+        '        </receiver>\n'
+    )
+if 'BootReceiver' not in s:
+    extra.append(
+        '        <receiver\n'
+        '            android:name=".BootReceiver"\n'
+        '            android:exported="false">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+        '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+        '            </intent-filter>\n'
+        '        </receiver>\n'
+    )
+if extra:
+    k = s.rfind('</application>')
+    if k < 0:
+        sys.exit('cannot find </application>')
+    s = s[:k] + ''.join(extra) + '    ' + s[k:]
+
 io.open(man, 'w', encoding='utf-8').write(s)
+print('adhan service/receivers added:', len(extra))
 
 gradle = os.path.join(root, 'android', 'app', 'build.gradle')
 g = io.open(gradle, encoding='utf-8').read()
