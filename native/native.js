@@ -31,6 +31,20 @@
         try { CAP.Plugins = CAP.Plugins || {}; CAP.Plugins[name] = p; } catch (e) {}
         return p;
       }
+      // Capacitor 6's native bridge exposes neither registerPlugin nor a filled
+      // Capacitor.Plugins for npm plugins, but it does expose nativePromise (the
+      // bridge calls it itself). Every Capacitor 6 plugin method is a promise
+      // call, so a thin proxy over nativePromise is enough to reach the plugin.
+      if (typeof CAP.nativePromise === 'function') {
+        var proxy = new Proxy({}, {
+          get: function (t, prop) {
+            if (typeof prop !== 'string' || prop === 'then' || prop === 'toJSON') return undefined;
+            return function (opts) { return CAP.nativePromise(name, prop, opts || {}); };
+          }
+        });
+        try { CAP.Plugins = CAP.Plugins || {}; CAP.Plugins[name] = proxy; } catch (e) {}
+        return proxy;
+      }
     } catch (e) {}
     return null;
   }
@@ -1080,11 +1094,17 @@
     watchAuth();
     prayerAlarmState();
     setTimeout(firstRunArm, 5000);
+    startTimers();
+  }
+  var timersDone = false;
+  function startTimers() {
+    if (timersDone) return;
+    timersDone = true;
     sync();
-    watch();
+    try { watch(); } catch (e) {}
     setInterval(sync, 20000);
     setInterval(function () { try { if (anyPendingTest()) refreshTests(); } catch (e) {} }, 1000);
-    setInterval(function () { try { if (LN.checkPermissions) LN.checkPermissions().then(function (r) { if (r && r.display) diag.perm = r.display; paint(); schedulePatch(); }).catch(function () {}); } catch (e) {} }, 15000);
+    setInterval(function () { try { if (LN && LN.checkPermissions) LN.checkPermissions().then(function (r) { if (r && r.display) diag.perm = r.display; paint(); schedulePatch(); }).catch(function () {}); } catch (e) {} }, 15000);
     setInterval(function () { try { prayerAlarmState(); } catch (e) {} }, 30000);
     setInterval(function () { try { firstRunArm(); } catch (e) {} }, 20000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { sync(); schedulePatch(); } });
@@ -1104,6 +1124,7 @@
     try { probeOverlay(); checkExact(); } catch (e) {}
     banner();
     try { start(); } catch (e) { errors.push('start: ' + String(e && e.message ? e.message : e)); refreshBanner(); }
+    try { startTimers(); } catch (e) { errors.push('timers: ' + String(e && e.message ? e.message : e)); refreshBanner(); }
     if (!ok || !LN) {
       var t = setInterval(function () {
         capTries++;
