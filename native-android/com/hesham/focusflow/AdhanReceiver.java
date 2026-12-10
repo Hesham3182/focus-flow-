@@ -17,6 +17,10 @@ public class AdhanReceiver extends BroadcastReceiver {
         String kind = intent != null ? intent.getStringExtra("kind") : "adhan";
         String prayer = intent != null ? intent.getStringExtra("prayer") : "";
         String sound = intent != null ? intent.getStringExtra("sound") : "";
+        String place = intent != null ? intent.getStringExtra("place") : "";
+        if (place == null) {
+            place = "";
+        }
         if (kind == null || kind.isEmpty()) {
             kind = "adhan";
         }
@@ -33,7 +37,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         } catch (Exception ignored) {
         }
         // 1. the notification, always, before anything that can be refused
-        boolean posted = AdhanService.postAlarm(context, kind, prayer);
+        boolean posted = AdhanService.postAlarm(context, kind, prayer, place);
         // 2. the sound, from the foreground service
         boolean wantSound = "adhan".equals(kind) || "fajr".equals(kind) || "salawat".equals(kind);
         if (wantSound) {
@@ -44,6 +48,9 @@ public class AdhanReceiver extends BroadcastReceiver {
                 if (sound != null && !sound.isEmpty()) {
                     svc.putExtra("sound", sound);
                 }
+                if (!place.isEmpty()) {
+                    svc.putExtra("place", place);
+                }
                 if (Build.VERSION.SDK_INT >= 26) {
                     context.startForegroundService(svc);
                 } else {
@@ -52,10 +59,10 @@ public class AdhanReceiver extends BroadcastReceiver {
             } catch (Exception e) {
                 // Android refused the background service start: ring the sound
                 // through the adhan notification channel instead.
-                AdhanService.postFallback(context, kind, prayer);
+                AdhanService.postFallback(context, kind, prayer, place);
             }
         } else if (!posted) {
-            AdhanService.postFallback(context, kind, prayer);
+            AdhanService.postFallback(context, kind, prayer, place);
         }
         if (wl != null) {
             try {
