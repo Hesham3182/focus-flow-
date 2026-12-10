@@ -20,6 +20,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /**
  * Inside a WebView a blob download does nothing: there is no download handler, so
@@ -141,6 +143,58 @@ public class BackupPlugin extends Plugin {
         if (name != null) ret.put("name", name);
         if (json != null) ret.put("json", json);
         call.resolve(ret);
+    }
+
+    /**
+     * A plain JSON POST that goes out from Android instead of the WebView. The
+     * study assistant calls his worker with it: the page's own fetch would arrive
+     * with Origin https://localhost, and it lives here because this plugin is the
+     * one native plugin always loaded, so there is no extra registration to break.
+     */
+    @PluginMethod
+    public void postJson(PluginCall call) {
+        final String url = call.getString("url");
+        final String body = call.getString("body", "{}");
+        if (url == null || url.length() == 0) {
+            call.reject("missing url");
+            return;
+        }
+        getBridge().execute(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    conn = (HttpURLConnection) new URL(url).openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(60000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/json");
+                    conn.setRequestProperty("Accept", "application/json");
+                    byte[] out = body.getBytes("UTF-8");
+                    conn.setFixedLengthStreamingMode(out.length);
+                    conn.connect();
+                    OutputStream os = conn.getOutputStream();
+                    try {
+                        os.write(out);
+                        os.flush();
+                    } finally {
+                        os.close();
+                    }
+                    int code = conn.getResponseCode();
+                    InputStream in = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+                    String text = readAll(in);
+                    JSObject ret = new JSObject();
+                    ret.put("status", code);
+                    ret.put("text", text == null ? "" : text);
+                    call.resolve(ret);
+                } catch (Exception e) {
+                    call.reject("http failed: " + e.getMessage());
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        });
     }
 
     private static String readAll(InputStream in) throws Exception {
