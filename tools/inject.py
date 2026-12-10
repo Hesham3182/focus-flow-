@@ -44,39 +44,42 @@ print('inlined native bridge; www has', len(os.listdir(www)), 'files; html', len
 # WebView, so the app claimed notifications were blocked while Android had
 # already granted them. Only the copy that goes into the APK is patched; the
 # site keeps web push and its files must not change.
-FF_NATIVE_LINE = (
-    "  // Inside the APK there is no web push: the native bridge schedules everything\n"
-    "  // through Android. Reading Notification.permission here is what made the app\n"
-    "  // claim notifications were blocked while Android had already granted them.\n"
-    "  const FF_NATIVE = (function () { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();\n"
-)
-
-NATIVE_CARD = """  function nativePushCardHtml() {
-    const ar = isAr();
-    return '<section class="panel settings-card push-card"><div class="settings-heading"><span>' + icon('timer') + (ar ? '\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644' : 'Phone notifications') + '</span><div class="card-subtitle">' + (ar ? '\u0628\u0642\u0631\u0623 \u062d\u0627\u0644\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0645\u0646 \u0623\u0646\u062f\u0631\u0648\u064a\u062f\u2026' : 'Reading the Android notification state\u2026') + '</div></div><div class="push-actions"><button class="solid-button" type="button" data-action="ff-native-notif">' + (ar ? '\u0641\u0639\u0651\u0644 \u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644' : 'Turn on phone notifications') + '</button></div></section>';
-  }
-"""
-
 APP_PATCHES = [
     (
+        '    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = stateText; } catch (e) {}\n',
+        '    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = stateText; } catch (e) {}\n    // The shade card sat there saying "not playing" with no title, because the app\n    // only ever set playbackState. Name what is playing and let play/pause from the\n    // shade drive the same toggle the page uses.\n    try {\n      var ms = navigator.mediaSession;\n      if (!ms) return;\n      if (stateText === \'playing\') {\n        var nm = \'\';\n        try {\n          var el = document.querySelector(\'.amb-now-title, [data-amb-title], .scene-label\');\n          if (el) nm = String(el.textContent || \'\').trim().slice(0, 60);\n        } catch (e) {}\n        try {\n          if (!nm) {\n            var key = state.settings.ambience;\n            var names = SCENE_NAME[state.settings.lang || \'ar\'] || {};\n            if (key && key !== \'none\' && names[key]) nm = names[key];\n          }\n        } catch (e) {}\n        try { ms.metadata = new MediaMetadata({ title: nm || \'FOCUS FLOW\', artist: \'FOCUS FLOW\', album: isAr() ? \'\\u0623\\u0645\\u0648\\u0627\\u062c\' : \'Atmospheres\' }); } catch (e) {}\n      }\n      if (!ms.__ffHooked) {\n        ms.__ffHooked = true;\n        var tap = function () { try { var b = document.querySelector(\'[data-action="ambience-toggle"]\'); if (b) b.click(); } catch (e) {} };\n        try { ms.setActionHandler(\'play\', tap); } catch (e) {}\n        try { ms.setActionHandler(\'pause\', tap); } catch (e) {}\n        try { ms.setActionHandler(\'stop\', tap); } catch (e) {}\n      }\n    } catch (e) {}\n',
+    ),
+    (
+        '    await ambienceResumeSaved();\n',
+        "    await ambienceResumeSaved();\n    // the built-in scenes play through Web Audio, which never reached ambMark, so\n    // Android had no session at all for them\n    ambMark(state.ambiencePlaying ? 'playing' : 'paused');\n",
+    ),
+    (
         "  const PUSH_URL_DEFAULT = 'https://focus-push.hesham0106937.workers.dev';\n",
-        "  const PUSH_URL_DEFAULT = 'https://focus-push.hesham0106937.workers.dev';\n" + FF_NATIVE_LINE,
+        "  const PUSH_URL_DEFAULT = 'https://focus-push.hesham0106937.workers.dev';\n  // Inside the APK there is no web push: the native bridge schedules everything\n  // through Android. Reading Notification.permission here is what made the app\n  // claim notifications were blocked while Android had already granted them.\n  const FF_NATIVE = (function () { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();\n",
     ),
     (
-        "  function pushOn() { return pushSupported() && !!pushCfg().on",
-        "  function pushOn() { if (FF_NATIVE) return false; return pushSupported() && !!pushCfg().on",
+        "  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }\n  function pushOn() { return pushSupported() && !!pushCfg().on && !!pushUrl() && Notification.permission === 'granted'; }\n",
+        "  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }\n  function pushOn() { if (FF_NATIVE) return false; return pushSupported() && !!pushCfg().on && !!pushUrl() && Notification.permission === 'granted'; }\n",
     ),
     (
-        "  async function pushTellSw() {\n",
-        "  async function pushTellSw() {\n    if (FF_NATIVE) return;\n",
+        '  async function pushTellSw() {\n',
+        '  async function pushTellSw() {\n    if (FF_NATIVE) return;\n',
     ),
     (
-        "  function pushCardHtml() {\n",
-        NATIVE_CARD + "  function pushCardHtml() {\n    if (FF_NATIVE) return nativePushCardHtml();\n",
+        "    } catch (e) { pushNote = (ar ? 'فشل: ' : 'Failed: ') + String(e && e.message || e).slice(0, 80); }\n    try { render(); } catch (e) {}\n  }\n",
+        '    } catch (e) { pushNote = (ar ? \'فشل: \' : \'Failed: \') + String(e && e.message || e).slice(0, 80); }\n    try { render(); } catch (e) {}\n  }\n  function nativePushCardHtml() {\n    const ar = isAr();\n    return \'<section class="panel settings-card push-card"><div class="settings-heading"><span>\' + icon(\'timer\') + (ar ? \'إشعارات الموبايل\' : \'Phone notifications\') + \'</span><div class="card-subtitle">\' + (ar ? \'بقرأ حالة الإشعارات من أندرويد…\' : \'Reading the Android notification state…\') + \'</div></div><div class="push-actions"><button class="solid-button" type="button" data-action="ff-native-notif">\' + (ar ? \'فعّل إشعارات الموبايل\' : \'Turn on phone notifications\') + \'</button></div></section>\';\n  }\n',
     ),
     (
-        "      if (nfAskEl || authView !== 'app'",
-        "      if (FF_NATIVE || nfAskEl || authView !== 'app'",
+        '  function pushCardHtml() {\n',
+        '  function pushCardHtml() {\n    if (FF_NATIVE) return nativePushCardHtml();\n',
+    ),
+    (
+        "    try {\n      if (nfAskEl || authView !== 'app' || !currentAuthUser() || pushOn()) return;\n",
+        "    try {\n      if (FF_NATIVE || nfAskEl || authView !== 'app' || !currentAuthUser() || pushOn()) return;\n",
+    ),
+    (
+        '})();\n\n',
+        '})();\n',
     ),
 ]
 
@@ -86,7 +89,7 @@ def patch_app_js(path):
     for a, b in APP_PATCHES:
         n = src.count(a)
         if n != 1:
-            sys.exit('app.js patch anchor matched %d times (wanted 1): %r' % (n, a[:60]))
+            sys.exit('app.js patch anchor matched %d times (wanted 1): %r' % (n, a[-80:]))
         src = src.replace(a, b)
     io.open(path, 'w', encoding='utf-8').write(src)
     print('patched www/app.js for the native shell:', len(src), 'bytes')
