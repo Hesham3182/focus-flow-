@@ -72,7 +72,7 @@
   var CH = { prayer: 'ff-prayer-v2', fajr: 'ff-prayer-fajr-v2', timer: 'ff-timer-v2', salawat: 'ff-salawat-v2' };
   var lastSig = '';
   var busy = false;
-  var diag = { perm: 'unknown', hasPlugin: !!LN, scheduled: 0, syncs: 0, lastError: '', geo: 'idle', pending: null, exact: null, sdk: null, pluginVer: '', ftErr: '', battery: null, adhanAlarms: 0, nextAt: 0, cal: 0, calErr: '', paVer: '', paErr: '' };
+  var diag = { perm: 'unknown', hasPlugin: !!LN, scheduled: 0, syncs: 0, lastError: '', geo: 'idle', pending: null, exact: null, sdk: null, pluginVer: '', ftErr: '', battery: null, adhanAlarms: 0, nextAt: 0, armArmed: null, armNext: 0, armUpcoming: 0, cal: 0, calErr: '', paVer: '', paErr: '', amb: 'idle' };
 
 
 
@@ -203,7 +203,8 @@
       'إذن المنبهات الدقيقة: ' + (diag.exact === true ? 'مسموح' : diag.exact === false ? 'مقفول' : '؟'),
       'إذن الإشعارات: ' + (diag.perm || 'unknown'),
       'استثناء البطارية: ' + (diag.battery === true ? 'مسموح' : diag.battery === false ? 'مش مسموح' : '؟'),
-      'أذان مجدول: ' + (diag.adhanAlarms || 0) + ' منبه' + (diag.nextAt ? ' · الجاي ' + fmtTime(diag.nextAt) : ''),
+      'أذان في أندرويد: ' + (diag.armArmed == null ? '؟' : diag.armArmed) + ' منبه' + (diag.armNext ? ' · الجاي ' + fmtTime(diag.armNext) : '') + (diag.exact === false ? ' · غير دقيق' : ''),
+      'أذان مخطط: ' + (diag.adhanAlarms || 0) + ' منبه',
       'أيام المواقيت المحفوظة: ' + (diag.cal || 0) + ' شهر',
       'أندرويد شايف: ' + pend + ' إشعار',
       'service worker: ' + swState()
@@ -413,12 +414,12 @@
     return null;
   }
 
-  // The adhan itself is started by the native side from an exact alarm, so it can
-  // ring with the app closed and nothing of ours running. When that path is not
-  // available (no exact-alarm permission, or an older build) the adhan falls back
-  // to a notification on the adhan channel, exactly like before.
+  // The adhan is always an Android alarm now, never a page timer and never the
+  // notification plugin's queue: the plugin sets an exact alarm when the phone
+  // allows it and an inexact one when it does not, and the receiver posts the
+  // notification and plays the adhan with the app closed.
   function adhanPathOn() {
-    return !!(paPlugin() && diag.exact !== false);
+    return !!paPlugin();
   }
 
   function plan(st, cache) {
@@ -450,7 +451,9 @@
         at = tzEpoch(parts[0], parts[1], parts[2], Number(mm[1]), Number(mm[2]), day.tz);
         if (at > now + 5000 && set.adhanEnabled) {
           if (useNativeAdhan) {
-            out.adhan.push({ id: ADHAN_BASE + di * 10 + k, at: at, kind: key === 'Fajr' ? 'fajr' : 'adhan', prayer: ar });
+            // the local wall clock travels with the alarm so a timezone or clock
+            // change re-arms it on the same prayer time, not the same instant
+            out.adhan.push({ id: ADHAN_BASE + di * 10 + k, at: at, kind: key === 'Fajr' ? 'fajr' : 'adhan', prayer: ar, y: parts[0], mo: parts[1], d: parts[2], hh: Number(mm[1]), mi: Number(mm[2]) });
           } else {
             out.notifs.push({
               id: PRAYER_BASE + di * 10 + k,
@@ -535,7 +538,7 @@
           try { await LN.schedule({ notifications: p.notifs }); } catch (e) { lastSig = ''; diag.lastError = 'schedule: ' + (e && e.message ? e.message : e); }
         }
         var PA = paPlugin();
-        if (PA && PA.schedule) {
+        if (PA && PA.schedule && p.adhan.length) {
           try {
             var r = await PA.schedule({ alarms: p.adhan });
             diag.adhanAlarms = (r && r.scheduled) || 0;
@@ -543,6 +546,11 @@
           } catch (e) {
             diag.paErr = 'alarms: ' + String((e && e.message) || e).slice(0, 70);
           }
+        } else if (PA && PA.schedule) {
+          // No prayer times this run (the calendar fetch failed). Do not touch the
+          // alarms Android already holds: wiping them here is what leaves him with
+          // nothing at all until he opens the app again.
+          diag.paErr = 'no times to arm';
         } else {
           diag.adhanAlarms = 0;
         }
@@ -561,6 +569,13 @@
       if (PA.version) PA.version().then(function (r) { diag.paVer = String((r && r.version) || '؟'); refreshTests(); }).catch(function () {});
       if (PA.exactState) PA.exactState().then(function (r) { diag.exact = !!(r && r.allowed); diag.sdk = r && r.sdk; refreshTests(); }).catch(function () {});
       if (PA.batteryState) PA.batteryState().then(function (r) { diag.battery = !!(r && r.exempt); refreshTests(); }).catch(function () {});
+      if (PA.alarmState) PA.alarmState().then(function (r) {
+        diag.armArmed = Number(r && r.armed) || 0;
+        diag.armNext = Number(r && r.next) || 0;
+        diag.armUpcoming = Number(r && r.upcoming) || 0;
+        if (r && typeof r.exact === 'boolean') diag.exact = r.exact;
+        refreshTests();
+      }).catch(function () { diag.armArmed = null; });
       if (PA.list) PA.list().then(function (r) {
         var list = (r && r.alarms) || [], next = 0;
         for (var i = 0; i < list.length; i++) {
@@ -680,7 +695,8 @@
   var TESTS = [
     { k: 'basic', label: 'إشعار عادي', title: 'إشعار تجريبي ✅', body: 'لو وصلتك الرسالة دي يبقى الإشعارات شغالة جوه التطبيق.', channel: 'ff-timer-v2', id: 1401 },
     { k: 'adhan', label: 'صوت الأذان', title: 'حان الآن موعد الصلاة 🕌', body: 'ده صوت الأذان اللي هيطلع في ميعاد الصلاة.', channel: 'ff-prayer-v2', id: 1402 },
-    { k: 'timer', label: 'نهاية جلسة التركيز', title: 'خلصت جلسة التركيز', body: 'خد استراحة، أنت تستاهل', channel: 'ff-timer-v2', id: 1403 }
+    { k: 'timer', label: 'نهاية جلسة التركيز', title: 'خلصت جلسة التركيز', body: 'خد استراحة، أنت تستاهل', channel: 'ff-timer-v2', id: 1403 },
+    { k: 'native', label: 'منبه أندرويد (١٥ ثانية)', title: 'حان الآن موعد الصلاة 🕌', body: 'منبه أندرويد — اقفل التطبيق واستنى الصوت.', channel: 'ff-adhan-alert-v3', id: 2999 }
   ];
   var testState = {};
   function fmtTime(ts) {
@@ -697,6 +713,10 @@
     }
     var now = Date.now();
     var err = st.err ? ' — ' + String(st.err).slice(0, 110) : '';
+    if (st.native) {
+      if (now < st.at) return 'منبه أندرويد متظبط — اقفل التطبيق واستنى ' + fmtTime(st.at) + err;
+      return 'ضرب الساعة ' + fmtTime(st.at) + ' — لو سمعت الأذان يبقى المسار شغال والتطبيق مقفول' + err;
+    }
     if (st.delivered === true) return 'وصلت للأندرويد الساعة ' + fmtTime(st.at) + err;
     if (st.delivered === false && now > st.at + 3000) return 'المنبه ماضربش — الإشعار ماتوصلش' + err;
     if (st.ok === false) return 'أندرويد رفض الجدولة' + err;
@@ -712,6 +732,28 @@
     var t = null, i;
     for (i = 0; i < TESTS.length; i++) if (TESTS[i].k === k) t = TESTS[i];
     if (!t) return;
+    // the native test proves the alarm path itself: it goes through AlarmManager,
+    // the receiver and the adhan service, so it can be checked with the app closed
+    if (k === 'native') {
+      var PAt = paPlugin();
+      if (!PAt || !PAt.testAlarm) {
+        testState[k] = { at: Date.now() + 15000, ok: false, err: 'إضافة المنبهات مش متسجلة' };
+        refreshTests();
+        return;
+      }
+      if (diag.perm !== 'granted') { askNative(); return; }
+      try {
+        PAt.testAlarm({ seconds: 15, kind: 'adhan', prayer: 'تجربة' }).then(function (r) {
+          testState[k] = { at: Number(r && r.at) || (Date.now() + 15000), ok: null, err: '', delivered: null, native: true };
+          refreshTests();
+          prayerAlarmState();
+        }).catch(function (e) {
+          testState[k] = { at: Date.now() + 15000, ok: false, err: String((e && e.message) || e) };
+          refreshTests();
+        });
+      } catch (e) {}
+      return;
+    }
     if (diag.perm !== 'granted') { askNative(); return; }
     if (!LN || !LN.schedule) { testState[k] = { at: Date.now(), ok: false, err: 'إشعارات محلية مش موجودة' }; refreshTests(); return; }
     var at = Date.now() + 15000;
@@ -924,6 +966,12 @@
       } else {
         diag.ftErr = 'نسخة قديمة من الإضافة (مفيش version)';
       }
+      if (FT.getStyle) {
+        FT.getStyle().then(function (r) {
+          overlayStyle = String((r && r.style) || 'capsule');
+          refreshStyleButtons();
+        }).catch(function () {});
+      }
     } catch (e) { diag.ftErr = String(e && e.message ? e.message : e); }
   }
   function checkExact() {
@@ -977,10 +1025,45 @@
   }
   function overlayCardHtml() {
     return '<div class="settings-heading"><span>النافذة العائمة للمؤقت</span><div class="card-subtitle" data-ffov-status>' + overlayStatus() + '</div></div>'
+      + '<div style="font-size:12px;opacity:.8;margin:4px 0 6px">شكل النافذة</div>'
+      + '<div class="push-actions" data-ffstyles>' + styleButtonsHtml() + '</div>'
       + '<div class="push-actions">'
       + '<button class="solid-button" type="button" data-ffov="start">شغّل النافذة العائمة</button>'
       + '<button class="secondary-control" type="button" data-ffov="stop">اقفلها</button>'
       + '</div>';
+  }
+  // Three looks, remembered on the phone: capsule is the default, bubble is the
+  // ring with the time, card adds the two buttons.
+  var overlayStyle = '';
+  function styleButtonsHtml() {
+    var opts = [['capsule', 'كبسولة'], ['bubble', 'بابل'], ['card', 'كارت']];
+    var out = '', i;
+    for (i = 0; i < opts.length; i++) {
+      var on = overlayStyle === opts[i][0];
+      out += '<button class="' + (on ? 'solid-button' : 'secondary-control') + '" type="button" data-ffstyle="' + opts[i][0] + '">' + (on ? '✓ ' : '') + opts[i][1] + '</button>';
+    }
+    return out;
+  }
+  function refreshStyleButtons() {
+    try {
+      var hosts = document.querySelectorAll('[data-ffstyles]');
+      for (var i = 0; i < hosts.length; i++) hosts[i].innerHTML = styleButtonsHtml();
+    } catch (e) {}
+  }
+  function setOverlayStyle(s) {
+    var FT = overlayPlugin();
+    if (!FT || !FT.setStyle) { overlayMsg = 'النسخة دي مش فيها اختيار الشكل'; refreshTests(); return; }
+    overlayStyle = s;
+    refreshStyleButtons();
+    try {
+      FT.setStyle({ style: s }).then(function () {
+        overlayMsg = 'الشكل اتغير وحفظناه';
+        refreshTests();
+      }).catch(function (e) {
+        overlayMsg = 'الشكل ماتغيرش: ' + String((e && e.message) || e);
+        refreshTests();
+      });
+    } catch (e) {}
   }
   function mountOverlayCard(host, after) {
     if (!host || document.getElementById('ff-native-overlay-app')) return;
@@ -989,6 +1072,12 @@
     card.className = 'panel settings-card';
     card.innerHTML = overlayCardHtml();
     card.addEventListener('click', function (ev) {
+      var st = ev.target.closest && ev.target.closest('[data-ffstyle]');
+      if (st) {
+        ev.preventDefault(); ev.stopPropagation();
+        setOverlayStyle(st.getAttribute('data-ffstyle'));
+        return;
+      }
       var b = ev.target.closest && ev.target.closest('[data-ffov]');
       if (!b) return;
       ev.preventDefault(); ev.stopPropagation();
@@ -1117,8 +1206,97 @@
   window.__ffNativeSync = sync;
   window.__ffNativeDiag = function () { return diag; };
   var capTries = 0;
+  // ---- The ambience card in the shade. Android shows a media card only for a
+  // real MediaSession, and a page's own session inside a WebView reads "not
+  // playing" with no name. So the page's mediaSession is replaced by a shim that
+  // forwards its state to the native Ambience service, which owns the session and
+  // sends the card's buttons back into the page.
+  var ambLast = '', ambIdle = 0, ambStarted = false;
+  function ambPlugin() {
+    try { return pluginOf('Ambience'); } catch (e) { return null; }
+  }
+  function pushAmbience() {
+    var AM = ambPlugin();
+    if (!AM) return;
+    var ms = null, st = 'none', md = null;
+    try { ms = navigator.mediaSession; st = (ms && ms.playbackState) || 'none'; md = (ms && ms.metadata) || null; } catch (e) {}
+    var title = (md && md.title) || 'FOCUS FLOW';
+    var artist = (md && md.artist) || 'أمواج';
+    var sig = st + '|' + title;
+    if (sig === ambLast) return;
+    ambLast = sig;
+    try {
+      clearTimeout(ambIdle);
+      if (st === 'playing') {
+        diag.amb = 'playing';
+        ambStarted = true;
+        if (AM.start) AM.start({ title: title, artist: artist, playing: true }).catch(function () {});
+      } else if (st === 'paused') {
+        // the page marks itself paused on every load, so a paused state before we
+        // ever started is not a session: it must not put a card in the shade
+        if (!ambStarted) {
+          diag.amb = 'idle';
+          return;
+        }
+        diag.amb = 'paused';
+        if (AM.update) AM.update({ title: title, artist: artist, playing: false }).catch(function () {});
+        // a paused card nobody comes back to should not sit there forever
+        ambIdle = setTimeout(function () {
+          try { ambLast = ''; ambStarted = false; diag.amb = 'idle'; if (AM.stop) AM.stop().catch(function () {}); } catch (e) {}
+        }, 600000);
+      } else {
+        diag.amb = 'idle';
+        if (ambStarted && AM.stop) AM.stop().catch(function () {});
+        ambStarted = false;
+      }
+    } catch (e) {}
+  }
+  function installMediaSessionShim() {
+    if (!CAP) return;
+    try {
+      if (!window.MediaMetadata) {
+        window.MediaMetadata = function (o) {
+          o = o || {};
+          this.title = o.title || '';
+          this.artist = o.artist || '';
+          this.album = o.album || '';
+        };
+      }
+    } catch (e) {}
+    var fake = {
+      __st: 'none',
+      __md: null,
+      __handlers: {},
+      setActionHandler: function (a, f) { try { this.__handlers[a] = f; } catch (e) {} },
+      setPositionState: function () {}
+    };
+    try {
+      Object.defineProperty(fake, 'playbackState', {
+        get: function () { return this.__st; },
+        set: function (v) { this.__st = v; pushAmbience(); }
+      });
+      Object.defineProperty(fake, 'metadata', {
+        get: function () { return this.__md; },
+        set: function (v) { this.__md = v; pushAmbience(); }
+      });
+    } catch (e) {}
+    try {
+      Object.defineProperty(navigator, 'mediaSession', { configurable: true, get: function () { return fake; } });
+    } catch (e) {
+      try { navigator.mediaSession = fake; } catch (e2) {}
+    }
+    window.__ffAmbienceCmd = function (cmd) {
+      try {
+        var h = fake.__handlers || {};
+        var fn = cmd === 'stop' ? (h.stop || h.pause || h.play) : (cmd === 'pause' ? (h.pause || h.play) : (h.play || h.pause));
+        if (fn) fn({ action: cmd });
+      } catch (e) {}
+    };
+  }
+
   function init() {
     var ok = grabCap();
+    try { installMediaSessionShim(); } catch (e) {}
     try { installGeo(); } catch (e) {}
     try { installHttp(); installXhr(); installConsole(); } catch (e) {}
     try { probeOverlay(); checkExact(); } catch (e) {}

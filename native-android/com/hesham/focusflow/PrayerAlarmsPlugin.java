@@ -20,10 +20,12 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.Calendar;
+
 /**
- * Owns the adhan alarms. The notification plugin cannot run code when its alarm
- * fires, so the adhan itself is started from here: exact AlarmManager alarms
- * that wake a receiver, which starts the adhan player in a foreground service.
+ * Owns the adhan alarms. Android holds them: exact AlarmManager alarms that wake
+ * a receiver, which posts the notification and starts the adhan player itself.
+ * Nothing in the page is in the loop when one fires.
  */
 @CapacitorPlugin(name = "PrayerAlarms")
 public class PrayerAlarmsPlugin extends Plugin {
@@ -32,28 +34,36 @@ public class PrayerAlarmsPlugin extends Plugin {
     static final String KEY = "alarms";
     static final String ACTION = "com.hesham.focusflow.ADHAN";
 
+    // Every id this app can have armed. Cancelling the whole range means an alarm
+    // can never survive because the stored list was lost or rewritten.
+    static final int ID_MIN = 2000;
+    static final int ID_MAX = 2099;
+    static final int TEST_ID = 2999;
+
     @PluginMethod
     public void version(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("version", "1.0");
+        r.put("version", "2.1");
         call.resolve(r);
     }
 
     @PluginMethod
     public void exactState(PluginCall call) {
         JSObject r = new JSObject();
-        boolean allowed = true;
-        try {
-            if (Build.VERSION.SDK_INT >= 31) {
-                AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
-                allowed = am != null && am.canScheduleExactAlarms();
-            }
-        } catch (Exception e) {
-            allowed = false;
-        }
-        r.put("allowed", allowed);
+        r.put("allowed", canExact(getContext()));
         r.put("sdk", Build.VERSION.SDK_INT);
         call.resolve(r);
+    }
+
+    static boolean canExact(Context ctx) {
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                return am != null && am.canScheduleExactAlarms();
+            }
+        } catch (Exception ignored) {
+        }
+        return true;
     }
 
     @PluginMethod
@@ -91,11 +101,16 @@ public class PrayerAlarmsPlugin extends Plugin {
         }
     }
 
+    /**
+     * Replace the whole alarm set. Each alarm may carry the local wall clock
+     * (y/mo/d/hh/mm) next to the epoch, so a timezone or clock change can put it
+     * back on the same wall-clock time instead of the same absolute instant.
+     */
     @PluginMethod
     public void schedule(PluginCall call) {
         JSArray alarms = call.getArray("alarms");
         try {
-            cancelAll(getContext());
+            cancelAllKnown(getContext());
             JSONArray keep = new JSONArray();
             long now = System.currentTimeMillis();
             if (alarms != null) {
@@ -115,6 +130,8 @@ public class PrayerAlarmsPlugin extends Plugin {
             save(getContext(), keep);
             JSObject r = new JSObject();
             r.put("scheduled", keep.length());
+            r.put("armed", countArmed(getContext(), keep));
+            r.put("exact", canExact(getContext()));
             call.resolve(r);
         } catch (Exception e) {
             call.reject("schedule: " + e.getMessage());
@@ -124,7 +141,7 @@ public class PrayerAlarmsPlugin extends Plugin {
     @PluginMethod
     public void cancel(PluginCall call) {
         try {
-            cancelAll(getContext());
+            cancelAllKnown(getContext());
             save(getContext(), new JSONArray());
             JSObject r = new JSObject();
             r.put("cancelled", true);
@@ -156,6 +173,60 @@ public class PrayerAlarmsPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /**
+     * The honest numbers, read back from AlarmManager itself: how many of our
+     * alarms are actually registered right now, and when the next one fires.
+     */
+    @PluginMethod
+    public void alarmState(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            JSONArray keep = load(getContext());
+            long now = System.currentTimeMillis();
+            int upcoming = 0;
+            long next = 0;
+            for (int i = 0; i < keep.length(); i++) {
+                JSONObject o = keep.getJSONObject(i);
+                long at = o.optLong("at", 0L);
+                if (at > now) {
+                    upcoming++;
+                    if (next == 0 || at < next) {
+                        next = at;
+                    }
+                }
+            }
+            r.put("armed", countArmed(getContext(), keep));
+            r.put("upcoming", upcoming);
+            r.put("next", next);
+            r.put("exact", canExact(getContext()));
+            r.put("sdk", Build.VERSION.SDK_INT);
+            r.put("now", now);
+        } catch (Exception e) {
+            r.put("armed", 0);
+            r.put("upcoming", 0);
+            r.put("next", 0);
+        }
+        call.resolve(r);
+    }
+
+    /** Fire the real alarm path in N seconds, so the test proves the closed-app case. */
+    @PluginMethod
+    public void testAlarm(PluginCall call) {
+        try {
+            Integer secs = call.getInt("seconds", 15);
+            String kind = call.getString("kind", "adhan");
+            String prayer = call.getString("prayer", "تجربة");
+            long at = System.currentTimeMillis() + Math.max(5, secs == null ? 15 : secs) * 1000L;
+            setOne(getContext(), TEST_ID, at, kind, prayer);
+            JSObject r = new JSObject();
+            r.put("at", at);
+            r.put("id", TEST_ID);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("testAlarm: " + e.getMessage());
+        }
+    }
+
     // ---- scheduling helpers, also used by the boot receiver ----
 
     static void setOne(Context ctx, int id, long at, String kind, String prayer) {
@@ -164,11 +235,8 @@ public class PrayerAlarmsPlugin extends Plugin {
             return;
         }
         PendingIntent pi = pending(ctx, id, kind, prayer);
+        boolean exact = canExact(ctx);
         try {
-            boolean exact = true;
-            if (Build.VERSION.SDK_INT >= 31) {
-                exact = am.canScheduleExactAlarms();
-            }
             if (exact && Build.VERSION.SDK_INT >= 23) {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             } else if (exact) {
@@ -179,6 +247,8 @@ public class PrayerAlarmsPlugin extends Plugin {
                 am.set(AlarmManager.RTC_WAKEUP, at, pi);
             }
         } catch (SecurityException se) {
+            // the exact-alarm permission can be revoked at any time; the inexact
+            // alarm still fires, just not to the second
             try {
                 if (Build.VERSION.SDK_INT >= 23) {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
@@ -204,18 +274,53 @@ public class PrayerAlarmsPlugin extends Plugin {
         return PendingIntent.getBroadcast(ctx, id, i, flags);
     }
 
-    static void cancelAll(Context ctx) {
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        JSONArray keep = load(ctx);
+    /** Probe: does AlarmManager still hold the alarm for this id? */
+    static boolean isArmed(Context ctx, int id) {
+        try {
+            Intent probe = new Intent(ctx, AdhanReceiver.class);
+            probe.setAction(ACTION);
+            int flags = PendingIntent.FLAG_NO_CREATE;
+            if (Build.VERSION.SDK_INT >= 23) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            return PendingIntent.getBroadcast(ctx, id, probe, flags) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static int countArmed(Context ctx, JSONArray keep) {
+        int n = 0;
+        long now = System.currentTimeMillis();
         for (int i = 0; i < keep.length(); i++) {
             try {
                 JSONObject o = keep.getJSONObject(i);
-                int id = o.optInt("id", 0);
-                if (id != 0 && am != null) {
-                    am.cancel(pending(ctx, id, "", ""));
+                if (o.optLong("at", 0L) <= now) {
+                    continue;
+                }
+                if (isArmed(ctx, o.optInt("id", 0))) {
+                    n++;
                 }
             } catch (Exception ignored) {
             }
+        }
+        return n;
+    }
+
+    static void cancelAllKnown(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) {
+            return;
+        }
+        for (int id = ID_MIN; id <= ID_MAX; id++) {
+            try {
+                am.cancel(pending(ctx, id, "", ""));
+            } catch (Exception ignored) {
+            }
+        }
+        try {
+            am.cancel(pending(ctx, TEST_ID, "", ""));
+        } catch (Exception ignored) {
         }
     }
 
@@ -239,6 +344,20 @@ public class PrayerAlarmsPlugin extends Plugin {
         }
     }
 
+    /** Epoch for a local wall clock, in whatever timezone the phone is in now. */
+    static long localEpoch(int y, int mo, int d, int hh, int mm) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(y, mo - 1, d, hh, mm, 0);
+        return c.getTimeInMillis();
+    }
+
+    /**
+     * Put the stored alarms back into AlarmManager. Called after a reboot, a
+     * clock change, a timezone change and a package update. When the stored alarm
+     * carries the local wall clock it is recomputed, so a phone that moved
+     * timezone still rings at the prayer time on the clock he is reading.
+     */
     static void rearm(Context ctx) {
         JSONArray keep = load(ctx);
         long now = System.currentTimeMillis();
@@ -246,11 +365,20 @@ public class PrayerAlarmsPlugin extends Plugin {
             try {
                 JSONObject o = keep.getJSONObject(i);
                 long at = o.optLong("at", 0L);
+                if (o.has("y") && o.has("mo") && o.has("d") && o.has("hh") && o.has("mm")) {
+                    long recomputed = localEpoch(o.optInt("y"), o.optInt("mo"), o.optInt("d"),
+                            o.optInt("hh"), o.optInt("mm"));
+                    if (recomputed > now + 1000L) {
+                        at = recomputed;
+                        o.put("at", at);
+                    }
+                }
                 if (at > now + 1000L) {
                     setOne(ctx, o.optInt("id", 2000 + i), at, o.optString("kind", "adhan"), o.optString("prayer", ""));
                 }
             } catch (Exception ignored) {
             }
         }
+        save(ctx, keep);
     }
 }

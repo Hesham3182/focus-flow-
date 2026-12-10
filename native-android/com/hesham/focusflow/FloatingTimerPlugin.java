@@ -158,9 +158,37 @@ public class FloatingTimerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getStyle(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("style", FloatingTimerService.styleOf(getContext()));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setStyle(PluginCall call) {
+        String s = call.getString("style", FloatingTimerService.STYLE_CAPSULE);
+        if (!(FloatingTimerService.STYLE_BUBBLE.equals(s) || FloatingTimerService.STYLE_CARD.equals(s)
+                || FloatingTimerService.STYLE_CAPSULE.equals(s))) {
+            s = FloatingTimerService.STYLE_CAPSULE;
+        }
+        FloatingTimerService.prefs(getContext()).edit().putString(FloatingTimerService.KEY_STYLE, s).apply();
+        if (FloatingTimerService.running) {
+            try {
+                Intent i = new Intent(getContext(), FloatingTimerService.class);
+                i.setAction(FloatingTimerService.ACTION_RESTYLE);
+                getContext().startService(i);
+            } catch (Exception ignored) {
+            }
+        }
+        JSObject ret = new JSObject();
+        ret.put("style", s);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void version(PluginCall call) {
         JSObject ret = new JSObject();
-        ret.put("version", "3.5");
+        ret.put("version", "3.6");
         call.resolve(ret);
     }
 
