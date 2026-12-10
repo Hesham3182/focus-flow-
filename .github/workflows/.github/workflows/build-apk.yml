@@ -1,0 +1,200 @@
+name: build-apk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Every build must be distinguishable on the phone. versionCode comes from
+      # the run number so it always goes up and never needs editing by hand.
+      - name: Version stamp from the run number
+        run: |
+          VC=$(( 100 + GITHUB_RUN_NUMBER ))
+          VN="3.7.${GITHUB_RUN_NUMBER}"
+          echo "FF_VERSION_CODE=$VC" >> "$GITHUB_ENV"
+          echo "FF_VERSION_NAME=$VN" >> "$GITHUB_ENV"
+          echo "versionCode $VC / versionName $VN"
+
+      - name: Build stamp (what is actually in the repo)
+        run: |
+          echo "FF_VERSION_NAME=$FF_VERSION_NAME"
+          echo "--- repo files ---"
+          find . -path ./.git -prune -o -type f -print | sort
+          echo "--- assets ---"
+          ls -l assets assets/icons 2>/dev/null || echo "no assets dir"
+          echo "--- overlay installer present? ---"
+          ls -l tools/install-overlay.py 2>/dev/null || echo "MISSING tools/install-overlay.py"
+          echo "--- workflow hash ---"
+          md5sum .github/workflows/build-apk.yml
+
+      # The banner inside the app shows this string, so it must match the version
+      # the APK declares, otherwise "which build am I on" is a guess.
+      - name: Stamp the in-app build line
+        run: |
+          sed -i "s/var BUILD = 'v[0-9.]*'/var BUILD = 'v${FF_VERSION_NAME}'/" native/native.js
+          grep -n "var BUILD" native/native.js
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python deps for the icon check
+        run: python3 -m pip install --quiet pillow
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Same signing key every build
+        uses: actions/cache@v4
+        with:
+          path: ~/.android
+          key: ff-android-debug-keystore-v1
+
+      - name: Fetch the site assets (icons, sounds, videos)
+        run: |
+          mkdir -p www
+          BASE="https://hesham3182.github.io/focus-flow-"
+          for f in manifest.json icon.svg icon-192.png icon-512.png icon-maskable-512.png adhan.mp3 salawat.mp3 fajr.mp3 dhuhr.mp3 asr.mp3 maghrib.mp3 isha.mp3 notify.mp3 welcome.mp4 tour.mp4 tour-focus.mp4 tour-tasks.mp4 tour-timetable.mp4 tour-insights.mp4 tour-muslim.mp4 tour-settings.mp4 tour-ambience.mp4; do
+            curl -fsSL --retry 3 "$BASE/$f" -o "www/$f" || echo "missing: $f"
+          done
+
+      - name: Add the web app and the native bridge
+        run: python3 tools/inject.py
+
+      - run: npm install
+      - run: npx cap add android
+      - run: python3 tools/patch-android.py
+
+      - name: Floating timer overlay plugin
+        run: python3 tools/install-overlay.py
+
+      - name: Launcher icon - his own logo, pre-rendered (no ImageMagick at build time)
+        run: |
+          set -euo pipefail
+          RES=android/app/src/main/res
+          if [ ! -d assets/icons ]; then echo "MISSING assets/icons in the repo"; exit 1; fi
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$RES/mipmap-$d"
+            cp assets/icons/mipmap-$d/ic_launcher.png "$RES/mipmap-$d/ic_launcher.png"
+            cp assets/icons/mipmap-$d/ic_launcher_round.png "$RES/mipmap-$d/ic_launcher_round.png"
+            cp assets/icons/mipmap-$d/ic_launcher_foreground.png "$RES/mipmap-$d/ic_launcher_foreground.png"
+          done
+          mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ff_icon_bg">#0B100E</color>\n</resources>\n' > "$RES/values/ff_icon_bg.xml"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ff_icon_bg" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>\n' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          echo "--- icons written ---"
+          md5sum "$RES"/mipmap-xxxhdpi/ic_launcher.png "$RES"/mipmap-xxxhdpi/ic_launcher_foreground.png "$RES"/mipmap-anydpi-v26/ic_launcher.xml
+          cat "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+
+      - name: Adhan audio for the notification channels
+        run: |
+          RAW=android/app/src/main/res/raw
+          mkdir -p "$RAW"
+          cp www/adhan.mp3 "$RAW/adhan.mp3" || echo "no adhan.mp3"
+          cp www/fajr.mp3 "$RAW/fajr.mp3" || echo "no fajr.mp3"
+          cp www/salawat.mp3 "$RAW/salawat.mp3" || echo "no salawat.mp3"
+          cp www/notify.mp3 "$RAW/notify.mp3" || echo "no notify.mp3"
+          ls -la "$RAW"
+
+      - run: npx cap sync android
+
+      # cap sync can rewrite generated files, so re-apply the Android patches and
+      # register the overlay plugin after it, then force the version stamp last so
+      # nothing can put it back to a hardcoded value.
+      - name: Re-apply the Android patches and stamp the version
+        run: |
+          set -euo pipefail
+          python3 tools/patch-android.py
+          python3 tools/install-overlay.py
+          python3 tools/register-plugin.py
+          GRADLE=android/app/build.gradle
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${FF_VERSION_CODE}/" "$GRADLE"
+          sed -i -E "s/versionName[[:space:]]+\"[^\"]*\"/versionName \"${FF_VERSION_NAME}\"/" "$GRADLE"
+          echo "--- version actually in build.gradle ---"
+          grep -nE "applicationId|versionCode|versionName" "$GRADLE"
+          test "$(grep -c "versionCode ${FF_VERSION_CODE}" "$GRADLE")" -ge 1
+
+      - name: Build the APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prove the version and the icon inside the built APK
+        run: |
+          set -uo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          echo "--- package / version / icon from aapt2 ---"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -n "${AAPT:-}" ]; then "$AAPT" dump badging "$APK" | grep -E "^package:|^application:|^application-icon" || true; else echo "no aapt2 found"; fi
+          echo "--- pixel identity: APK icons vs assets/icons ---"
+          python3 - "$APK" <<'PY'
+          import hashlib, io, os, sys, zipfile
+          from PIL import Image
+
+          apk = sys.argv[1]
+          dens = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']
+          names = ['ic_launcher.png', 'ic_launcher_foreground.png', 'ic_launcher_round.png']
+
+          def pixels(data):
+              im = Image.open(io.BytesIO(data)).convert('RGBA')
+              return im.size, hashlib.sha256(im.tobytes()).hexdigest()
+
+          bad = 0
+          with zipfile.ZipFile(apk) as zf:
+              entries = zf.namelist()
+              for d in dens:
+                  for n in names:
+                      src = os.path.join('assets', 'icons', 'mipmap-' + d, n)
+                      if not os.path.isfile(src):
+                          print('%-7s %-26s MISSING IN REPO' % (d, n)); bad += 1; continue
+                      entry = None
+                      for e in entries:
+                          if e.startswith('res/mipmap-' + d) and e.endswith('/' + n):
+                              entry = e; break
+                      if not entry:
+                          print('%-7s %-26s MISSING IN APK' % (d, n)); bad += 1; continue
+                      a, ah = pixels(open(src, 'rb').read())
+                      b, bh = pixels(zf.read(entry))
+                      ok = a == b and ah == bh
+                      print('%-7s %-26s %-8s repo %dx%d apk %dx%d' % (d, n, 'MATCH' if ok else 'MISMATCH', a[0], a[1], b[0], b[1]))
+                      if not ok:
+                          bad += 1
+              xmls = [e for e in entries if e.startswith('res/mipmap-anydpi') and 'ic_launcher' in e]
+              print('adaptive-icon entries:', xmls or 'NONE')
+              if not xmls:
+                  bad += 1
+              for e in xmls:
+                  raw = zf.read(e)
+                  for tok in ('ff_icon_bg', 'ic_launcher_foreground'):
+                      hit = tok.encode('utf-8') in raw or tok.encode('utf-16-le') in raw
+                      print('  %s references %s: %s' % (e, tok, 'yes' if hit else 'NO'))
+                      if not hit:
+                          bad += 1
+          print('RESULT:', 'OK - the APK carries the new icon' if bad == 0 else 'FAIL - %d problem(s)' % bad)
+          sys.exit(0 if bad == 0 else 1)
+          PY
+          ICON=$?
+          echo "--- plugin / dex check ---"
+          python3 tools/verify-apk.py
+          echo "icon check exit: $ICON"
+          exit $ICON
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focus-flow-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
