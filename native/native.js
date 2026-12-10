@@ -16,10 +16,28 @@
     });
   } catch (e) {}
   var CAP = null, LN = null;
+  // Capacitor 6 stopped filling Capacitor.Plugins with plugins the page never
+  // imported, so in a plain script (this file) LocalNotifications and Geolocation
+  // were simply missing: every schedule died with "Cannot read properties of null
+  // (reading 'schedule')" and the permission check never ran, which is why the app
+  // said it needed permission while Android had already granted it. registerPlugin
+  // is the supported way to get the proxy without a bundler.
+  function pluginOf(name) {
+    try {
+      if (!CAP) return null;
+      if (CAP.Plugins && CAP.Plugins[name]) return CAP.Plugins[name];
+      if (typeof CAP.registerPlugin === 'function') {
+        var p = CAP.registerPlugin(name);
+        try { CAP.Plugins = CAP.Plugins || {}; CAP.Plugins[name] = p; } catch (e) {}
+        return p;
+      }
+    } catch (e) {}
+    return null;
+  }
   function grabCap() {
     CAP = window.Capacitor || null;
     if (!CAP) { LN = null; return false; }
-    try { LN = (CAP.Plugins && CAP.Plugins.LocalNotifications) || null; } catch (e) { LN = null; }
+    LN = pluginOf('LocalNotifications');
     return true;
   }
   grabCap();
@@ -51,7 +69,7 @@
   // The patch is installed at load time and looks the plugin up per call, so a
   // bridge that is still booting cannot switch it off.
   function ffOverlay() {
-    try { return (CAP && CAP.Plugins && CAP.Plugins.FloatingTimer) || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FloatingTimer) || null; }
+    try { return pluginOf('FloatingTimer'); }
     catch (e) { return null; }
   }
   function ffFlatHeaders(h) {
@@ -291,7 +309,7 @@
     try { var u = guess - tzOffsetMs(guess, tz); u = guess - tzOffsetMs(u, tz); return u; } catch (e) { return new Date(y, m - 1, d, hh, mm).getTime(); }
   }
   function paPlugin() {
-    try { return (CAP && CAP.Plugins && CAP.Plugins.PrayerAlarms) || null; } catch (e) { return null; }
+    try { return pluginOf('PrayerAlarms'); } catch (e) { return null; }
   }
 
   // ---- Prayer times for a whole week. The web app only keeps today, which is
@@ -1024,9 +1042,14 @@
     }, 1000);
   }
 
+  var startDone = false;
   function start() {
+    if (startDone || !LN) return;
+    startDone = true;
     try {
-      var p = LN.requestPermissions ? LN.requestPermissions() : null;
+      // read the state, do not prompt: the first-run flow asks for location, then
+      // notifications, then arms, and a dialog fired from here would jump the queue
+      var p = LN.checkPermissions ? LN.checkPermissions() : null;
       if (p && p.then) p.then(function (r) { diag.perm = (r && r.display) || 'unknown'; try { localStorage.setItem('ff-native-diag', JSON.stringify(diag)); } catch (e) {} paint(); }).catch(function (e) { diag.perm = 'error'; paint(); });
       else if (p && p.catch) p.catch(function () {});
     } catch (e) {}
@@ -1089,7 +1112,8 @@
         try { installHttp(); installXhr(); } catch (e) {}
         try { probeOverlay(); checkExact(); } catch (e) {}
         refreshBanner();
-        if (LN || capTries > 20) clearInterval(t);
+        if (LN) { try { start(); } catch (e) { errors.push('start2: ' + String(e && e.message ? e.message : e)); } clearInterval(t); }
+        else if (capTries > 20) clearInterval(t);
       }, 500);
     }
   }
