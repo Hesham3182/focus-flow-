@@ -374,3 +374,41 @@ def patch_app_js_ai(path):
 
 
 patch_app_js_ai(os.path.join(root, 'www', 'app.js'))
+
+# ---------------------------------------------------------------------------
+# The salawat test in the panel fires through the alarm path, so it needs his
+# salawat recording as a real file. It lives in the page's own storage, so the
+# page hands it over as base64 and the plugin writes it out.
+# ---------------------------------------------------------------------------
+SALAWAT_OLD = '  function stopAdhanPlayback() {'
+SALAWAT_NEW = r'''  // ff-salawat-file: the alarm service cannot read the page's storage, so the
+  // recording is handed over as base64 and written to a real file for the test.
+  window.ffSalawatAudio = async function () {
+    try {
+      const url = customEffectObjectUrl('salawat');
+      if (!url) return null;
+      const blob = await (await fetch(url)).blob();
+      if (!blob || !blob.size || blob.size > 8 * 1024 * 1024) return null;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      return { base64: btoa(bin), name: 'salawat-' + bytes.length + (/mpeg|mp3/i.test(blob.type || '') ? '.mp3' : '.m4a') };
+    } catch (e) { return null; }
+  };
+  function stopAdhanPlayback() {'''
+
+
+def patch_app_js_salawat(path):
+    src = io.open(path, encoding='utf-8').read()
+    if 'ff-salawat-file' in src:
+        print('app.js already exposes the salawat recording')
+        return
+    if src.count(SALAWAT_OLD) != 1:
+        sys.exit('stopAdhanPlayback anchor matched %d times' % src.count(SALAWAT_OLD))
+    src = src.replace(SALAWAT_OLD, SALAWAT_NEW, 1)
+    io.open(path, 'w', encoding='utf-8').write(src)
+    print('app.js: salawat recording exposed,', len(src), 'bytes')
+
+
+patch_app_js_salawat(os.path.join(root, 'www', 'app.js'))

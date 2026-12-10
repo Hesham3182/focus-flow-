@@ -216,8 +216,9 @@ public class PrayerAlarmsPlugin extends Plugin {
             Integer secs = call.getInt("seconds", 15);
             String kind = call.getString("kind", "adhan");
             String prayer = call.getString("prayer", "تجربة");
+            String soundPath = call.getString("soundPath", "");
             long at = System.currentTimeMillis() + Math.max(5, secs == null ? 15 : secs) * 1000L;
-            setOne(getContext(), TEST_ID, at, kind, prayer);
+            setOne(getContext(), TEST_ID, at, kind, prayer, soundPath);
             JSObject r = new JSObject();
             r.put("at", at);
             r.put("id", TEST_ID);
@@ -229,12 +230,54 @@ public class PrayerAlarmsPlugin extends Plugin {
 
     // ---- scheduling helpers, also used by the boot receiver ----
 
+    /**
+     * Copy a recording the app holds in its own storage into a real file, so the
+     * alarm service can play it with the screen off. Used for the salawat test:
+     * his own recording if he set one, otherwise the sound bundled in the APK.
+     */
+    @PluginMethod
+    public void putSound(PluginCall call) {
+        try {
+            String name = call.getString("name", "sound.mp3");
+            String b64 = call.getString("base64", "");
+            if (b64 == null || b64.isEmpty()) {
+                call.reject("empty sound");
+                return;
+            }
+            byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            java.io.File dir = new java.io.File(getContext().getFilesDir(), "sounds");
+            if (!dir.exists() && !dir.mkdirs()) {
+                call.reject("cannot create the sounds folder");
+                return;
+            }
+            String safe = String.valueOf(name).replaceAll("[^A-Za-z0-9._-]", "_");
+            java.io.File f = new java.io.File(dir, safe);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+            try {
+                out.write(bytes);
+                out.flush();
+            } finally {
+                out.close();
+            }
+            JSObject r = new JSObject();
+            r.put("path", f.getAbsolutePath());
+            r.put("bytes", bytes.length);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("putSound: " + e.getMessage());
+        }
+    }
+
     static void setOne(Context ctx, int id, long at, String kind, String prayer) {
+        setOne(ctx, id, at, kind, prayer, null);
+    }
+
+    static void setOne(Context ctx, int id, long at, String kind, String prayer, String sound) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) {
             return;
         }
-        PendingIntent pi = pending(ctx, id, kind, prayer);
+        PendingIntent pi = pending(ctx, id, kind, prayer, sound);
         boolean exact = canExact(ctx);
         try {
             if (exact && Build.VERSION.SDK_INT >= 23) {
@@ -262,11 +305,18 @@ public class PrayerAlarmsPlugin extends Plugin {
     }
 
     static PendingIntent pending(Context ctx, int id, String kind, String prayer) {
+        return pending(ctx, id, kind, prayer, null);
+    }
+
+    static PendingIntent pending(Context ctx, int id, String kind, String prayer, String sound) {
         Intent i = new Intent(ctx, AdhanReceiver.class);
         i.setAction(ACTION);
         i.putExtra("id", id);
         i.putExtra("kind", kind);
         i.putExtra("prayer", prayer);
+        if (sound != null && !sound.isEmpty()) {
+            i.putExtra("sound", sound);
+        }
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {
             flags |= PendingIntent.FLAG_IMMUTABLE;

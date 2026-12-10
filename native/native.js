@@ -696,7 +696,8 @@
     { k: 'basic', label: 'إشعار عادي', title: 'إشعار تجريبي ✅', body: 'لو وصلتك الرسالة دي يبقى الإشعارات شغالة جوه التطبيق.', channel: 'ff-timer-v2', id: 1401 },
     { k: 'adhan', label: 'صوت الأذان', title: 'حان الآن موعد الصلاة 🕌', body: 'ده صوت الأذان اللي هيطلع في ميعاد الصلاة.', channel: 'ff-prayer-v2', id: 1402 },
     { k: 'timer', label: 'نهاية جلسة التركيز', title: 'خلصت جلسة التركيز', body: 'خد استراحة، أنت تستاهل', channel: 'ff-timer-v2', id: 1403 },
-    { k: 'native', label: 'منبه أندرويد (١٥ ثانية)', title: 'حان الآن موعد الصلاة 🕌', body: 'منبه أندرويد — اقفل التطبيق واستنى الصوت.', channel: 'ff-adhan-alert-v3', id: 2999 }
+    { k: 'native', label: 'منبه أندرويد (١٥ ثانية)', title: 'حان الآن موعد الصلاة 🕌', body: 'منبه أندرويد — اقفل التطبيق واستنى الصوت.', channel: 'ff-adhan-alert-v3', id: 2999 },
+    { k: 'salawat', label: 'صوت الصلاة على النبي (١٥ ثانية)', title: 'صلّوا على النبي ﷺ', body: 'تسجيل الصلاة على النبي — اقفل التطبيق واستنى الصوت.', channel: 'ff-salawat-alert-v1', id: 2998 }
   ];
   var testState = {};
   function fmtTime(ts) {
@@ -714,8 +715,9 @@
     var now = Date.now();
     var err = st.err ? ' — ' + String(st.err).slice(0, 110) : '';
     if (st.native) {
+      var what = st.what || 'الأذان';
       if (now < st.at) return 'منبه أندرويد متظبط — اقفل التطبيق واستنى ' + fmtTime(st.at) + err;
-      return 'ضرب الساعة ' + fmtTime(st.at) + ' — لو سمعت الأذان يبقى المسار شغال والتطبيق مقفول' + err;
+      return 'ضرب الساعة ' + fmtTime(st.at) + ' — لو سمعت ' + what + ' يبقى المسار شغال والتطبيق مقفول' + err;
     }
     if (st.delivered === true) return 'وصلت للأندرويد الساعة ' + fmtTime(st.at) + err;
     if (st.delivered === false && now > st.at + 3000) return 'المنبه ماضربش — الإشعار ماتوصلش' + err;
@@ -744,7 +746,7 @@
       if (diag.perm !== 'granted') { askNative(); return; }
       try {
         PAt.testAlarm({ seconds: 15, kind: 'adhan', prayer: 'تجربة' }).then(function (r) {
-          testState[k] = { at: Number(r && r.at) || (Date.now() + 15000), ok: null, err: '', delivered: null, native: true };
+          testState[k] = { at: Number(r && r.at) || (Date.now() + 15000), ok: null, err: '', delivered: null, native: true, what: 'الأذان' };
           refreshTests();
           prayerAlarmState();
         }).catch(function (e) {
@@ -752,6 +754,41 @@
           refreshTests();
         });
       } catch (e) {}
+      return;
+    }
+    // same alarm path as the adhan test, with his salawat recording when he set one
+    if (k === 'salawat') {
+      var PAt2 = paPlugin();
+      if (!PAt2 || !PAt2.testAlarm) {
+        testState[k] = { at: Date.now() + 15000, ok: false, err: 'إضافة المنبهات مش متسجلة' };
+        refreshTests();
+        return;
+      }
+      if (diag.perm !== 'granted') { askNative(); return; }
+      var goSalawat = function (soundPath) {
+        try {
+          PAt2.testAlarm({ seconds: 15, kind: 'salawat', prayer: 'تجربة', soundPath: soundPath || '' }).then(function (r) {
+            testState[k] = { at: Number(r && r.at) || (Date.now() + 15000), ok: null, err: '', delivered: null, native: true, what: 'الصلاة على النبي' };
+            refreshTests();
+          }).catch(function (e) {
+            testState[k] = { at: Date.now() + 15000, ok: false, err: String((e && e.message) || e) };
+            refreshTests();
+          });
+        } catch (e) {}
+      };
+      // the recording lives inside the page's own storage, so it is copied into a
+      // real file first; with no recording the bundled salawat sound is used
+      try {
+        if (window.ffSalawatAudio) {
+          window.ffSalawatAudio().then(function (snd) {
+            if (snd && snd.base64 && PAt2.putSound) {
+              PAt2.putSound({ name: snd.name, base64: snd.base64 }).then(function (r) { goSalawat(r && r.path); }).catch(function () { goSalawat(''); });
+            } else goSalawat('');
+          }).catch(function () { goSalawat(''); });
+          return;
+        }
+      } catch (e) {}
+      goSalawat('');
       return;
     }
     if (diag.perm !== 'granted') { askNative(); return; }
@@ -809,8 +846,59 @@
       refreshTests();
     });
   }
+  // ---- floating window style: three looks, capsule is the default ----------
+  var ftStyle = 'capsule';
+  function ftPlugin() { try { return pluginOf('FloatingTimer'); } catch (e) { return null; } }
+  function paintStyleButtons() {
+    try {
+      var b = document.querySelectorAll('[data-ffstyle]');
+      for (var i = 0; i < b.length; i++) {
+        var on = b[i].getAttribute('data-ffstyle') === ftStyle;
+        b[i].style.borderColor = on ? '#e0c06a' : '';
+        b[i].style.color = on ? '#e0c06a' : '';
+        b[i].style.fontWeight = on ? '700' : '';
+        b[i].style.opacity = on ? '1' : '.7';
+      }
+    } catch (e) {}
+  }
+  function setFtStyle(v) {
+    if (v !== 'bubble' && v !== 'capsule' && v !== 'card') v = 'capsule';
+    ftStyle = v;
+    paintStyleButtons();
+    var p = ftPlugin();
+    if (p && p.setStyle) {
+      try {
+        p.setStyle({ style: v }).then(function (r) {
+          if (r && r.style) ftStyle = r.style;
+          paintStyleButtons();
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+  function loadFtStyle() {
+    var p = ftPlugin();
+    if (!p || !p.getStyle) { paintStyleButtons(); return; }
+    try {
+      p.getStyle().then(function (r) {
+        if (r && r.style) ftStyle = r.style;
+        paintStyleButtons();
+      }).catch(function () { paintStyleButtons(); });
+    } catch (e) { paintStyleButtons(); }
+  }
   function testCardHtml() {
     var rows = '';
+    var STYLES = [['bubble', 'فقاعة'], ['capsule', 'كبسولة'], ['card', 'كارت']];
+    var sbtns = '';
+    for (var sy = 0; sy < STYLES.length; sy++) {
+      var onS = STYLES[sy][0] === ftStyle;
+      sbtns += '<button class="secondary-control" type="button" data-ffstyle="' + STYLES[sy][0] + '"'
+        + ' style="flex:1;padding:8px 4px;' + (onS ? 'border-color:#e0c06a;color:#e0c06a;font-weight:700;' : 'opacity:.7;') + '">'
+        + STYLES[sy][1] + '</button>';
+    }
+    rows += '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.07)">'
+      + '<div style="font-weight:600;margin-bottom:6px">شكل النافذة العائمة</div>'
+      + '<div style="display:flex;gap:8px">' + sbtns + '</div>'
+      + '<div style="font-size:11px;opacity:.7;margin-top:6px">الكبسولة هي الافتراضي. التغيير بيسري على العداد الشغال على طول.</div></div>';
     for (var i = 0; i < TESTS.length; i++) {
       var t = TESTS[i];
       rows += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)">'
@@ -852,6 +940,8 @@
       if (sb) { ev.preventDefault(); ev.stopPropagation(); askBattery(); return; }
       var s1 = ev.target.closest && ev.target.closest('[data-ffset]');
       if (s1) { ev.preventDefault(); ev.stopPropagation(); openAppSettings(); return; }
+      var ss = ev.target.closest && ev.target.closest('[data-ffstyle]');
+      if (ss) { ev.preventDefault(); ev.stopPropagation(); setFtStyle(ss.getAttribute('data-ffstyle')); return; }
       var b = ev.target.closest && ev.target.closest('[data-fftest]');
       if (!b) return;
       ev.preventDefault(); ev.stopPropagation();
@@ -1190,6 +1280,7 @@
     if (timersDone) return;
     timersDone = true;
     sync();
+    loadFtStyle();
     try { watch(); } catch (e) {}
     setInterval(sync, 20000);
     setInterval(function () { try { if (anyPendingTest()) refreshTests(); } catch (e) {} }, 1000);
