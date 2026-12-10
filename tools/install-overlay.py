@@ -5,7 +5,7 @@ src = os.path.join(root, 'native-android', 'com', 'hesham', 'focusflow')
 dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham', 'focusflow')
 if not os.path.isdir(dst):
     sys.exit('missing generated java dir: ' + dst)
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
 
 man = os.path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
@@ -54,6 +54,13 @@ if 'AdhanService' not in s:
         '            android:exported="false"\n'
         '            android:foregroundServiceType="mediaPlayback" />\n'
     )
+if 'AmbienceService' not in s:
+    extra.append(
+        '        <service\n'
+        '            android:name=".AmbienceService"\n'
+        '            android:exported="false"\n'
+        '            android:foregroundServiceType="mediaPlayback" />\n'
+    )
 if 'AdhanReceiver' not in s:
     extra.append(
         '        <receiver\n'
@@ -72,6 +79,8 @@ if 'BootReceiver' not in s:
         '            <intent-filter>\n'
         '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
         '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+        '                <action android:name="android.intent.action.TIME_SET" />\n'
+        '                <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n'
         '            </intent-filter>\n'
         '        </receiver>\n'
     )
