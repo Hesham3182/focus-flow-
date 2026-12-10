@@ -285,3 +285,92 @@ def patch_app_js(path):
 
 
 patch_app_js(os.path.join(root, 'www', 'app.js'))
+
+# ---------------------------------------------------------------------------
+# The study assistant inside the APK. App Check needs a reCAPTCHA token for the
+# page origin, and the APK's page origin is https://localhost, which the site key
+# does not trust. So the APK does not use App Check at all: it asks his worker,
+# which verifies his Firebase sign-in and holds the Gemini key. Site unchanged.
+# ---------------------------------------------------------------------------
+AI_NATIVE_BLOCK = r'''  // ff-native-ai: the APK's page origin is https://localhost, which the reCAPTCHA
+  // key does not trust, so App Check could never mint a token and every model call
+  // failed. Inside the APK the call goes to his worker instead: the worker checks
+  // his Firebase sign-in, keeps the Gemini key server side and caps each account.
+  function ffIsNative() {
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+  }
+  const FF_EMO_URL = 'https://focus-push.hesham0106937.workers.dev/emo';
+  async function ffPostJson(url, body) {
+    const CAP = window.Capacitor;
+    if (CAP && typeof CAP.nativePromise === 'function' && ffIsNative()) {
+      try {
+        const r = await CAP.nativePromise('CapacitorHttp', 'request', { url: url, method: 'POST', headers: { 'Content-Type': 'application/json' }, data: body, connectTimeout: 30000, readTimeout: 60000 });
+        const data = r && r.data;
+        return { status: Number(r && r.status) || 0, text: typeof data === 'string' ? data : JSON.stringify(data == null ? '' : data) };
+      } catch (e) {
+        const r2 = await CAP.nativePromise('Backup', 'postJson', { url: url, body: body });
+        return { status: Number(r2 && r2.status) || 0, text: String((r2 && r2.text) || '') };
+      }
+    }
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+    return { status: res.status, text: await res.text() };
+  }
+  function ffNativeAi() {
+    function make(opts) {
+      const o = opts || {};
+      const cfg = Object.assign({}, o.generationConfig || {});
+      // the SDK's schema object is not the REST shape; the app parses the JSON itself
+      delete cfg.responseSchema;
+      const model = String(o.model || AI_PLAN_CONFIG.model || '');
+      return {
+        generateContent: async function (prompt) {
+          const token = await nfToken(false);
+          if (!token) { const e = new Error('not signed in'); e.code = 'signin'; throw e; }
+          const payload = { contents: [{ role: 'user', parts: [{ text: String(prompt || '') }] }] };
+          if (Object.keys(cfg).length) payload.generationConfig = cfg;
+          const res = await ffPostJson(FF_EMO_URL, JSON.stringify({ token: token, model: model, payload: payload }));
+          let out = null;
+          try { out = JSON.parse(res.text); } catch (e) { out = null; }
+          if (!out || out.ok !== true) {
+            const why = (out && (out.error || out.detail)) || ('http ' + res.status);
+            const e = new Error('emo ' + why);
+            e.code = (out && out.error === 'cap') ? '429' : String(why);
+            throw e;
+          }
+          const cand = (out.result && out.result.candidates && out.result.candidates[0]) || null;
+          const parts = (cand && cand.content && cand.content.parts) || [];
+          let text = '';
+          for (let i = 0; i < parts.length; i++) text += String((parts[i] && parts[i].text) || '');
+          return { response: { text: function () { return text; } } };
+        }
+      };
+    }
+    return { aiSdk: { getGenerativeModel: function (svc, opts) { return make(opts); }, Schema: {} }, service: null };
+  }
+
+'''
+
+AI_SERVICE_OLD = ('  function aiService() {\n'
+                  '    if (aiServicePromise) return aiServicePromise;\n')
+AI_SERVICE_NEW = ('  function aiService() {\n'
+                  '    if (aiServicePromise) return aiServicePromise;\n'
+                  '    if (ffIsNative()) { aiServicePromise = Promise.resolve(ffNativeAi()); return aiServicePromise; }\n')
+AI_ANCHOR = '  const aiWeeksText = n => isAr()'
+
+
+def patch_app_js_ai(path):
+    src = io.open(path, encoding='utf-8').read()
+    if 'ff-native-ai' in src:
+        print('app.js already carries the worker AI path')
+        return
+    if src.count(AI_SERVICE_OLD) != 1:
+        sys.exit('aiService anchor matched %d times' % src.count(AI_SERVICE_OLD))
+    src = src.replace(AI_SERVICE_OLD, AI_SERVICE_NEW, 1)
+    if src.count(AI_ANCHOR) != 1:
+        sys.exit('aiWeeksText anchor matched %d times' % src.count(AI_ANCHOR))
+    src = src.replace(AI_ANCHOR, AI_NATIVE_BLOCK + AI_ANCHOR, 1)
+    io.open(path, 'w', encoding='utf-8').write(src)
+    print('app.js: native worker AI path added,', len(src), 'bytes')
+
+
+patch_app_js_ai(os.path.join(root, 'www', 'app.js'))
