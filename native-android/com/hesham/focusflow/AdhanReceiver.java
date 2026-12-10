@@ -16,6 +16,7 @@ public class AdhanReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         String kind = intent != null ? intent.getStringExtra("kind") : "adhan";
         String prayer = intent != null ? intent.getStringExtra("prayer") : "";
+        String sound = intent != null ? intent.getStringExtra("sound") : "";
         if (kind == null || kind.isEmpty()) {
             kind = "adhan";
         }
@@ -34,12 +35,15 @@ public class AdhanReceiver extends BroadcastReceiver {
         // 1. the notification, always, before anything that can be refused
         boolean posted = AdhanService.postAlarm(context, kind, prayer);
         // 2. the sound, from the foreground service
-        boolean wantSound = "adhan".equals(kind) || "fajr".equals(kind);
+        boolean wantSound = "adhan".equals(kind) || "fajr".equals(kind) || "salawat".equals(kind);
         if (wantSound) {
             try {
                 Intent svc = new Intent(context, AdhanService.class);
                 svc.putExtra("kind", kind);
                 svc.putExtra("prayer", prayer);
+                if (sound != null && !sound.isEmpty()) {
+                    svc.putExtra("sound", sound);
+                }
                 if (Build.VERSION.SDK_INT >= 26) {
                     context.startForegroundService(svc);
                 } else {
