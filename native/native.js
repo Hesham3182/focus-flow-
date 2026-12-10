@@ -1044,10 +1044,12 @@
 
   var startDone = false;
   function start() {
-    if (startDone) return;
+    if (startDone || !LN) return;
     startDone = true;
     try {
-      var p = LN.requestPermissions ? LN.requestPermissions() : null;
+      // read the state, do not prompt: the first-run flow asks for location, then
+      // notifications, then arms, and a dialog fired from here would jump the queue
+      var p = LN.checkPermissions ? LN.checkPermissions() : null;
       if (p && p.then) p.then(function (r) { diag.perm = (r && r.display) || 'unknown'; try { localStorage.setItem('ff-native-diag', JSON.stringify(diag)); } catch (e) {} paint(); }).catch(function (e) { diag.perm = 'error'; paint(); });
       else if (p && p.catch) p.catch(function () {});
     } catch (e) {}
