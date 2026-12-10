@@ -17,6 +17,7 @@ import android.os.IBinder;
 public class AdhanService extends Service {
 
     static final String CHANNEL = "ff-adhan-play";
+    static final String ALERT = "ff-adhan-alert-v3";
     static final int NOTIF_ID = 4100;
     static final String ACTION_STOP = "com.hesham.focusflow.ADHAN_STOP";
     private MediaPlayer player;
@@ -37,8 +38,8 @@ public class AdhanService extends Service {
         String kind = intent != null ? intent.getStringExtra("kind") : "adhan";
         String prayer = intent != null ? intent.getStringExtra("prayer") : "";
         try {
-            createChannel();
-            startForeground(NOTIF_ID, buildNotification(prayer == null ? "" : prayer));
+            ensureAlertChannel(this);
+            startForeground(NOTIF_ID, build(this, prayer == null ? "" : prayer));
         } catch (Exception e) {
             stopSelf();
             return START_NOT_STICKY;
@@ -93,45 +94,77 @@ public class AdhanService extends Service {
         super.onDestroy();
     }
 
-    private void createChannel() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذان", NotificationManager.IMPORTANCE_LOW);
-                ch.setSound(null, null);
-                ch.setShowBadge(false);
-                nm.createNotificationChannel(ch);
+    /**
+     * One channel for the alarm itself: high importance so it reaches him as a
+     * heads-up even with the phone idle, but with no sound of its own, because
+     * the adhan is played by the service. Without this, a phone that muted the
+     * old channel would swallow the alarm silently.
+     */
+    static void ensureAlertChannel(Context ctx) {
+        if (Build.VERSION.SDK_INT < 26) {
+            return;
+        }
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null || nm.getNotificationChannel(ALERT) != null) {
+                return;
             }
+            NotificationChannel ch = new NotificationChannel(ALERT, "منبه الأذان", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[]{0, 400, 250, 400});
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        } catch (Exception ignored) {
         }
     }
 
-    private Notification buildNotification(String prayer) {
+    static Notification build(Context ctx, String prayer) {
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            b = new Notification.Builder(this, CHANNEL);
+            b = new Notification.Builder(ctx, ALERT);
         } else {
-            b = new Notification.Builder(this);
+            b = new Notification.Builder(ctx);
         }
-        b.setContentTitle(prayer.isEmpty() ? "الأذان" : ("أذان " + prayer));
+        b.setContentTitle(prayer.isEmpty() ? "حان الآن موعد الصلاة 🕌" : ("حان الآن موعد صلاة " + prayer + " 🕌"));
         b.setContentText("اضغط لإيقاف الأذان");
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
         b.setOngoing(true);
+        b.setAutoCancel(false);
+        b.setCategory(Notification.CATEGORY_ALARM);
+        b.setVisibility(Notification.VISIBILITY_PUBLIC);
         try {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 23) {
                 flags |= PendingIntent.FLAG_IMMUTABLE;
             }
-            Intent stop = new Intent(this, AdhanService.class);
+            Intent stop = new Intent(ctx, AdhanService.class);
             stop.setAction(ACTION_STOP);
             b.addAction(new Notification.Action.Builder(
                     android.R.drawable.ic_media_pause, "إيقاف",
-                    PendingIntent.getService(this, 4200, stop, flags)).build());
-            Intent open = new Intent(this, MainActivity.class);
+                    PendingIntent.getService(ctx, 4200, stop, flags)).build());
+            Intent open = new Intent(ctx, MainActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            b.setContentIntent(PendingIntent.getActivity(this, 4300, open, flags));
+            b.setContentIntent(PendingIntent.getActivity(ctx, 4300, open, flags));
         } catch (Exception ignored) {
         }
         return b.build();
+    }
+
+    /** Post the alarm notification from anywhere, including a receiver. */
+    static boolean postAlarm(Context ctx, String kind, String prayer) {
+        try {
+            ensureAlertChannel(ctx);
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return false;
+            }
+            nm.notify(NOTIF_ID, build(ctx, prayer == null ? "" : prayer));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Used when the foreground start is refused: ring through the channel instead. */
@@ -141,9 +174,10 @@ public class AdhanService extends Service {
             if (nm == null) {
                 return;
             }
-            String chId = "ff-prayer-v2";
+            String chId = "fajr".equals(kind) ? "ff-prayer-fajr-v2" : "ff-prayer-v2";
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(chId) == null) {
-                NotificationChannel ch = new NotificationChannel(chId, "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel ch = new NotificationChannel(chId,
+                        "fajr".equals(kind) ? "أذان الفجر" : "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
                 String res = "fajr".equals(kind) ? "fajr" : "adhan";
                 ch.setSound(Uri.parse("android.resource://" + ctx.getPackageName() + "/raw/" + res),
                         new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
