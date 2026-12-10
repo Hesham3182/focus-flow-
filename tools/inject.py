@@ -36,6 +36,13 @@ else:
     if i < 0:
         sys.exit('no </head> and no <body> in index.html')
     html = html[:i] + block + html[i:]
+if 'prayer-live.js' not in html:
+    tag = '    <script src="./prayer-live.js?v=113" defer></script>\n'
+    if '</body>' in html:
+        html = html.replace('</body>', tag + '</body>', 1)
+    else:
+        html = html + tag
+
 io.open(p, 'w', encoding='utf-8').write(html)
 print('inlined native bridge; www has', len(os.listdir(www)), 'files; html', len(html), 'bytes')
 
