@@ -130,11 +130,65 @@ jobs:
           grep -nE "applicationId|versionCode|versionName" "$GRADLE"
           test "$(grep -c "versionCode ${FF_VERSION_CODE}" "$GRADLE")" -ge 1
 
-      - name: Build the APK
+      # Every build must carry the SAME signing key, otherwise Android refuses to
+      # install it over the previous one and he loses the app and its data. The
+      # debug keystore Gradle generates by itself is different on every runner, so
+      # the key comes from repository secrets instead.
+      - name: Pin the signing key
+        env:
+          FF_KEYSTORE_B64: ${{ secrets.FF_KEYSTORE_B64 }}
         run: |
+          set -euo pipefail
+          if [ -z "${FF_KEYSTORE_B64:-}" ]; then echo "::error::FF_KEYSTORE_B64 secret is missing"; exit 1; fi
+          printf '%s' "$FF_KEYSTORE_B64" | base64 -d > android/app/ff-signing.jks
+          ls -l android/app/ff-signing.jks
+          python3 - <<'PY'
+          import io
+          p = 'android/app/build.gradle'
+          s = io.open(p, encoding='utf-8').read()
+          if 'signingConfigs' not in s:
+              block = ('android {\n'
+                       '    signingConfigs {\n'
+                       '        ff {\n'
+                       '            storeFile file("ff-signing.jks")\n'
+                       '            storePassword System.getenv("FF_KEYSTORE_PASS")\n'
+                       '            keyAlias "focusflow"\n'
+                       '            keyPassword System.getenv("FF_KEYSTORE_PASS")\n'
+                       '        }\n'
+                       '    }')
+              s = s.replace('android {', block, 1)
+          if 'buildTypes' in s and 'debug {' not in s:
+              s = s.replace('buildTypes {', 'buildTypes {\n        debug {\n            signingConfig signingConfigs.ff\n        }', 1)
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('signing config written')
+          PY
+          grep -n -A6 "signingConfigs" android/app/build.gradle | head -20
+
+      - name: Build the APK
+        env:
+          FF_KEYSTORE_PASS: ${{ secrets.FF_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FF_KEYSTORE_PASS:-}" ]; then echo "::error::FF_KEYSTORE_PASS secret is missing"; exit 1; fi
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Prove the signing key is the pinned one
+        run: |
+          set -uo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | head -20
+          FP=$("$BT/apksigner" verify --print-certs "$APK" | grep -i "SHA-256" | head -1 | sed 's/.*: //')
+          GOT=$(echo "$FP" | tr -d ':' | tr 'a-f' 'A-F')
+          WANT=10118A208CA8E2429B0B85CCB48E48501D43CECE8A39129B443AF0EDA7F95631
+          echo "certificate sha256: $GOT"
+          if [ "$GOT" != "$WANT" ]; then
+            echo "::error::this APK is signed with a different key than the pinned one - an update would be refused"
+            exit 1
+          fi
+          echo "OK: signed with the pinned key"
 
       - name: Prove the version and the icon inside the built APK
         run: |
