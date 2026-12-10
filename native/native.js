@@ -199,6 +199,7 @@
       'Capacitor: ' + (cap ? 'موجود' : 'مش موجود'),
       'إشعارات محلية: ' + (plugins.LocalNotifications ? 'موجودة' : 'مش موجودة'),
       'الموقع: ' + (plugins.Geolocation ? 'موجود' : 'مش موجود'),
+      'مواقيت الصلاة: ' + (function () { try { return prayerPlace(readState()) || '؟'; } catch (e) { return '؟'; } })(),
       'النافذة العائمة: ' + (plugins.FloatingTimer ? ('موجودة' + (diag.pluginVer ? ' v' + diag.pluginVer : '')) : 'مش موجودة'),
       'إذن المنبهات الدقيقة: ' + (diag.exact === true ? 'مسموح' : diag.exact === false ? 'مقفول' : '؟'),
       'إذن الإشعارات: ' + (diag.perm || 'unknown'),
@@ -403,6 +404,25 @@
     writeCal(cache);
     return cache;
   }
+  // the place the times were actually computed for: the resolved fix, or the
+  // city he picked by hand. It travels with the alarm so the notification says
+  // where the time came from.
+  function prayerPlace(st) {
+    var pd = (st && st.prayerData) || {};
+    var loc = (st && st.settings && st.settings.prayerLocation) || {};
+    var v = String(pd.locationName || loc.name || loc.city || '').trim();
+    if (v && v !== 'استخدام موقعي' && v !== 'Use my location') return v.slice(0, 48);
+    var lat = Number(loc.latitude), lon = Number(loc.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      try {
+        var cache = JSON.parse(localStorage.getItem('ff-prayer-place-v1') || '{}') || {};
+        var named = cache[lat.toFixed(2) + ',' + lon.toFixed(2)];
+        if (named) return String(named).slice(0, 48);
+      } catch (e) {}
+      return lat.toFixed(2) + ', ' + lon.toFixed(2);
+    }
+    return '';
+  }
   function dayTimings(cache, st, offset) {
     var d = new Date(Date.now() + offset * 86400000);
     var k = isoKey(d);
@@ -453,7 +473,7 @@
           if (useNativeAdhan) {
             // the local wall clock travels with the alarm so a timezone or clock
             // change re-arms it on the same prayer time, not the same instant
-            out.adhan.push({ id: ADHAN_BASE + di * 10 + k, at: at, kind: key === 'Fajr' ? 'fajr' : 'adhan', prayer: ar, y: parts[0], mo: parts[1], d: parts[2], hh: Number(mm[1]), mi: Number(mm[2]) });
+            out.adhan.push({ id: ADHAN_BASE + di * 10 + k, at: at, kind: key === 'Fajr' ? 'fajr' : 'adhan', prayer: ar, place: prayerPlace(st), y: parts[0], mo: parts[1], d: parts[2], hh: Number(mm[1]), mi: Number(mm[2]) });
           } else {
             out.notifs.push({
               id: PRAYER_BASE + di * 10 + k,
@@ -497,7 +517,7 @@
 
   function signature(st) {
     var tm = st.timer || {}, pd = st.prayerData || {}, set = st.settings || {};
-    return [tm.running ? 1 : 0, Number(tm.deadline) || 0, tm.mode || '', pd.date || '', (pd.timings && pd.timings.Fajr) || '',
+    return [tm.running ? 1 : 0, Number(tm.deadline) || 0, tm.mode || '', pd.date || '', JSON.stringify(pd.timings || {}), pd.tz || '', pd.locationName || '',
       set.adhanEnabled ? 1 : 0, JSON.stringify(set.prayerApproach || {}),
       set.salawatReminder === false ? 0 : 1, Number(set.salawatInterval) || 5,
       new Date().toDateString(), diag.cal || 0, paPlugin() ? 'pa' : 'nopa', diag.exact === false ? 'inx' : 'ex'].join('|');

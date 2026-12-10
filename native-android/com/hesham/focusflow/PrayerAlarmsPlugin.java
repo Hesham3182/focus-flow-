@@ -123,7 +123,8 @@ public class PrayerAlarmsPlugin extends Plugin {
                     int id = o.optInt("id", 2000 + i);
                     String kind = o.optString("kind", "adhan");
                     String prayer = o.optString("prayer", "");
-                    setOne(getContext(), id, at, kind, prayer);
+                    String place = o.optString("place", "");
+                    setOne(getContext(), id, at, kind, prayer, null, place);
                     keep.put(o);
                 }
             }
@@ -273,11 +274,15 @@ public class PrayerAlarmsPlugin extends Plugin {
     }
 
     static void setOne(Context ctx, int id, long at, String kind, String prayer, String sound) {
+        setOne(ctx, id, at, kind, prayer, sound, null);
+    }
+
+    static void setOne(Context ctx, int id, long at, String kind, String prayer, String sound, String place) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) {
             return;
         }
-        PendingIntent pi = pending(ctx, id, kind, prayer, sound);
+        PendingIntent pi = pending(ctx, id, kind, prayer, sound, place);
         boolean exact = canExact(ctx);
         try {
             if (exact && Build.VERSION.SDK_INT >= 23) {
@@ -309,6 +314,10 @@ public class PrayerAlarmsPlugin extends Plugin {
     }
 
     static PendingIntent pending(Context ctx, int id, String kind, String prayer, String sound) {
+        return pending(ctx, id, kind, prayer, sound, null);
+    }
+
+    static PendingIntent pending(Context ctx, int id, String kind, String prayer, String sound, String place) {
         Intent i = new Intent(ctx, AdhanReceiver.class);
         i.setAction(ACTION);
         i.putExtra("id", id);
@@ -316,6 +325,9 @@ public class PrayerAlarmsPlugin extends Plugin {
         i.putExtra("prayer", prayer);
         if (sound != null && !sound.isEmpty()) {
             i.putExtra("sound", sound);
+        }
+        if (place != null && !place.isEmpty()) {
+            i.putExtra("place", place);
         }
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {

@@ -38,9 +38,10 @@ public class AdhanService extends Service {
         String kind = intent != null ? intent.getStringExtra("kind") : "adhan";
         String prayer = intent != null ? intent.getStringExtra("prayer") : "";
         String sound = intent != null ? intent.getStringExtra("sound") : "";
+        String place = intent != null ? intent.getStringExtra("place") : "";
         try {
             ensureAlertChannel(this);
-            startForeground(NOTIF_ID, build(this, prayer == null ? "" : prayer));
+            startForeground(NOTIF_ID, build(this, prayer == null ? "" : prayer, place == null ? "" : place));
         } catch (Exception e) {
             stopSelf();
             return START_NOT_STICKY;
@@ -133,6 +134,10 @@ public class AdhanService extends Service {
     }
 
     static Notification build(Context ctx, String prayer) {
+        return build(ctx, prayer, "");
+    }
+
+    static Notification build(Context ctx, String prayer, String place) {
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
             b = new Notification.Builder(ctx, ALERT);
@@ -140,7 +145,7 @@ public class AdhanService extends Service {
             b = new Notification.Builder(ctx);
         }
         b.setContentTitle(prayer.isEmpty() ? "حان الآن موعد الصلاة 🕌" : ("حان الآن موعد صلاة " + prayer + " 🕌"));
-        b.setContentText("اضغط لإيقاف الأذان");
+        b.setContentText(place == null || place.isEmpty() ? "اضغط لإيقاف الأذان" : (place + " · اضغط لإيقاف الأذان"));
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
         b.setOngoing(true);
         b.setAutoCancel(false);
@@ -166,13 +171,17 @@ public class AdhanService extends Service {
 
     /** Post the alarm notification from anywhere, including a receiver. */
     static boolean postAlarm(Context ctx, String kind, String prayer) {
+        return postAlarm(ctx, kind, prayer, "");
+    }
+
+    static boolean postAlarm(Context ctx, String kind, String prayer, String place) {
         try {
             ensureAlertChannel(ctx);
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) {
                 return false;
             }
-            nm.notify(NOTIF_ID, build(ctx, prayer == null ? "" : prayer));
+            nm.notify(NOTIF_ID, build(ctx, prayer == null ? "" : prayer, place == null ? "" : place));
             return true;
         } catch (Exception e) {
             return false;
@@ -181,6 +190,10 @@ public class AdhanService extends Service {
 
     /** Used when the foreground start is refused: ring through the channel instead. */
     static void postFallback(Context ctx, String kind, String prayer) {
+        postFallback(ctx, kind, prayer, "");
+    }
+
+    static void postFallback(Context ctx, String kind, String prayer, String place) {
         try {
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) {
@@ -202,7 +215,8 @@ public class AdhanService extends Service {
                 b = new Notification.Builder(ctx);
             }
             b.setContentTitle(prayer.isEmpty() ? "حان الآن موعد الصلاة 🕌" : ("حان الآن موعد صلاة " + prayer + " 🕌"));
-            b.setContentText("salawat".equals(kind) ? "صلّوا على النبي ﷺ" : "اللهم صل وسلم على نبينا محمد");
+            String body = "salawat".equals(kind) ? "صلّوا على النبي ﷺ" : "اللهم صل وسلم على نبينا محمد";
+            b.setContentText(place == null || place.isEmpty() ? body : (body + " · " + place));
             b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
             b.setAutoCancel(true);
             nm.notify(4400, b.build());
