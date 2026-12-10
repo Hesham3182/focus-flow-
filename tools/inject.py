@@ -77,12 +77,7 @@ APP_PATCHES = [
         "    try {\n      if (nfAskEl || authView !== 'app' || !currentAuthUser() || pushOn()) return;\n",
         "    try {\n      if (FF_NATIVE || nfAskEl || authView !== 'app' || !currentAuthUser() || pushOn()) return;\n",
     ),
-    (
-        '})();\n\n',
-        '})();\n',
-    ),
 ]
-
 
 def patch_app_js(path):
     src = io.open(path, encoding='utf-8').read()
