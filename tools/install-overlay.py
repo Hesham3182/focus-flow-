@@ -1,11 +1,11 @@
-import io, os, re, shutil, sys
+import io, json, os, re, shutil, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'native-android', 'com', 'hesham', 'focusflow')
 dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham', 'focusflow')
 if not os.path.isdir(dst):
     sys.exit('missing generated java dir: ' + dst)
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'BackupPlugin.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
 
 man = os.path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
@@ -23,6 +23,10 @@ for p in perms:
     line = '<uses-permission android:name="%s" />' % p
     if line not in s:
         add.append(line)
+# the backup writer needs the public Downloads folder on Android 9 and older
+legacy = '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />'
+if legacy not in s:
+    add.append(legacy)
 if add:
     m = re.search(r'<manifest[^>]*>\n', s)
     if not m:
@@ -100,3 +104,184 @@ g = re.sub(r'versionName\s+"[^"]*"', 'versionName "3.6"', g, count=1)
 io.open(gradle, 'w', encoding='utf-8').write(g)
 
 print('overlay installed; permissions added:', len(add))
+
+# ---------------------------------------------------------------------------
+# The backup bridge. In a WebView a blob download writes nothing, so "download a
+# backup" produced no file at all. BackupPlugin writes it to Downloads for real
+# and reads the newest one back, so an export is a real net across a reinstall.
+# ---------------------------------------------------------------------------
+pj = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'capacitor.plugins.json')
+backup_entry = {'pkg': 'com.hesham.focusflow', 'classpath': 'com.hesham.focusflow.BackupPlugin'}
+if os.path.exists(pj):
+    data = json.loads(io.open(pj, encoding='utf-8').read() or '[]')
+    if not any(isinstance(x, dict) and x.get('classpath') == backup_entry['classpath'] for x in data):
+        data.append(backup_entry)
+        io.open(pj, 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
+    print('capacitor.plugins.json entries:', len(data))
+else:
+    print('WARNING: capacitor.plugins.json missing, BackupPlugin will not load')
+
+EXPORT_BTN = ('<button class="solid-button" type="button" data-action="export">'
+              "${icon('download')}${t('exportData')}</button>")
+IMPORT_BTN = ('<button class="solid-button" type="button" data-action="ff-import">'
+              "${icon('download')}${isAr() ? 'استيراد نسخة' : 'Import a backup'}</button>")
+
+EXPORT_JS = r'''  // ff-backup-native: a blob download does nothing inside the APK, so the backup
+  // button used to look like it worked and wrote no file. The JSON goes through
+  // BackupPlugin into Downloads/FOCUS FLOW instead.
+  function ffBackupNative(method, opts) {
+    try {
+      const CAP = window.Capacitor;
+      if (!CAP || typeof CAP.nativePromise !== 'function') return null;
+      if (!CAP.isNativePlatform || !CAP.isNativePlatform()) return null;
+      return CAP.nativePromise('Backup', method, opts || {});
+    } catch (e) { return null; }
+  }
+  function exportData(){
+    const payload = JSON.stringify({app:'FOCUS FLOW',exportedAt:new Date().toISOString(),...state},null,2);
+    const fileName = `focus-flow-backup-${localDateKey()}.json`;
+    const nativeSave = ffBackupNative('saveBackup', {name:fileName, json:payload});
+    if (nativeSave) {
+      nativeSave.then(res => {
+        const where = (res && res.path) || fileName;
+        toast(isAr() ? '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u062d\u0641\u0638\u062a \u0641\u064a: ' + where : 'Backup saved to: ' + where);
+      }).catch(err => {
+        const why = String((err && (err.message || err.error)) || err).slice(0, 90);
+        toast(isAr() ? '\u0645\u0642\u062f\u0631\u0646\u0627\u0634 \u0646\u062d\u0641\u0638 \u0627\u0644\u0646\u0633\u062e\u0629: ' + why : 'Could not save the backup: ' + why);
+      });
+      return;
+    }
+    const blob=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=fileName;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('exported'));
+  }'''
+
+IMPORT_JS = r'''  // ff-backup-import: read a backup made by an older install and merge it in.
+  // Nothing that is already here gets replaced; a key is only taken from the
+  // backup when this install has never changed it.
+  function ffImportMerge(data) {
+    const base = defaultState();
+    const added = { tasks: 0, sessions: 0, subjects: 0, settings: 0 };
+    const arr = v => (Array.isArray(v) ? v : []);
+    const sig = x => { try { return JSON.stringify(x); } catch (e) { return ''; } };
+    const mergeById = (current, incoming, key) => {
+      const cur = arr(current).slice();
+      const seen = new Set(cur.map(x => (x && x[key] != null) ? String(x[key]) : sig(x)));
+      let n = 0;
+      arr(incoming).forEach(x => {
+        if (!x || typeof x !== 'object') return;
+        const k = (x[key] != null) ? String(x[key]) : sig(x);
+        if (seen.has(k)) return;
+        seen.add(k); cur.push(x); n++;
+      });
+      return [cur, n];
+    };
+    let r = mergeById(state.tasks, data.tasks, 'id'); state.tasks = r[0]; added.tasks = r[1];
+    r = mergeById(state.sessions, data.sessions, 'id'); state.sessions = r[0]; added.sessions = r[1];
+    r = mergeById(state.userSubjects, data.userSubjects, 'id'); state.userSubjects = r[0]; added.subjects = r[1];
+    try {
+      const hidden = new Set(arr(state.hiddenSubjects));
+      arr(data.hiddenSubjects).forEach(x => hidden.add(x));
+      state.hiddenSubjects = Array.from(hidden);
+    } catch (e) {}
+    try {
+      const dflt = (base.settings || {});
+      const inc = (data.settings && typeof data.settings === 'object') ? data.settings : {};
+      Object.keys(inc).forEach(k => {
+        const cur = state.settings ? state.settings[k] : undefined;
+        if (cur === undefined) { state.settings[k] = inc[k]; added.settings++; return; }
+        let untouched = false;
+        try { untouched = sig(cur) === sig(dflt[k]); } catch (e) {}
+        if (untouched) { state.settings[k] = inc[k]; added.settings++; }
+      });
+    } catch (e) {}
+    try { if (!state.studyNotes && data.studyNotes) state.studyNotes = data.studyNotes; } catch (e) {}
+    try { if (!state.prayerData && data.prayerData) state.prayerData = data.prayerData; } catch (e) {}
+    try {
+      const p = (data.profile && typeof data.profile === 'object') ? data.profile : null;
+      if (p && state.profile) ['name','age','email','dob'].forEach(k => { if (!state.profile[k] && p[k]) state.profile[k] = p[k]; });
+    } catch (e) {}
+    persist();
+    render();
+    return added;
+  }
+  function ffImportText(text, sourceName) {
+    let data = null;
+    try { data = JSON.parse(String(text || '')); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object' || (!Array.isArray(data.tasks) && !Array.isArray(data.sessions) && !data.settings)) {
+      toast(isAr() ? '\u0627\u0644\u0645\u0644\u0641 \u062f\u0647 \u0645\u0634 \u0646\u0633\u062e\u0629 \u0645\u0646 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642' : 'That file is not a FOCUS FLOW backup');
+      return;
+    }
+    let n = null;
+    try { n = ffImportMerge(data); } catch (e) { n = null; }
+    if (!n) { toast(isAr() ? '\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629 \u0648\u0627\u0644\u0646\u0633\u062e\u0629 \u0645\u0627 \u0627\u062a\u062d\u0645\u0651\u0644\u062a\u0634' : 'The import failed'); return; }
+    const line = isAr()
+      ? '\u0627\u062a\u062d\u0648\u0651\u0644: ' + n.tasks + ' \u0645\u0647\u0645\u0629\u060c ' + n.sessions + ' \u062c\u0644\u0633\u0629\u060c ' + n.subjects + ' \u0645\u0627\u062f\u0629\u060c ' + n.settings + ' \u0625\u0639\u062f\u0627\u062f'
+      : 'Imported: ' + n.tasks + ' tasks, ' + n.sessions + ' sessions, ' + n.subjects + ' subjects, ' + n.settings + ' settings';
+    toast(line + (sourceName ? ' - ' + sourceName : ''));
+  }
+  function ffPickBackupFile() {
+    let input = document.getElementById('ff-backup-input');
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'file';
+      input.id = 'ff-backup-input';
+      input.style.position = 'fixed';
+      input.style.left = '-9999px';
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => ffImportText(reader.result, file.name);
+        reader.onerror = () => toast(isAr() ? '\u0645\u0642\u062f\u0631\u0646\u0627\u0634 \u0646\u0642\u0631\u0627 \u0627\u0644\u0645\u0644\u0641' : 'Could not read that file');
+        reader.readAsText(file);
+      });
+      document.body.appendChild(input);
+    }
+    input.click();
+  }
+  function ffImportBackup() {
+    const nativeRead = ffBackupNative('latestBackup', {});
+    if (nativeRead) {
+      toast(isAr() ? '\u0628\u0646\u062f\u0648\u0651\u0631 \u0639\u0644\u0649 \u0622\u062e\u0631 \u0646\u0633\u062e\u0629 \u0641\u064a \u0627\u0644\u062a\u0646\u0632\u064a\u0644\u0627\u062a...' : 'Looking for the newest backup in Downloads...');
+      nativeRead.then(res => {
+        if (res && res.found && res.json) ffImportText(res.json, res.name || '');
+        else ffPickBackupFile();
+      }).catch(() => ffPickBackupFile());
+      return;
+    }
+    ffPickBackupFile();
+  }
+  try {
+    document.addEventListener('click', ev => {
+      const hit = ev.target && ev.target.closest ? ev.target.closest('[data-action="ff-import"]') : null;
+      if (!hit) return;
+      ev.preventDefault();
+      ffImportBackup();
+    }, true);
+  } catch (e) {}'''
+
+
+def patch_app_js(path):
+    src = io.open(path, encoding='utf-8').read()
+    if 'ff-backup-native' in src:
+        print('app.js already carries the backup bridge')
+        return
+    lines = src.split('\n')
+    idx = None
+    for i, ln in enumerate(lines):
+        if ln.startswith('  function exportData(){'):
+            idx = i
+            break
+    if idx is None:
+        sys.exit('cannot find exportData() in app.js')
+    lines[idx] = EXPORT_JS
+    lines.insert(idx + 1, IMPORT_JS)
+    src = '\n'.join(lines)
+    if src.count(EXPORT_BTN) != 1:
+        sys.exit('export button matched %d times in app.js' % src.count(EXPORT_BTN))
+    src = src.replace(EXPORT_BTN, EXPORT_BTN + IMPORT_BTN)
+    io.open(path, 'w', encoding='utf-8').write(src)
+    print('app.js: native backup save + import added,', len(src), 'bytes')
+
+
+patch_app_js(os.path.join(root, 'www', 'app.js'))
