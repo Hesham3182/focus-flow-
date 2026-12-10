@@ -37,6 +37,7 @@ public class AdhanService extends Service {
         }
         String kind = intent != null ? intent.getStringExtra("kind") : "adhan";
         String prayer = intent != null ? intent.getStringExtra("prayer") : "";
+        String sound = intent != null ? intent.getStringExtra("sound") : "";
         try {
             ensureAlertChannel(this);
             startForeground(NOTIF_ID, build(this, prayer == null ? "" : prayer));
@@ -44,15 +45,26 @@ public class AdhanService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        play(kind == null ? "adhan" : kind);
+        play(kind == null ? "adhan" : kind, sound);
         return START_NOT_STICKY;
     }
 
     private void play(String kind) {
+        play(kind, "");
+    }
+
+    private void play(String kind, String soundPath) {
         try {
-            int res = "fajr".equals(kind) ? R.raw.fajr : R.raw.adhan;
             stopPlayer();
-            player = MediaPlayer.create(this, res);
+            if (soundPath != null && !soundPath.isEmpty()) {
+                // his own recording, copied out of the app's storage into a file
+                player = new MediaPlayer();
+                player.setDataSource(soundPath);
+                player.prepare();
+            } else {
+                int res = "fajr".equals(kind) ? R.raw.fajr : "salawat".equals(kind) ? R.raw.salawat : R.raw.adhan;
+                player = MediaPlayer.create(this, res);
+            }
             if (player == null) {
                 stopSelf();
                 return;
@@ -174,11 +186,11 @@ public class AdhanService extends Service {
             if (nm == null) {
                 return;
             }
-            String chId = "fajr".equals(kind) ? "ff-prayer-fajr-v2" : "ff-prayer-v2";
+            String chId = "fajr".equals(kind) ? "ff-prayer-fajr-v2" : "salawat".equals(kind) ? "ff-salawat-alert-v1" : "ff-prayer-v2";
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(chId) == null) {
                 NotificationChannel ch = new NotificationChannel(chId,
-                        "fajr".equals(kind) ? "أذان الفجر" : "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
-                String res = "fajr".equals(kind) ? "fajr" : "adhan";
+                        "fajr".equals(kind) ? "أذان الفجر" : "salawat".equals(kind) ? "الصلاة على النبي" : "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                String res = "fajr".equals(kind) ? "fajr" : "salawat".equals(kind) ? "salawat" : "adhan";
                 ch.setSound(Uri.parse("android.resource://" + ctx.getPackageName() + "/raw/" + res),
                         new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
                 nm.createNotificationChannel(ch);
@@ -190,7 +202,7 @@ public class AdhanService extends Service {
                 b = new Notification.Builder(ctx);
             }
             b.setContentTitle(prayer.isEmpty() ? "حان الآن موعد الصلاة 🕌" : ("حان الآن موعد صلاة " + prayer + " 🕌"));
-            b.setContentText("اللهم صل وسلم على نبينا محمد");
+            b.setContentText("salawat".equals(kind) ? "صلّوا على النبي ﷺ" : "اللهم صل وسلم على نبينا محمد");
             b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
             b.setAutoCancel(true);
             nm.notify(4400, b.build());
