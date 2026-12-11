@@ -191,6 +191,124 @@
     go();
   }
 
+  // ---- notifications on this phone: what is missing, and the one tap that fixes it
+  function pa(method, opts) {
+    try {
+      if (window.Capacitor && typeof window.Capacitor.nativePromise === 'function') {
+        return window.Capacitor.nativePromise('PrayerAlarms', method, opts || {});
+      }
+    } catch (e) {}
+    return Promise.reject(new Error('no native bridge'));
+  }
+  function arText(ms) {
+    if (!ms) return 'لسه';
+    var mins = Math.round((Date.now() - ms) / 60000);
+    if (mins < 60) return 'قبل ' + mins + ' دقيقة';
+    var hours = Math.round(mins / 60);
+    if (hours < 24) return 'قبل ' + hours + ' ساعة';
+    return 'قبل ' + Math.round(hours / 24) + ' يوم';
+  }
+  function clockText(ms) {
+    if (!ms) return '؟';
+    var d = new Date(ms);
+    var h = d.getHours(), m = d.getMinutes();
+    return ((h % 12) || 12) + ':' + pad(m) + ' ' + (h < 12 ? 'صباحًا' : 'مساءً');
+  }
+  var notifState = null;
+  function notifLine(info) {
+    if (!info) return 'بقرأ حالة المنبهات من أندرويد…';
+    return 'منبهات جاهزة: ' + info.armed + ' · الجاي ' + clockText(info.next) +
+      ' · آخر تثبيت ' + arText(info.lastArmed) +
+      ' · البطارية: ' + (info.battery ? 'مفتوحة' : 'مقيّدة') +
+      ' · منبهات دقيقة: ' + (info.exact ? 'مسموحة' : 'مقفولة');
+  }
+  function notifCard() {
+    var panel = document.querySelector('.prayer-panel');
+    if (!panel) return;
+    var card = panel.querySelector('[data-ff-notif]');
+    if (!card) {
+      card = document.createElement('div');
+      card.setAttribute('data-ff-notif', '1');
+      card.style.cssText = 'margin-top:12px;border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px 12px;display:grid;gap:8px;background:rgba(255,255,255,.02)';
+      card.innerHTML = '<span style="font-size:10px;color:var(--muted);line-height:1.7" data-ff-notif-line></span>' +
+        '<button type="button" class="solid-button" style="font-size:10px;min-height:34px" data-ff-notif-fix>خلّي إشعارات الأذان تظبط</button>';
+      var list = panel.querySelector('.prayer-list');
+      if (list && list.parentNode) list.parentNode.insertBefore(card, list.nextSibling);
+      else panel.appendChild(card);
+      var btn = card.querySelector('[data-ff-notif-fix]');
+      if (btn) btn.addEventListener('click', function () { void fixFlow(btn); });
+    }
+    var line = card.querySelector('[data-ff-notif-line]');
+    if (line) line.textContent = notifLine(notifState);
+  }
+  function refreshNotif() {
+    if (!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function')) return;
+    pa('deviceInfo', {}).then(function (info) {
+      if (!info) return;
+      notifState = {
+        armed: info.armed || 0,
+        stored: info.stored || 0,
+        exact: !!info.exact,
+        battery: !!info.battery,
+        lastArmed: Number(info.lastArmed) || 0,
+        next: 0,
+        maker: String(info.manufacturer || '')
+      };
+      pa('alarmState', {}).then(function (a) {
+        if (a && notifState) { notifState.next = Number(a.next) || 0; notifState.armed = Number(a.armed) || notifState.armed; notifCard(); }
+      }).catch(function () { notifCard(); });
+      notifCard();
+    }).catch(function () {});
+  }
+  function say(message) {
+    var el = document.getElementById('ff-say');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ff-say';
+      el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b241f;color:#e5ebe3;border:1px solid rgba(223,184,91,.5);border-radius:12px;padding:10px 14px;font-size:11px;z-index:9999;max-width:88vw;text-align:center;line-height:1.6';
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.style.display = 'block';
+    clearTimeout(say.timer);
+    say.timer = setTimeout(function () { el.style.display = 'none'; }, 6000);
+  }
+  function fixFlow(btn) {
+    if (btn) { btn.disabled = true; }
+    var done = function () { if (btn) { btn.disabled = false; } refreshNotif(); };
+    pa('deviceInfo', {}).then(function (info) {
+      if (!info.exact) {
+        return pa('requestExact', {}).then(function () {
+          say('دوس "السماح" في الرسالة اللي فتحت، عشان المنبهات تشتغل في معادها بالظبط');
+        });
+      }
+      if (!info.battery) {
+        return pa('requestBatteryExemption', {}).then(function () {
+          say('دوس "السماح" عشان أندرويد يبطل يقيّد التطبيق ويوقف الأذان');
+        });
+      }
+      return pa('rearmNow', {}).then(function () {
+        return pa('openOemSettings', {}).then(function (r) {
+          var maker = String((r && r.manufacturer) || info.manufacturer || '').toLowerCase();
+          if (maker.indexOf('xiaomi') >= 0 || maker.indexOf('redmi') >= 0 || maker.indexOf('poco') >= 0) {
+            say('فعّل "بدء تلقائي" لفوكس فلو، وخلّي توفير البطارية على "بلا قيود"');
+          } else if (maker.indexOf('huawei') >= 0 || maker.indexOf('honor') >= 0) {
+            say('اختار "إدارة يدوية" وفعّل "تشغيل تلقائي" و"تشغيل في الخلفية"');
+          } else if (maker.indexOf('oppo') >= 0 || maker.indexOf('realme') >= 0 || maker.indexOf('oneplus') >= 0) {
+            say('فعّل "البدء التلقائي" وخلّي التطبيق مسموح في الخلفية');
+          } else if (maker.indexOf('infinix') >= 0 || maker.indexOf('tecno') >= 0 || maker.indexOf('itel') >= 0) {
+            say('فعّل "البدء التلقائي" لفوكس فلو من شاشة الهاتف');
+          } else {
+            say('خلّي البطارية "غير مقيّدة" للتطبيق، وده اللي بيخلي الأذان يوصل في معاده');
+          }
+        });
+      });
+    }).then(done).catch(function (e) {
+      say('مش عارف أفتح الإعداد من هنا: ' + String((e && e.message) || e).slice(0, 60));
+      done();
+    });
+  }
+
   // ---- ask aladhan for the phone's own wall clock
   try {
     var originalFetch = window.fetch;
@@ -221,9 +339,10 @@
   function start() {
     decorate();
     showPlace();
+    refreshNotif();
     nudge(true);
     setInterval(tick, 1000);
-    setInterval(function () { decorate(); showPlace(); }, 5000);
+    setInterval(function () { decorate(); showPlace(); refreshNotif(); }, 5000);
     try {
       var target = document.getElementById('app') || document.body;
       var pending = null;
