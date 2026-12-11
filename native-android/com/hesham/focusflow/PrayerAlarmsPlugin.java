@@ -2,6 +2,7 @@ package com.hesham.focusflow;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -101,6 +102,161 @@ public class PrayerAlarmsPlugin extends Plugin {
         }
     }
 
+    static boolean batteryExempt(Context ctx) {
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+                return pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+            }
+        } catch (Exception ignored) {
+        }
+        return true;
+    }
+
+    /**
+     * Ask for the exact-alarm permission instead of only reporting it. Without
+     * it every alarm is inexact and the system is free to hold it back for
+     * minutes, which is what makes a prayer "sometimes" not ring.
+     */
+    @PluginMethod
+    public void requestExact(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean allowed = canExact(getContext());
+        if (!allowed && Build.VERSION.SDK_INT >= 31) {
+            try {
+                Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + getContext().getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+            } catch (Exception e) {
+                try {
+                    Intent i2 = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                    i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(i2);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        r.put("allowed", allowed);
+        r.put("sdk", Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }
+
+    /** Everything the page needs to tell him which single setting is missing. */
+    @PluginMethod
+    public void deviceInfo(PluginCall call) {
+        JSObject r = new JSObject();
+        Context ctx = getContext();
+        r.put("manufacturer", String.valueOf(Build.MANUFACTURER));
+        r.put("brand", String.valueOf(Build.BRAND));
+        r.put("model", String.valueOf(Build.MODEL));
+        r.put("sdk", Build.VERSION.SDK_INT);
+        r.put("exact", canExact(ctx));
+        r.put("battery", batteryExempt(ctx));
+        r.put("armed", countArmed(ctx, load(ctx)));
+        r.put("stored", load(ctx).length());
+        r.put("lastArmed", prefs(ctx).getLong("lastArmed", 0L));
+        r.put("now", System.currentTimeMillis());
+        call.resolve(r);
+    }
+
+    /**
+     * The vendor screen that decides whether a killed app is allowed to come
+     * back. Xiaomi, Huawei, Oppo, vivo, Samsung and Transsion phones each hide
+     * it somewhere different, and without it the alarm set is dropped silently.
+     */
+    @PluginMethod
+    public void openOemSettings(PluginCall call) {
+        String m = String.valueOf(Build.MANUFACTURER).toLowerCase();
+        String[][] map = {
+            {"xiaomi", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"redmi", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"poco", "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"huawei", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"honor", "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"oppo", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"realme", "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"oneplus", "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+            {"vivo", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"iqoo", "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"samsung", "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+            {"infinix", "com.transsion.phonemaster", "com.transsion.phonemaster.ui.autostart.AutoStartActivity"},
+            {"tecno", "com.transsion.phonemaster", "com.transsion.phonemaster.ui.autostart.AutoStartActivity"},
+            {"itel", "com.transsion.phonemaster", "com.transsion.phonemaster.ui.autostart.AutoStartActivity"}
+        };
+        boolean opened = false;
+        for (int i = 0; i < map.length; i++) {
+            if (m.contains(map[i][0])) {
+                try {
+                    Intent i2 = new Intent();
+                    i2.setComponent(new ComponentName(map[i][1], map[i][2]));
+                    i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(i2);
+                    opened = true;
+                } catch (Exception ignored) {
+                }
+                break;
+            }
+        }
+        if (!opened) {
+            try {
+                Intent i3 = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getContext().getPackageName()));
+                i3.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i3);
+                opened = true;
+            } catch (Exception ignored) {
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", opened);
+        r.put("manufacturer", String.valueOf(Build.MANUFACTURER));
+        call.resolve(r);
+    }
+
+    /** Put the whole stored set back now and say what is armed afterwards. */
+    @PluginMethod
+    public void rearmNow(PluginCall call) {
+        rearm(getContext());
+        JSObject r = new JSObject();
+        r.put("armed", countArmed(getContext(), load(getContext())));
+        r.put("exact", canExact(getContext()));
+        r.put("battery", batteryExempt(getContext()));
+        r.put("lastArmed", prefs(getContext()).getLong("lastArmed", 0L));
+        call.resolve(r);
+    }
+
+    /**
+     * A six-hour heartbeat inside AlarmManager. Even if the phone kills the app
+     * and drops the set, this one alarm wakes the receiver and the whole set is
+     * put back without him opening anything.
+     */
+    static final int WATCHDOG_ID = 2998;
+
+    static void ensureWatchdog(Context ctx) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) {
+                return;
+            }
+            Intent i = new Intent(ctx, AdhanReceiver.class);
+            i.setAction(ACTION);
+            i.putExtra("kind", "watchdog");
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, WATCHDOG_ID, i, flags);
+            long at = System.currentTimeMillis() + 6L * 3600L * 1000L;
+            if (Build.VERSION.SDK_INT >= 23) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, at, pi);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     /**
      * Replace the whole alarm set. Each alarm may carry the local wall clock
      * (y/mo/d/hh/mm) next to the epoch, so a timezone or clock change can put it
@@ -129,6 +285,8 @@ public class PrayerAlarmsPlugin extends Plugin {
                 }
             }
             save(getContext(), keep);
+            prefs(getContext()).edit().putLong("lastArmed", System.currentTimeMillis()).apply();
+            ensureWatchdog(getContext());
             JSObject r = new JSObject();
             r.put("scheduled", keep.length());
             r.put("armed", countArmed(getContext(), keep));
@@ -422,6 +580,11 @@ public class PrayerAlarmsPlugin extends Plugin {
      */
     static void rearm(Context ctx) {
         JSONArray keep = load(ctx);
+        try {
+            prefs(ctx).edit().putLong("lastArmed", System.currentTimeMillis()).apply();
+        } catch (Exception ignored) {
+        }
+        ensureWatchdog(ctx);
         long now = System.currentTimeMillis();
         for (int i = 0; i < keep.length(); i++) {
             try {
