@@ -27,6 +27,15 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (prayer == null) {
             prayer = "";
         }
+        // the heartbeat: put the whole set back and re-arm the heartbeat
+        if ("watchdog".equals(kind)) {
+            try {
+                PrayerAlarmsPlugin.rearm(context);
+            } catch (Exception ignored) {
+            }
+            PrayerAlarmsPlugin.ensureWatchdog(context);
+            return;
+        }
         PowerManager.WakeLock wl = null;
         try {
             PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
