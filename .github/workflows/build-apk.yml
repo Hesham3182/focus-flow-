@@ -321,3 +321,18 @@ jobs:
             gh release create "$TAG" "$ASSET"               --title "FOCUS FLOW ${FF_VERSION_NAME}"               --notes "versionCode ${FF_VERSION_CODE}, commit ${GITHUB_SHA}"               --latest
           fi
           echo "download: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+
+      - name: Keep one fixed download link pointing at the newest APK
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          ASSET=focus-flow.apk
+          cp "$APK" "$ASSET"
+          if ! gh release view apk-latest >/dev/null 2>&1; then
+            gh release create apk-latest --title "FOCUS FLOW - latest" --notes "This link always serves the newest build." || true
+          fi
+          gh release upload apk-latest "$ASSET" --clobber
+          echo "stable download: https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-latest/${ASSET}"
