@@ -381,7 +381,7 @@
   var SITE_LINK = 'https://hesham3182.github.io/focus-flow-/';
   // his pages, in one place: add a line here and the block and Emo both follow.
   var SOCIALS = [
-    { key: 'youtube', label: 'يوتيوب', labelEn: 'YouTube', url: 'https://www.youtube.com/@Hesham_Mohamed-0' }
+    { key: 'links', label: 'تابعنا على صفحاتي', labelEn: 'Follow me', url: 'https://tr.ee/e_0FDTRmds' }
   ];
   function shareLink(kind, e) {
     if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} }
