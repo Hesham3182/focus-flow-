@@ -381,7 +381,9 @@
   var SITE_LINK = 'https://hesham3182.github.io/focus-flow-/';
   // his pages, in one place: add a line here and the block and Emo both follow.
   var SOCIALS = [
-    { key: 'links', label: 'تابعنا على صفحاتي', labelEn: 'Follow me', url: 'https://tr.ee/e_0FDTRmds' }
+    { key: 'links', label: 'تابعنا على صفحاتي', labelEn: 'Follow me', url: 'https://tr.ee/e_0FDTRmds', main: true },
+    { key: 'tiktok', label: 'تيك توك', labelEn: 'TikTok', url: 'https://www.tiktok.com/@0hesham_mohamed' },
+    { key: 'youtube', label: 'يوتيوب', labelEn: 'YouTube', url: 'https://www.youtube.com/@Hesham_Mohamed-0' }
   ];
   function shareLink(kind, e) {
     if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} }
@@ -422,7 +424,8 @@
       card.setAttribute('data-ff-follow', '1');
       var rows = '';
       for (var i = 0; i < SOCIALS.length; i++) {
-        rows += '<a class="solid-button" style="text-decoration:none;display:block;text-align:center" target="_blank" rel="noopener" href="' +
+        rows += '<a class="' + (SOCIALS[i].main ? 'solid-button' : 'secondary-control') +
+          '" style="text-decoration:none;display:block;text-align:center;min-height:38px;line-height:38px" target="_blank" rel="noopener" href="' +
           SOCIALS[i].url + '">' + (ar ? SOCIALS[i].label : SOCIALS[i].labelEn) + '</a>';
       }
       card.innerHTML = '<div class="settings-heading"><span>' + (ar ? 'تابعنا' : 'Follow us') + '</span></div>' +
