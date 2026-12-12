@@ -338,10 +338,29 @@
   style.textContent = '.ff-prayer-count{display:block;color:var(--gold,#dfb85b);font-size:8.5px;line-height:1.45;letter-spacing:.2px;font-variant-numeric:tabular-nums;white-space:nowrap}@media (max-width:620px){.ff-prayer-count{margin-inline-start:auto;font-size:8px;text-align:end}}';
   (document.head || document.documentElement).appendChild(style);
 
+  // ---- one-time notice after the origin change: the WebView's own storage starts
+  // empty at the new address, so say it before he thinks his data is gone.
+  function originNotice() {
+    var FLAG = 'ff-origin-notice-v1';
+    try { if (localStorage.getItem(FLAG)) return; } catch (e) { return; }
+    if (!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function')) return;
+    try { localStorage.setItem(FLAG, '1'); } catch (e) {}
+    var bar = document.createElement('div');
+    bar.setAttribute('data-ff-origin-notice', '1');
+    bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:9998;background:#1b241f;color:#e5ebe3;border:1px solid rgba(223,184,91,.55);border-radius:14px;padding:12px 14px;font-size:11px;line-height:1.8;text-align:center';
+    bar.innerHTML = '<div>لو كنت مسجّل قبل كده، سجّل دخول بنفس الإيميل وهترجع كل بياناتك زي ما هي.</div>' +
+      '<button type="button" style="margin-top:8px;background:transparent;border:1px solid rgba(255,255,255,.25);color:#e5ebe3;border-radius:10px;padding:6px 14px;font-size:11px">تمام</button>';
+    var btn = bar.querySelector('button');
+    if (btn) btn.addEventListener('click', function () { bar.remove(); });
+    document.body.appendChild(bar);
+    setTimeout(function () { try { bar.remove(); } catch (e) {} }, 20000);
+  }
+
   function start() {
     decorate();
     showPlace();
     refreshNotif();
+    originNotice();
     nudge(true);
     setInterval(tick, 1000);
     setInterval(function () { decorate(); showPlace(); refreshNotif(); }, 5000);
