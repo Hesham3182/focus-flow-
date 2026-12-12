@@ -463,6 +463,25 @@
   var ffAdminState = null;
   var ffHarvestView = '';
   var ffNotifSel = ['[data-fx-card="settings:sound"]', '[data-fx-card="settings:alerts"]', '.push-card'];
+  // anything that tests or diagnoses a sound or a notification belongs to the admin
+  // area only, so a normal user's notifications page holds settings and nothing else
+  var ffTestSel = ['[data-action="push-test"]', '[data-action="prayer-approach-test"]', '[data-action="adhan-preview"]', '[data-action="salawat-preview"]', '[data-action="nf-sound-test"]'];
+  function ffApplyTests() {
+    var group = document.querySelector('[data-ff-admin-tests]');
+    var isAdmin = ffAdminState === true;
+    var found = [];
+    for (var i = 0; i < ffTestSel.length; i++) {
+      var n = ffHolder ? ffHolder.querySelector(ffTestSel[i]) : null;
+      if (n) found.push(n);
+    }
+    if (!found.length) return;
+    if (isAdmin && group) {
+      while (group.firstChild) group.removeChild(group.firstChild);
+      for (var k = 0; k < found.length; k++) { found[k].style.display = ''; group.appendChild(found[k]); }
+    } else {
+      for (var m = 0; m < found.length; m++) { found[m].style.display = 'none'; }
+    }
+  }
   function ffEnsureHolder() {
     if (ffHolder && document.body.contains(ffHolder)) return ffHolder;
     ffHolder = document.querySelector('[data-ff-notif-holder]');
@@ -489,6 +508,7 @@
         holder.appendChild(fresh);
       }
     }
+    ffApplyTests();
   }
   function ffCurrentView() {
     var b = document.querySelector('.nav-button.active');
@@ -533,14 +553,18 @@
     wrap.style.cssText = 'display:grid;gap:8px;padding:12px;border:1px solid var(--line,#242b38);border-radius:14px;background:rgba(255,255,255,.02)';
     var note = document.createElement('div');
     note.style.cssText = 'font-size:10.5px;color:var(--muted,#8b94a6)';
-    note.textContent = ar ? 'للأدمن فقط' : 'Admin only';
+    note.textContent = ar ? 'للأدمن فقط: التجربة والتشخيص' : 'Admin only: tests and diagnostics';
+    var tests = document.createElement('div');
+    tests.setAttribute('data-ff-admin-tests', '1');
+    tests.style.cssText = 'display:grid;gap:8px';
+    wrap.appendChild(note);
+    wrap.appendChild(tests);
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'secondary-control';
     btn.style.cssText = 'min-height:40px;border-radius:12px;font-weight:700';
     btn.textContent = ar ? 'إشعارات الأدمن (إرسال للمستخدمين)' : 'Admin notifications (send to users)';
     btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ffOpenAdminNotif(); });
-    wrap.appendChild(note);
     wrap.appendChild(btn);
     return wrap;
   }
@@ -583,7 +607,7 @@
     var holder = ffEnsureHolder();
     holder.style.display = 'grid';
     bodyEl.appendChild(holder);
-    if (ffIsAdmin()) bodyEl.appendChild(ffAdminBlock(ar));
+    if (ffIsAdmin()) { bodyEl.appendChild(ffAdminBlock(ar)); ffApplyTests(); }
     back.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
