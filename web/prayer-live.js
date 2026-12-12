@@ -489,7 +489,7 @@
       ffHolder = document.createElement('div');
       ffHolder.setAttribute('data-ff-notif-holder', '1');
       ffHolder.style.cssText = 'display:none;gap:12px;grid-auto-rows:min-content';
-      document.body.appendChild(ffHolder);
+      ffAppRoot().appendChild(ffHolder);
     }
     return ffHolder;
   }
@@ -510,6 +510,7 @@
     }
     ffApplyTests();
   }
+  function ffAppRoot() { return document.getElementById('app') || document.body; }
   function ffCurrentView() {
     var b = document.querySelector('.nav-button.active');
     return b ? (b.getAttribute('data-view') || '') : '';
@@ -573,7 +574,7 @@
     ffPageEl = null;
     var holder = ffEnsureHolder();
     holder.style.display = 'none';
-    if (document.body.contains(holder)) document.body.appendChild(holder);
+    if (!ffAppRoot().contains(holder)) ffAppRoot().appendChild(holder);
     if (ffHarvestView) { var back = ffHarvestView; ffHarvestView = ''; setTimeout(function () { ffGoView(back); }, 30); }
   }
   function ffOpenNotifPage() {
@@ -602,7 +603,7 @@
     bodyEl.style.cssText = 'flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 44px;display:grid;gap:12px;align-content:start';
     page.appendChild(head);
     page.appendChild(bodyEl);
-    document.body.appendChild(page);
+    ffAppRoot().appendChild(page);
     ffPageEl = page;
     var holder = ffEnsureHolder();
     holder.style.display = 'grid';
