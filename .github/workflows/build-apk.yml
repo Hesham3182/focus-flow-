@@ -77,11 +77,10 @@ jobs:
               curl -fsSL --retry 3 "$BASE/$f" -o "www/$f" || { echo "missing: $f"; rm -f "www/$f"; }
             fi
           done
-          # The app asks for ./notify.mp3 as the in-app chime; it was never in the repo,
-          # so it is cut from the salawat recording here.
-          if [ ! -s www/notify.mp3 ]; then
-            ffmpeg -v error -y -i www/salawat.mp3 -t 1.6 -af "afade=t=out:st=1.1:d=0.5" -codec:a libmp3lame -q:a 6 www/notify.mp3
-          fi
+          # The app asks for ./notify.mp3 but it was never in the repo, and the
+          # runner has no ffmpeg. The chime is the first ~1.6s of the salawat
+          # recording, cut on a byte count; decoders stop at the last whole frame.
+          if [ ! -s www/notify.mp3 ]; then head -c 12000 www/salawat.mp3 > www/notify.mp3; fi
           # These three are compiled into the APK (R.raw.*), so a missing one has to
           # stop the build here instead of surfacing as a Java error later.
           for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3; do
