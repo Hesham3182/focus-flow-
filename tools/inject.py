@@ -27,13 +27,7 @@ p = os.path.join(www, 'index.html')
 html = io.open(p, encoding='utf-8').read()
 if 'ff-native-inline' in html:
     sys.exit('index.html already injected')
-# App Check inside the APK: the reCAPTCHA check is tied to hesham3182.github.io,
-# and the shell's origin is https://localhost, so every AI call was refused before
-# it left the phone. A registered debug token replaces that check. APK only.
-appcheck = ('<!-- ff-appcheck-debug -->\n<script>\n'
-            'try { self.FIREBASE_APPCHECK_DEBUG_TOKEN = "586a1b7c-a2d0-4d72-8399-aabed91a28ae"; } catch (e) {}\n'
-            '</script>\n')
-block = ('<!-- ff-native-inline -->\n' + guard + appcheck + '<script>\n' + native + '\n</script>\n')
+block = ('<!-- ff-native-inline -->\n' + guard + '<script>\n' + native + '\n</script>\n')
 if '</head>' in html:
     i = html.index('</head>')
     html = html[:i] + block + html[i:]
@@ -58,6 +52,18 @@ print('inlined native bridge; www has', len(os.listdir(www)), 'files; html', len
 # already granted them. Only the copy that goes into the APK is patched; the
 # site keeps web push and its files must not change.
 APP_PATCHES = [
+    (
+        "    return { code: code || 'unknown', msg: msg.replace(/\\s+/g, ' ').slice(0, 240), kind, extra: extra.replace(/\\s+/g, ' ').slice(0, 200) };",
+        "    try { window.__imoLastErr = { kind: kind, code: code || 'unknown', msg: msg.replace(/\\s+/g, ' ').slice(0, 160) }; } catch (err) {}\n    return { code: code || 'unknown', msg: msg.replace(/\\s+/g, ' ').slice(0, 240), kind, extra: extra.replace(/\\s+/g, ' ').slice(0, 200) };",
+    ),
+    (
+        "    if (kind === 'capacity') return t('askErrBusy');",
+        "    if (kind === 'capacity') return t('askErrBusy') + ((window.__imoLastErr && window.__imoLastErr.code) ? ' · ' + window.__imoLastErr.code : '');",
+    ),
+    (
+        "    if (kind === 'model') return t('askErrModel');\n    return '';",
+        "    if (kind === 'model') return t('askErrModel');\n    var ffd = '';\n    try { var li = window.__imoLastErr; if (li) ffd = ' · ' + li.kind + (li.code ? ' ' + li.code : ''); } catch (err) {}\n    return (isAr() ? 'تعذر الرد' : 'Failed') + ffd;",
+    ),
     (
         "const AI_LIMIT_DEFAULT = 500,",
         "const AI_LIMIT_DEFAULT = 120,",
