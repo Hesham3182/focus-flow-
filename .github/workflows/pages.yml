@@ -34,12 +34,10 @@ jobs:
             if [ -f "$f" ]; then cp "$f" dist/; fi
           done
           cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
-          # The notification chime was referenced by the app but never existed in the
-          # repo. It is cut from the salawat recording here so both the site and the
-          # APK get a real file instead of a 404.
-          if [ ! -s dist/notify.mp3 ]; then
-            ffmpeg -v error -y -i dist/salawat.mp3 -t 1.6 -af "afade=t=out:st=1.1:d=0.5" -codec:a libmp3lame -q:a 6 dist/notify.mp3
-          fi
+          # The app asks for ./notify.mp3 but it was never in the repo, and the
+          # runner has no ffmpeg. The chime is the first ~1.6s of the salawat
+          # recording, cut on a byte count; decoders stop at the last whole frame.
+          if [ ! -s dist/notify.mp3 ]; then head -c 12000 dist/salawat.mp3 > dist/notify.mp3; fi
           touch dist/.nojekyll
           echo "--- files: $(ls dist | wc -l)"
           for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js; do
