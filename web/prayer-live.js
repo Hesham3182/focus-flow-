@@ -317,15 +317,24 @@
     if (typeof originalFetch === 'function') {
       window.fetch = function (input, init) {
         try {
-          // Emo should be able to say who made the app, as a plain fact and
-          // nothing more: no company, no team, no talk about the model.
+          // Emo answers who made the app, and points at his pages when asked,
+          // as plain facts: no company, no team, nothing about the model.
           var body = init && init.body;
           var url0 = typeof input === 'string' ? input : (input && input.url) || '';
-          if (typeof body === 'string' && url0.indexOf('generativelanguage') >= 0 && body.indexOf('\u0627\u0646\u062a \u0625\u064a\u0645\u0648') >= 0 && body.indexOf('\u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f') < 0) {
-            init.body = body.replace(
-              '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628.',
-              '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628. \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u062f\u0647 \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f. \u0644\u0648 \u062d\u062f \u0633\u0623\u0644 \u0645\u064a\u0646 \u0639\u0645\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u0648 \u0645\u064a\u0646 \u0639\u0645\u0644\u0643\u060c \u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u0644\u064a \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f\u060c \u0628\u0647\u062f\u0648\u0621 \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0628\u0627\u0644\u063a\u0629\u060c \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u062e\u062a\u0631\u0639 \u062a\u0641\u0627\u0635\u064a\u0644: \u0645\u0641\u064a\u0634 \u0634\u0631\u0643\u0629 \u0648\u0644\u0627 \u0641\u0631\u064a\u0642\u060c \u0648\u0645\u062a\u0642\u0648\u0644\u0634 \u0623\u064a \u062d\u0627\u062c\u0629 \u0639\u0646 \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0627\u0644\u0644\u064a \u0634\u063a\u0627\u0644 \u0648\u0631\u0627 \u0625\u064a\u0645\u0648.'
-            );
+          if (typeof body === 'string' && url0.indexOf('generativelanguage') >= 0 && body.indexOf('\u0627\u0646\u062a \u0625\u064a\u0645\u0648') >= 0) {
+            var extra = '';
+            if (body.indexOf('\u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f') < 0) {
+              extra += ' \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u062f\u0647 \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f. \u0644\u0648 \u062d\u062f \u0633\u0623\u0644 \u0645\u064a\u0646 \u0639\u0645\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u0648 \u0645\u064a\u0646 \u0639\u0645\u0644\u0643\u060c \u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u0644\u064a \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f\u060c \u0628\u0647\u062f\u0648\u0621 \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0628\u0627\u0644\u063a\u0629\u060c \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u062e\u062a\u0631\u0639 \u062a\u0641\u0627\u0635\u064a\u0644: \u0645\u0641\u064a\u0634 \u0634\u0631\u0643\u0629 \u0648\u0644\u0627 \u0641\u0631\u064a\u0642\u060c \u0648\u0645\u062a\u0642\u0648\u0644\u0634 \u0623\u064a \u062d\u0627\u062c\u0629 \u0639\u0646 \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0627\u0644\u0644\u064a \u0634\u063a\u0627\u0644 \u0648\u0631\u0627 \u0625\u064a\u0645\u0648.';
+            }
+            if (SOCIALS.length && body.indexOf(SOCIALS[0].url) < 0) {
+              extra += ' \u0644\u0648 \u062d\u062f \u0633\u0623\u0644 \u0639\u0646 \u0635\u0641\u062d\u0627\u062a \u0647\u0634\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0633\u0648\u0634\u064a\u0627\u0644 \u0645\u064a\u062f\u064a\u0627\u060c \u0627\u0628\u0639\u062a\u0647\u0627\u0644\u0647 \u0628\u0647\u062f\u0648\u0621: ' + socialLine(isArabic()) + '. \u0645\u062a\u0636\u064a\u0641\u0634 \u0635\u0641\u062d\u0627\u062a \u062a\u0627\u0646\u064a\u0629 \u0648\u0645\u062a\u062e\u062a\u0631\u0639\u0634 \u0644\u064a\u0646\u0643\u0627\u062a.';
+            }
+            if (extra) {
+              init.body = body.replace(
+                '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628.',
+                '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628.' + extra
+              );
+            }
           }
           var url = typeof input === 'string' ? input : (input && input.url) || '';
           if (url.indexOf('api.aladhan.com') >= 0 && url.indexOf('timezonestring=') < 0) {
@@ -370,6 +379,10 @@
   // A fixed release tag keeps one download link valid across every build.
   var APK_LINK = 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk';
   var SITE_LINK = 'https://hesham3182.github.io/focus-flow-/';
+  // his pages, in one place: add a line here and the block and Emo both follow.
+  var SOCIALS = [
+    { key: 'youtube', label: 'يوتيوب', labelEn: 'YouTube', url: 'https://www.youtube.com/@Hesham_Mohamed-0' }
+  ];
   function shareLink(kind, e) {
     if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} }
     var ar = isArabic(), site = kind === 'site';
@@ -388,6 +401,33 @@
       say(ar ? 'اتنسخ اللينك، ابعته لأي حد' : 'Link copied');
     } catch (err) {
       say(url);
+    }
+  }
+  function socialLine(ar) {
+    var parts = [];
+    for (var i = 0; i < SOCIALS.length; i++) {
+      parts.push((ar ? SOCIALS[i].label : SOCIALS[i].labelEn) + ': ' + SOCIALS[i].url);
+    }
+    return parts.join(' · ');
+  }
+  function followBlock() {
+    var share = document.querySelector('.share-card');
+    if (!share || !share.parentNode) return;
+    var card = share.parentNode.querySelector('[data-ff-follow]');
+    if (!card) {
+      if (!SOCIALS.length) return;
+      var ar = isArabic();
+      card = document.createElement('section');
+      card.className = 'panel settings-card';
+      card.setAttribute('data-ff-follow', '1');
+      var rows = '';
+      for (var i = 0; i < SOCIALS.length; i++) {
+        rows += '<a class="solid-button" style="text-decoration:none;display:block;text-align:center" target="_blank" rel="noopener" href="' +
+          SOCIALS[i].url + '">' + (ar ? SOCIALS[i].label : SOCIALS[i].labelEn) + '</a>';
+      }
+      card.innerHTML = '<div class="settings-heading"><span>' + (ar ? 'تابعنا' : 'Follow us') + '</span></div>' +
+        '<div data-ff-follow-list style="display:grid;gap:8px;margin-top:8px">' + rows + '</div>';
+      share.parentNode.insertBefore(card, share.nextSibling);
     }
   }
   function sharePanel() {
@@ -417,10 +457,11 @@
     showPlace();
     refreshNotif();
     sharePanel();
+    followBlock();
     originNotice();
     nudge(true);
     setInterval(tick, 1000);
-    setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); }, 5000);
+    setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); followBlock(); }, 5000);
     try {
       var target = document.getElementById('app') || document.body;
       var pending = null;
