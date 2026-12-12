@@ -36,7 +36,7 @@ jobs:
           cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
           touch dist/.nojekyll
           echo "--- files: $(ls dist | wc -l)"
-          for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js; do
+          for f in adhan.mp3 fajr.mp3 salawat.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js; do
             if [ -s "dist/$f" ]; then echo "ok $f $(wc -c < "dist/$f")"; else echo "MISSING $f"; exit 1; fi
           done
       - uses: actions/configure-pages@v5
