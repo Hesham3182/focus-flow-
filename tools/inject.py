@@ -27,7 +27,25 @@ p = os.path.join(www, 'index.html')
 html = io.open(p, encoding='utf-8').read()
 if 'ff-native-inline' in html:
     sys.exit('index.html already injected')
-block = ('<!-- ff-native-inline -->\n' + guard + '<script>\n' + native + '\n</script>\n')
+# The shipped default look comes from the design studio (his own settings). It is
+# written once, only when the device has no saved state, so anyone who already
+# picked a theme keeps it.
+seed = '''<script>
+(function () {
+  try {
+    var key = 'focus-flow-data-v1';
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, JSON.stringify({
+      settings: {
+        theme: { accent: '#ffffff', accent2: '#696969', bg: '#0a0a0a', panel: '#141414', radius: 27 },
+        fontScale: 100
+      }
+    }));
+  } catch (e) {}
+})();
+</script>
+'''
+block = ('<!-- ff-native-inline -->\n' + guard + seed + '<script>\n' + native + '\n</script>\n')
 if '</head>' in html:
     i = html.index('</head>')
     html = html[:i] + block + html[i:]
