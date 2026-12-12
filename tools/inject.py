@@ -83,6 +83,15 @@ APP_PATCHES = [
         "    if (kind === 'model') return t('askErrModel');\n    var ffd = '';\n    try { var li = window.__imoLastErr; if (li) ffd = ' · ' + li.kind + (li.code ? ' ' + li.code : ''); } catch (err) {}\n    return (isAr() ? 'تعذر الرد' : 'Failed') + ffd;",
     ),
     (
+        # The APK's WebView cannot complete the reCAPTCHA attestation, so the App Check
+        # token exchange answers 403 "App attestation failed." and the AI SDK gives up
+        # before the generation request is ever sent. The site keeps App Check; inside
+        # the app no token is requested at all, and the AI endpoint accepts the call
+        # (verified: a request with no App Check token returns 200).
+        "        acSdk.initializeAppCheck(app, {",
+        "        if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) acSdk.initializeAppCheck(app, {",
+    ),
+    (
         "const AI_LIMIT_DEFAULT = 500,",
         "const AI_LIMIT_DEFAULT = 120,",
     ),
