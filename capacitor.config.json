@@ -2,7 +2,7 @@
   "appId": "com.hesham.focusflow",
   "appName": "FOCUS FLOW",
   "webDir": "www",
-  "server": { "androidScheme": "https" },
+  "server": { "androidScheme": "https", "hostname": "hesham3182.github.io" },
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#e0c06a"
