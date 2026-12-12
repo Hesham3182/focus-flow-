@@ -356,6 +356,34 @@
     setTimeout(function () { try { bar.remove(); } catch (e) {} }, 20000);
   }
 
+  // ---- the share button hands out the app download, not the page address.
+  // A fixed release tag keeps one link valid across every build.
+  var APK_LINK = 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk';
+  function shareApk(e) {
+    if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} }
+    var ar = isArabic();
+    var text = ar ? 'FOCUS FLOW، تطبيق التركيز بتاعي. نزّله من هنا:' : 'FOCUS FLOW, my focus app. Download it here:';
+    try {
+      if (navigator.share) {
+        navigator.share({ title: 'FOCUS FLOW', text: text, url: APK_LINK }).catch(function () {});
+        return;
+      }
+    } catch (err) {}
+    try {
+      navigator.clipboard.writeText(APK_LINK);
+      say(ar ? 'اتنسخ لينك التنزيل، ابعته لأي حد' : 'Download link copied');
+    } catch (err) {
+      say(APK_LINK);
+    }
+  }
+  try {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var btn = t && t.closest ? t.closest('[data-action="share-app"]') : null;
+      if (btn) shareApk(e);
+    }, true);
+  } catch (e) {}
+
   function start() {
     decorate();
     showPlace();
