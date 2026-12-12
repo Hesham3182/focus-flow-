@@ -317,6 +317,16 @@
     if (typeof originalFetch === 'function') {
       window.fetch = function (input, init) {
         try {
+          // Emo should be able to say who made the app, as a plain fact and
+          // nothing more: no company, no team, no talk about the model.
+          var body = init && init.body;
+          var url0 = typeof input === 'string' ? input : (input && input.url) || '';
+          if (typeof body === 'string' && url0.indexOf('generativelanguage') >= 0 && body.indexOf('\u0627\u0646\u062a \u0625\u064a\u0645\u0648') >= 0 && body.indexOf('\u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f') < 0) {
+            init.body = body.replace(
+              '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628.',
+              '\u0645\u0645\u0646\u0648\u0639 \u062a\u0637\u0644\u0628 \u0623\u0648 \u062a\u0643\u0631\u0631 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628. \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u062f\u0647 \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f. \u0644\u0648 \u062d\u062f \u0633\u0623\u0644 \u0645\u064a\u0646 \u0639\u0645\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u0648 \u0645\u064a\u0646 \u0639\u0645\u0644\u0643\u060c \u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u0644\u064a \u0639\u0645\u0644\u0647 \u0647\u0634\u0627\u0645 \u0645\u062d\u0645\u062f\u060c \u0628\u0647\u062f\u0648\u0621 \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0628\u0627\u0644\u063a\u0629\u060c \u0648\u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u062e\u062a\u0631\u0639 \u062a\u0641\u0627\u0635\u064a\u0644: \u0645\u0641\u064a\u0634 \u0634\u0631\u0643\u0629 \u0648\u0644\u0627 \u0641\u0631\u064a\u0642\u060c \u0648\u0645\u062a\u0642\u0648\u0644\u0634 \u0623\u064a \u062d\u0627\u062c\u0629 \u0639\u0646 \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0627\u0644\u0644\u064a \u0634\u063a\u0627\u0644 \u0648\u0631\u0627 \u0625\u064a\u0645\u0648.'
+            );
+          }
           var url = typeof input === 'string' ? input : (input && input.url) || '';
           if (url.indexOf('api.aladhan.com') >= 0 && url.indexOf('timezonestring=') < 0) {
             var zone = '';
@@ -356,42 +366,61 @@
     setTimeout(function () { try { bar.remove(); } catch (e) {} }, 20000);
   }
 
-  // ---- the share button hands out the app download, not the page address.
-  // A fixed release tag keeps one link valid across every build.
+  // ---- sharing: the app link and the site link, from the app and from the site.
+  // A fixed release tag keeps one download link valid across every build.
   var APK_LINK = 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk';
-  function shareApk(e) {
+  var SITE_LINK = 'https://hesham3182.github.io/focus-flow-/';
+  function shareLink(kind, e) {
     if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} }
-    var ar = isArabic();
-    var text = ar ? 'FOCUS FLOW، تطبيق التركيز بتاعي. نزّله من هنا:' : 'FOCUS FLOW, my focus app. Download it here:';
+    var ar = isArabic(), site = kind === 'site';
+    var url = site ? SITE_LINK : APK_LINK;
+    var text = site
+      ? (ar ? 'FOCUS FLOW، التطبيق على الويب:' : 'FOCUS FLOW on the web:')
+      : (ar ? 'FOCUS FLOW، نزّل التطبيق من هنا:' : 'FOCUS FLOW, download the app here:');
     try {
       if (navigator.share) {
-        navigator.share({ title: 'FOCUS FLOW', text: text, url: APK_LINK }).catch(function () {});
+        navigator.share({ title: 'FOCUS FLOW', text: text, url: url }).catch(function () {});
         return;
       }
     } catch (err) {}
     try {
-      navigator.clipboard.writeText(APK_LINK);
-      say(ar ? 'اتنسخ لينك التنزيل، ابعته لأي حد' : 'Download link copied');
+      navigator.clipboard.writeText(url);
+      say(ar ? 'اتنسخ اللينك، ابعته لأي حد' : 'Link copied');
     } catch (err) {
-      say(APK_LINK);
+      say(url);
     }
   }
-  try {
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      var btn = t && t.closest ? t.closest('[data-action="share-app"]') : null;
-      if (btn) shareApk(e);
-    }, true);
-  } catch (e) {}
+  function sharePanel() {
+    var card = document.querySelector('.share-card');
+    if (!card) return;
+    var native = !!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function');
+    var original = card.querySelector('[data-action="share-app"]');
+    if (original) original.style.display = 'none';
+    if (card.querySelector('[data-ff-share]')) return;
+    var ar = isArabic();
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-ff-share', '1');
+    wrap.style.cssText = 'display:grid;gap:8px;margin-top:10px';
+    wrap.innerHTML =
+      '<button type="button" class="solid-button" data-ff-share-app>' + (ar ? 'شارك التطبيق' : 'Share the app') + '</button>' +
+      '<button type="button" class="solid-button" data-ff-share-site>' + (ar ? 'شارك الموقع' : 'Share the site') + '</button>' +
+      (native ? '' : '<a class="solid-button" style="text-decoration:none" href="' + APK_LINK + '">' + (ar ? 'نزّل التطبيق من هنا' : 'Download the app') + '</a>');
+    card.appendChild(wrap);
+    var a = wrap.querySelector('[data-ff-share-app]');
+    var b = wrap.querySelector('[data-ff-share-site]');
+    if (a) a.addEventListener('click', function (ev) { shareLink('app', ev); });
+    if (b) b.addEventListener('click', function (ev) { shareLink('site', ev); });
+  }
 
   function start() {
     decorate();
     showPlace();
     refreshNotif();
+    sharePanel();
     originNotice();
     nudge(true);
     setInterval(tick, 1000);
-    setInterval(function () { decorate(); showPlace(); refreshNotif(); }, 5000);
+    setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); }, 5000);
     try {
       var target = document.getElementById('app') || document.body;
       var pending = null;
