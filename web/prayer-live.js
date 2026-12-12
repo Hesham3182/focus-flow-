@@ -223,6 +223,8 @@
       ' · منبهات دقيقة: ' + (info.exact ? 'مسموحة' : 'مقفولة');
   }
   function notifCard() {
+    // the notification card only makes sense where the native bridge exists
+    if (!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function')) return;
     var panel = document.querySelector('.prayer-panel');
     if (!panel) return;
     var card = panel.querySelector('[data-ff-notif]');
