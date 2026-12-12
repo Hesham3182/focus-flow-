@@ -27,7 +27,13 @@ p = os.path.join(www, 'index.html')
 html = io.open(p, encoding='utf-8').read()
 if 'ff-native-inline' in html:
     sys.exit('index.html already injected')
-block = ('<!-- ff-native-inline -->\n' + guard + '<script>\n' + native + '\n</script>\n')
+# App Check inside the APK: the reCAPTCHA check is tied to hesham3182.github.io,
+# and the shell's origin is https://localhost, so every AI call was refused before
+# it left the phone. A registered debug token replaces that check. APK only.
+appcheck = ('<!-- ff-appcheck-debug -->\n<script>\n'
+            'try { self.FIREBASE_APPCHECK_DEBUG_TOKEN = "586a1b7c-a2d0-4d72-8399-aabed91a28ae"; } catch (e) {}\n'
+            '</script>\n')
+block = ('<!-- ff-native-inline -->\n' + guard + appcheck + '<script>\n' + native + '\n</script>\n')
 if '</head>' in html:
     i = html.index('</head>')
     html = html[:i] + block + html[i:]
@@ -52,6 +58,10 @@ print('inlined native bridge; www has', len(os.listdir(www)), 'files; html', len
 # already granted them. Only the copy that goes into the APK is patched; the
 # site keeps web push and its files must not change.
 APP_PATCHES = [
+    (
+        "const AI_LIMIT_DEFAULT = 500,",
+        "const AI_LIMIT_DEFAULT = 120,",
+    ),
     (
         '    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = stateText; } catch (e) {}\n',
         '    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = stateText; } catch (e) {}\n    // The shade card sat there saying "not playing" with no title, because the app\n    // only ever set playbackState. Name what is playing and let play/pause from the\n    // shade drive the same toggle the page uses.\n    try {\n      var ms = navigator.mediaSession;\n      if (!ms) return;\n      if (stateText === \'playing\') {\n        var nm = \'\';\n        try {\n          var el = document.querySelector(\'.amb-now-title, [data-amb-title], .scene-label\');\n          if (el) nm = String(el.textContent || \'\').trim().slice(0, 60);\n        } catch (e) {}\n        try {\n          if (!nm) {\n            var key = state.settings.ambience;\n            var names = SCENE_NAME[state.settings.lang || \'ar\'] || {};\n            if (key && key !== \'none\' && names[key]) nm = names[key];\n          }\n        } catch (e) {}\n        try { ms.metadata = new MediaMetadata({ title: nm || \'FOCUS FLOW\', artist: \'FOCUS FLOW\', album: isAr() ? \'\\u0623\\u0645\\u0648\\u0627\\u062c\' : \'Atmospheres\' }); } catch (e) {}\n      }\n      if (!ms.__ffHooked) {\n        ms.__ffHooked = true;\n        var tap = function () { try { var b = document.querySelector(\'[data-action="ambience-toggle"]\'); if (b) b.click(); } catch (e) {} };\n        try { ms.setActionHandler(\'play\', tap); } catch (e) {}\n        try { ms.setActionHandler(\'pause\', tap); } catch (e) {}\n        try { ms.setActionHandler(\'stop\', tap); } catch (e) {}\n      }\n    } catch (e) {}\n',
