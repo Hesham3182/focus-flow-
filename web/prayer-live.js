@@ -454,111 +454,173 @@
     if (b) b.addEventListener('click', function (ev) { shareLink('site', ev); });
   }
 
-  // --- the sound icon opens a small menu instead of toggling straight away ---
-  // Mute, the notifications section, and the test notification in one tap, so the
-  // settings page does not have to be opened for the everyday ones. Nothing is
-  // removed from settings: this is a shortcut on top of it.
-  var ffSoundBypass = false;
-  var ffSoundMenu = null;
-  function ffSoundBtn() { return document.querySelector('[data-action="toggle-sound"]'); }
-  function ffIsMuted() {
-    var btn = ffSoundBtn();
-    return !!(btn && btn.innerHTML.indexOf('#i-mute') >= 0);
-  }
-  function ffCloseSoundMenu() {
-    if (ffSoundMenu && ffSoundMenu.parentNode) ffSoundMenu.parentNode.removeChild(ffSoundMenu);
-    ffSoundMenu = null;
-  }
-  function ffGoSettings() {
-    var nav = document.querySelector('[data-action="view"][data-view="settings"]');
-    if (nav) { try { nav.click(); } catch (e) {} }
-  }
-  function ffGoPushCard() {
-    ffGoSettings();
-    setTimeout(function () {
-      var card = document.querySelector('.push-card');
-      if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); } }
-    }, 450);
-  }
-  function ffTestNotification() {
-    var ar = isArabic();
-    ffGoPushCard();
-    setTimeout(function () {
-      var test = document.querySelector('[data-action="push-test"]');
-      if (test) {
-        try { test.click(); } catch (e) {}
-        say(ar ? 'الإشعار التجريبي اتبعت، بيوصل خلال نص دقيقة' : 'Test notification sent, it arrives in about 30 seconds');
-      } else {
-        say(ar ? 'الإشعارات محتاجة تتفعّل الأول، القسم قدامك في الإعدادات' : 'Turn notifications on first, the section is open in settings');
-      }
-    }, 600);
-  }
-  function ffOpenSoundMenu(btn) {
-    var ar = isArabic();
-    ffCloseSoundMenu();
-    var muted = ffIsMuted();
-    var menu = document.createElement('div');
-    menu.setAttribute('data-ff-sound-menu', '1');
-    menu.style.cssText = 'position:fixed;z-index:2147483000;min-width:210px;padding:6px;border:1px solid var(--line,#2a3040);' +
-      'border-radius:14px;background:var(--card,#151a22);box-shadow:0 18px 40px rgba(0,0,0,.45);display:grid;gap:2px;' +
-      'font-family:inherit;direction:' + (ar ? 'rtl' : 'ltr');
-    var rows = [
-      { key: 'mute', glyph: muted ? '\ud83d\udd07' : '\ud83d\udd0a', label: muted ? (ar ? 'إلغاء كتم الصوت' : 'Unmute') : (ar ? 'كتم الصوت' : 'Mute') },
-      { key: 'notif', glyph: '\ud83d\udd14', label: ar ? 'الإشعارات' : 'Notifications' },
-      { key: 'test', glyph: '\ud83e\uddea', label: ar ? 'تجربة الإشعارات' : 'Test notifications' }
-    ];
-    for (var i = 0; i < rows.length; i++) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('data-ff-sound-item', rows[i].key);
-      b.style.cssText = 'display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:10px;' +
-        'background:transparent;color:var(--text,#e9edf5);font:inherit;font-size:13px;font-weight:600;text-align:' + (ar ? 'right' : 'left') + ';cursor:pointer';
-      b.innerHTML = '<span style="font-size:14px;line-height:1">' + rows[i].glyph + '</span><span>' + rows[i].label + '</span>';
-      b.addEventListener('mouseenter', function () { this.style.background = 'rgba(255,255,255,.06)'; });
-      b.addEventListener('mouseleave', function () { this.style.background = 'transparent'; });
-      b.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var key = this.getAttribute('data-ff-sound-item');
-        ffCloseSoundMenu();
-        if (key === 'mute') {
-          var target = ffSoundBtn();
-          if (target) { ffSoundBypass = true; try { target.click(); } catch (e) {} setTimeout(function () { ffSoundBypass = false; }, 50); }
-          say(ffIsMuted() ? (ar ? 'الصوت مكتوم' : 'Sound muted') : (ar ? 'الصوت رجع' : 'Sound back on'));
-        } else if (key === 'notif') {
-          ffGoPushCard();
-        } else {
-          ffTestNotification();
-        }
-      });
-      menu.appendChild(b);
+  // --- the bell opens the notifications page: every sound and alert lives there ---
+  // The sound and alerts cards are physically moved out of Settings into this page,
+  // so there is one home for them and no second copy in Settings. Nothing is rebuilt
+  // by hand: the app's own cards keep their own handlers.
+  var ffHolder = null;
+  var ffPageEl = null;
+  var ffAdminState = null;
+  var ffHarvestView = '';
+  var ffNotifSel = ['[data-fx-card="settings:sound"]', '[data-fx-card="settings:alerts"]', '.push-card'];
+  function ffEnsureHolder() {
+    if (ffHolder && document.body.contains(ffHolder)) return ffHolder;
+    ffHolder = document.querySelector('[data-ff-notif-holder]');
+    if (!ffHolder) {
+      ffHolder = document.createElement('div');
+      ffHolder.setAttribute('data-ff-notif-holder', '1');
+      ffHolder.style.cssText = 'display:none;gap:12px;grid-auto-rows:min-content';
+      document.body.appendChild(ffHolder);
     }
-    document.body.appendChild(menu);
-    var r = btn.getBoundingClientRect();
-    var w = menu.offsetWidth || 210;
-    var left = r.left + r.width / 2 - w / 2;
-    if (left < 8) left = 8;
-    if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
-    menu.style.left = Math.round(left) + 'px';
-    menu.style.top = Math.round(r.bottom + 8) + 'px';
-    ffSoundMenu = menu;
+    return ffHolder;
   }
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-action="toggle-sound"]') : null;
-    if (btn && !ffSoundBypass) {
+  function ffSyncNotifCards() {
+    var scope = document.querySelector('.settings-layout');
+    if (!scope) return;
+    var holder = ffEnsureHolder();
+    for (var i = 0; i < ffNotifSel.length; i++) {
+      var fresh = scope.querySelector(ffNotifSel[i]);
+      if (!fresh) continue;
+      var old = holder.querySelector(ffNotifSel[i]);
+      if (old && old !== fresh && old.parentNode) {
+        old.parentNode.insertBefore(fresh, old);
+        old.parentNode.removeChild(old);
+      } else if (!old) {
+        holder.appendChild(fresh);
+      }
+    }
+  }
+  function ffCurrentView() {
+    var b = document.querySelector('.nav-button.active');
+    return b ? (b.getAttribute('data-view') || '') : '';
+  }
+  function ffGoView(view) {
+    if (!view) return;
+    var b = document.querySelector('[data-action="view"][data-view="' + view + '"]');
+    if (b) { try { b.click(); } catch (e) {} }
+  }
+  function ffIsAdmin() {
+    if (ffAdminState !== null) return ffAdminState;
+    ffAdminState = false;
+    try {
+      if (document.querySelector('[data-admin-panel]')) { ffAdminState = true; return true; }
+      var logo = document.querySelector('.brand-logo');
+      if (logo) {
+        logo.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+        if (document.querySelector('[data-admin-panel]')) {
+          ffAdminState = true;
+          var back = document.querySelector('.adm-back');
+          if (back) { try { back.click(); } catch (e) {} }
+        }
+      }
+    } catch (e) {}
+    return ffAdminState;
+  }
+  function ffOpenAdminNotif() {
+    ffCloseNotifPage();
+    setTimeout(function () {
+      var logo = document.querySelector('.brand-logo');
+      if (logo) logo.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+      setTimeout(function () {
+        var tab = document.querySelector('[data-fx="admin-tab"][data-tab="notifications"]');
+        if (tab) { try { tab.click(); } catch (e) {} }
+      }, 600);
+    }, 700);
+  }
+  function ffAdminBlock(ar) {
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-ff-admin-block', '1');
+    wrap.style.cssText = 'display:grid;gap:8px;padding:12px;border:1px solid var(--line,#242b38);border-radius:14px;background:rgba(255,255,255,.02)';
+    var note = document.createElement('div');
+    note.style.cssText = 'font-size:10.5px;color:var(--muted,#8b94a6)';
+    note.textContent = ar ? 'للأدمن فقط' : 'Admin only';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'secondary-control';
+    btn.style.cssText = 'min-height:40px;border-radius:12px;font-weight:700';
+    btn.textContent = ar ? 'إشعارات الأدمن (إرسال للمستخدمين)' : 'Admin notifications (send to users)';
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ffOpenAdminNotif(); });
+    wrap.appendChild(note);
+    wrap.appendChild(btn);
+    return wrap;
+  }
+  function ffCloseNotifPage() {
+    if (ffPageEl && ffPageEl.parentNode) ffPageEl.parentNode.removeChild(ffPageEl);
+    ffPageEl = null;
+    var holder = ffEnsureHolder();
+    holder.style.display = 'none';
+    if (document.body.contains(holder)) document.body.appendChild(holder);
+    if (ffHarvestView) { var back = ffHarvestView; ffHarvestView = ''; setTimeout(function () { ffGoView(back); }, 30); }
+  }
+  function ffOpenNotifPage() {
+    var ar = isArabic();
+    if (ffPageEl) { ffCloseNotifPage(); return; }
+    ffSyncNotifCards();
+    var page = document.createElement('div');
+    page.setAttribute('data-ff-notif-page', '1');
+    page.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:var(--bg,#0a0e15);display:flex;flex-direction:column;';
+    var head = document.createElement('div');
+    head.style.cssText = 'flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--line,#242b38)';
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'icon-button';
+    back.setAttribute('data-ff-notif-back', '1');
+    back.setAttribute('aria-label', ar ? 'رجوع' : 'Back');
+    back.textContent = ar ? '\u2192' : '\u2190';
+    var titles = document.createElement('div');
+    titles.style.cssText = 'min-width:0';
+    titles.innerHTML = '<div style="font-size:16px;font-weight:800;line-height:1.3">' + (ar ? 'الإشعارات' : 'Notifications') + '</div>' +
+      '<div style="font-size:10.5px;color:var(--muted,#8b94a6);margin-top:2px">' + (ar ? 'كل الأصوات والتنبيهات هنا' : 'Every sound and alert lives here') + '</div>';
+    head.appendChild(back);
+    head.appendChild(titles);
+    var bodyEl = document.createElement('div');
+    bodyEl.setAttribute('data-ff-notif-body', '1');
+    bodyEl.style.cssText = 'flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 44px;display:grid;gap:12px;align-content:start';
+    page.appendChild(head);
+    page.appendChild(bodyEl);
+    document.body.appendChild(page);
+    ffPageEl = page;
+    var holder = ffEnsureHolder();
+    holder.style.display = 'grid';
+    bodyEl.appendChild(holder);
+    if (ffIsAdmin()) bodyEl.appendChild(ffAdminBlock(ar));
+    back.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      if (ffSoundMenu) { ffCloseSoundMenu(); return; }
-      ffOpenSoundMenu(btn);
-      return;
+      if (window.history && window.history.state && window.history.state.ffNotif) { try { window.history.back(); return; } catch (err) {} }
+      ffCloseNotifPage();
+    });
+    try { window.history.pushState({ ffNotif: 1 }, ''); } catch (e) {}
+    if (!holder.querySelector('[data-fx-card="settings:sound"]')) {
+      var current = ffCurrentView();
+      if (current && current !== 'settings') ffHarvestView = current;
+      ffGoView('settings');
+      setTimeout(ffSyncNotifCards, 200);
+      setTimeout(ffSyncNotifCards, 700);
     }
-    if (ffSoundMenu && e.target && !ffSoundMenu.contains(e.target)) ffCloseSoundMenu();
-  }, true);
+  }
+  window.addEventListener('popstate', function () { if (ffPageEl) ffCloseNotifPage(); });
+  function ffBell() {
+    var actions = document.querySelector('.top-actions');
+    if (!actions) return;
+    var orig = actions.querySelector('[data-action="toggle-sound"]');
+    if (orig) orig.style.display = 'none';
+    if (actions.querySelector('[data-ff-bell]')) return;
+    var ar = isArabic();
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'icon-button';
+    b.setAttribute('data-ff-bell', '1');
+    b.setAttribute('aria-label', ar ? 'الإشعارات' : 'Notifications');
+    b.title = ar ? 'الإشعارات' : 'Notifications';
+    b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ffOpenNotifPage(); });
+    if (orig && orig.parentNode === actions) actions.insertBefore(b, orig);
+    else actions.appendChild(b);
+  }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') ffCloseSoundMenu();
+    if ((e.key === 'Escape' || e.key === 'Esc') && ffPageEl) ffCloseNotifPage();
   });
-  window.addEventListener('resize', ffCloseSoundMenu);
-  window.addEventListener('scroll', ffCloseSoundMenu, true);
 
   function start() {
     decorate();
@@ -567,16 +629,17 @@
     sharePanel();
     followBlock();
     originNotice();
-    ffCloseSoundMenu();
+    ffBell();
+    ffSyncNotifCards();
     nudge(true);
     setInterval(tick, 1000);
-    setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); followBlock(); }, 5000);
+    setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); followBlock(); ffBell(); ffSyncNotifCards(); }, 5000);
     try {
       var target = document.getElementById('app') || document.body;
       var pending = null;
       new MutationObserver(function () {
         if (pending) return;
-        pending = setTimeout(function () { pending = null; decorate(); showPlace(); }, 180);
+        pending = setTimeout(function () { pending = null; decorate(); showPlace(); ffBell(); ffSyncNotifCards(); }, 180);
       }).observe(target, { childList: true, subtree: true });
     } catch (e) {}
     document.addEventListener('visibilitychange', function () {
