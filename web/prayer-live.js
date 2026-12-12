@@ -465,7 +465,7 @@
   var ffNotifSel = ['[data-fx-card="settings:sound"]', '[data-fx-card="settings:alerts"]', '.push-card'];
   // anything that tests or diagnoses a sound or a notification belongs to the admin
   // area only, so a normal user's notifications page holds settings and nothing else
-  var ffTestSel = ['[data-action="push-test"]', '[data-action="prayer-approach-test"]', '[data-action="adhan-preview"]', '[data-action="salawat-preview"]', '[data-action="nf-sound-test"]'];
+  var ffTestSel = ['[data-action="push-test"]', '[data-action="prayer-approach-test"]', '[data-action="nf-sound-test"]'];
   function ffApplyTests() {
     var group = document.querySelector('[data-ff-admin-tests]');
     var isAdmin = ffAdminState === true;
