@@ -1,7 +1,9 @@
 name: pages
 
-# The site is served from web/ exactly as it is, so it can never drift behind
-# the app again. Deploying from the branch root served an old copy of the app.
+# The site is the new app from web/ plus the media and icons that live at the
+# repo root (adhan sounds, icons, manifest, tour videos). They are assembled
+# into one folder, because publishing web/ alone left every asset 404ing and
+# the APK build reads those same files.
 on:
   push:
     branches: [main, master]
@@ -24,9 +26,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble the site folder
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for f in *.mp3 *.png *.svg *.mp4 manifest.json; do
+            if [ -f "$f" ]; then cp "$f" dist/; fi
+          done
+          cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
+          touch dist/.nojekyll
+          echo "--- files: $(ls dist | wc -l)"
+          for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js; do
+            if [ -s "dist/$f" ]; then echo "ok $f $(wc -c < "dist/$f")"; else echo "MISSING $f"; exit 1; fi
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
