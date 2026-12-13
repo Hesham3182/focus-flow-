@@ -647,6 +647,86 @@
     if ((e.key === 'Escape' || e.key === 'Esc') && ffPageEl) ffCloseNotifPage();
   });
 
+  // --- the sound he picks has to reach Android as well ---
+  // Inside the app those sounds live in the WebView's own storage, which the
+  // notification service cannot read. They are handed to the native side, which
+  // writes a file, opens a channel of its own for it, and points the notification
+  // that fires while the app is closed at that channel.
+  var FF_SOUND_KINDS = ['focusStart', 'focusEnd', 'longBreak'];
+  var FF_SOUND_MAX = 4 * 1024 * 1024;
+  var ffSoundSig = '';
+  function ffNativeReady() {
+    try { return !!(window.Capacitor && window.Capacitor.nativePromise && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+  }
+  function ffSoundDb() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open('focus-flow-media-v1', 1);
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  function ffSoundRecord(db, key) {
+    return new Promise(function (resolve) {
+      try {
+        var rq = db.transaction('media', 'readonly').objectStore('media').get(key);
+        rq.onsuccess = function () { resolve(rq.result || null); };
+        rq.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function ffBlobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var text = String(fr.result || '');
+        var comma = text.indexOf(',');
+        resolve(comma >= 0 ? text.slice(comma + 1) : text);
+      };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function ffSyncNativeSounds() {
+    if (!ffNativeReady() || !window.indexedDB) return;
+    ffSoundDb().then(function (db) {
+      return Promise.all(FF_SOUND_KINDS.map(function (kind) {
+        return ffSoundRecord(db, 'effect-' + kind).then(function (rec) { return { kind: kind, rec: rec }; });
+      })).then(function (rows) {
+        var sig = rows.map(function (r) {
+          return r.kind + ':' + (r.rec ? String(r.rec.name || '') + '/' + String(r.rec.size || 0) : '-');
+        }).join('|');
+        if (sig === ffSoundSig) return;
+        ffSoundSig = sig;
+        var chain = Promise.resolve();
+        rows.forEach(function (row) {
+          chain = chain.then(function () {
+            if (!row.rec || !row.rec.blob) {
+              return window.Capacitor.nativePromise('SoundChannel', 'clearSound', { kind: row.kind }).catch(function () {});
+            }
+            if (Number(row.rec.size || 0) > FF_SOUND_MAX) {
+              say(isArabic() ? 'الملف كبير أوي، اختار ملف أصغر من ٤ ميجا' : 'That file is too big, pick one under 4 MB');
+              return null;
+            }
+            return ffBlobToBase64(row.rec.blob).then(function (b64) {
+              return window.Capacitor.nativePromise('SoundChannel', 'setSound', {
+                kind: row.kind,
+                name: row.rec.name || 'sound.mp3',
+                data: b64
+              });
+            }).catch(function () {});
+          });
+        });
+        return chain.then(function () {
+          try { document.dispatchEvent(new Event('ff-sound-changed')); } catch (e) {}
+        });
+      });
+    }).catch(function () {});
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('[data-effect-audio]')) setTimeout(ffSyncNativeSounds, 900);
+  }, true);
+
   function start() {
     decorate();
     showPlace();
@@ -656,6 +736,8 @@
     originNotice();
     ffBell();
     ffSyncNotifCards();
+    ffSyncNativeSounds();
+    setInterval(ffSyncNativeSounds, 15000);
     nudge(true);
     setInterval(tick, 1000);
     setInterval(function () { decorate(); showPlace(); refreshNotif(); sharePanel(); followBlock(); ffBell(); ffSyncNotifCards(); }, 5000);
