@@ -5,7 +5,7 @@ src = os.path.join(root, 'native-android', 'com', 'hesham', 'focusflow')
 dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham', 'focusflow')
 if not os.path.isdir(dst):
     sys.exit('missing generated java dir: ' + dst)
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'BackupPlugin.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'BackupPlugin.java', 'SoundChannelPlugin.java', 'SoundFileProvider.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
 
 man = os.path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
@@ -88,6 +88,17 @@ if 'BootReceiver' not in s:
         '            </intent-filter>\n'
         '        </receiver>\n'
     )
+# The read side of a custom notification sound: the system has to be able to open
+# the file when it plays the notification, and it is a different process, so the
+# sounds folder is exposed read-only through a provider of our own.
+if 'SoundFileProvider' not in s:
+    extra.append(
+        '        <provider\n'
+        '            android:name=".SoundFileProvider"\n'
+        '            android:authorities="${applicationId}.sounds"\n'
+        '            android:exported="true"\n'
+        '            android:grantUriPermissions="true" />\n'
+    )
 if extra:
     k = s.rfind('</application>')
     if k < 0:
@@ -112,10 +123,13 @@ print('overlay installed; permissions added:', len(add))
 # ---------------------------------------------------------------------------
 pj = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'capacitor.plugins.json')
 backup_entry = {'pkg': 'com.hesham.focusflow', 'classpath': 'com.hesham.focusflow.BackupPlugin'}
+sound_entry = {'pkg': 'com.hesham.focusflow', 'classpath': 'com.hesham.focusflow.SoundChannelPlugin'}
 if os.path.exists(pj):
     data = json.loads(io.open(pj, encoding='utf-8').read() or '[]')
     if not any(isinstance(x, dict) and x.get('classpath') == backup_entry['classpath'] for x in data):
         data.append(backup_entry)
+    if not any(isinstance(x, dict) and x.get('classpath') == sound_entry['classpath'] for x in data):
+        data.append(sound_entry)
         io.open(pj, 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
     print('capacitor.plugins.json entries:', len(data))
 else:
