@@ -70,6 +70,26 @@
   // only ever changes by using new channel ids. These are the v2 ids; the old
   // ones are deleted on start.
   var CH = { prayer: 'ff-prayer-v2', fajr: 'ff-prayer-fajr-v2', timer: 'ff-timer-v2', salawat: 'ff-salawat-v2' };
+  // A sound the user picked cannot be attached to an existing channel, so the
+  // SoundChannel plugin keeps one channel per sound and tells us which is current.
+  // Empty means he never picked one and the bundled channel stays in use.
+  var customCh = {};
+  function soundPlugin() { try { return pluginOf('SoundChannel'); } catch (e) { return null; } }
+  function loadCustomChannels() {
+    var SC = soundPlugin();
+    if (!SC || !SC.channels) return Promise.resolve();
+    return SC.channels().then(function (r) {
+      var next = r || {}, changed = false;
+      for (var k in next) {
+        if (!Object.prototype.hasOwnProperty.call(next, k)) continue;
+        if ((next[k] || '') !== (customCh[k] || '')) changed = true;
+      }
+      customCh = next;
+      // a new channel means the pending notifications have to move onto it
+      if (changed) lastSig = '';
+    }).catch(function () {});
+  }
+
   var lastSig = '';
   var busy = false;
   var diag = { perm: 'unknown', hasPlugin: !!LN, scheduled: 0, syncs: 0, lastError: '', geo: 'idle', pending: null, exact: null, sdk: null, pluginVer: '', ftErr: '', battery: null, adhanAlarms: 0, nextAt: 0, armArmed: null, armNext: 0, armUpcoming: 0, cal: 0, calErr: '', paVer: '', paErr: '', amb: 'idle' };
@@ -453,7 +473,7 @@
         title: focus ? 'خلصت جلسة التركيز' : 'خلصت الاستراحة',
         body: focus ? 'خد استراحة، أنت تستاهل' : 'ارجع للتركيز',
         schedule: { at: new Date(Number(tm.deadline)), allowWhileIdle: true },
-        channelId: CH.timer,
+        channelId: customCh.focusEnd || CH.timer,
         autoCancel: true
       });
     }
@@ -541,6 +561,7 @@
     if (busy) return; busy = true;
     (async function () {
       try {
+        await loadCustomChannels();
         var st = readState();
         var sig = signature(st);
         if (sig === lastSig) return;
@@ -1308,6 +1329,9 @@
     setInterval(function () { try { prayerAlarmState(); } catch (e) {} }, 30000);
     setInterval(function () { try { firstRunArm(); } catch (e) {} }, 20000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { sync(); schedulePatch(); } });
+    // the page tells us the moment a picked sound changes, so the pending timer
+    // notification moves onto the new channel without waiting for the next pass
+    document.addEventListener('ff-sound-changed', function () { lastSig = ''; sync(); });
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
   }
