@@ -1,4 +1,4 @@
-const CACHE = 'focus-flow-v116';
+const CACHE = 'focus-flow-v117';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './adhan.mp3', './salawat.mp3', './fajr.mp3', './dhuhr.mp3', './asr.mp3', './maghrib.mp3', './isha.mp3', './index.html?v=112', './styles.css?v=112', './app.js?v=112', './manifest.json?v=112', './icon.svg?v=112', './icon-192.png?v=112', './icon-512.png?v=112', './icon-maskable-512.png?v=112'];
 // Tour videos stay out of SHELL: they are warmed in the background after install and
 // cached on first play, so install never waits on the whole video set.
@@ -111,7 +111,31 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if(request.mode==='navigate'||request.destination==='document'){event.respondWith(fetch(request).then(response=>{if(response.ok)caches.open(CACHE).then(cache=>cache.put(request,response.clone()));return response;}).catch(()=>caches.match(request).then(c=>c||caches.match('./index.html'))));return;}
+  // Opening the app must never wait on the network. The saved shell answers
+  // immediately and the fresh copy is fetched in the background for next time, so a
+  // slow or dead connection cannot leave a blank screen (the mosque app taught us
+  // this the hard way on Dec 15).
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const saved = (await cache.match(request)) || (await cache.match('./index.html'));
+      const refresh = fetch(request).then(response => {
+        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+        return response;
+      }).catch(() => null);
+      if (saved) return saved;
+      const fresh = await refresh;
+      if (fresh) return fresh;
+      return new Response(
+        '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>FOCUS FLOW</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#e9edf5;font-family:system-ui">' +
+        '<div style="text-align:center;padding:24px"><p style="font-size:15px;line-height:1.9">مفيش اتصال بالنت، والتطبيق مش محفوظ على الجهاز لسه.</p>' +
+        '<button onclick="location.reload()" style="margin-top:14px;padding:12px 22px;border:0;border-radius:12px;background:#fff;color:#111;font-weight:700">إعادة المحاولة</button></div></body></html>',
+        { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
+    })());
+    return;
+  }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
     return response;
