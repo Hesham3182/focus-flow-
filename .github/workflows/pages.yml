@@ -35,7 +35,7 @@ jobs:
           done
           cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
           # Same fixes the APK gets, so the site and the app behave the same.
-          python3 tools/patch_v118.py dist/app.js
+          python3 tools/inject.py --patch-only dist/app.js
           # The app asks for ./notify.mp3 but it was never in the repo, and the
           # runner has no ffmpeg. The chime is the first ~1.6s of the salawat
           # recording, cut on a byte count; decoders stop at the last whole frame.
