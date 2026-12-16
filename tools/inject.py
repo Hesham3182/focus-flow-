@@ -1,5 +1,101 @@
 import io, os, shutil, sys
 
+# v118 fixes, applied to app.js in BOTH builds (site and APK) so they behave the same:
+#  1. the Android bridge scheduled the timer-end alarm on its own 20s tick, so a
+#     session started and locked inside that window never got an alarm, and a paused
+#     session kept the old one -> poke it whenever the timer changes;
+#  2. a local change that had not been uploaded yet was overwritten by the cloud copy
+#     as soon as the connection came back -> pending local wins until it lands;
+#  3. the Android back button closed the app from any page -> it returns to the timer
+#     page (the shell calls window.__ffBack).
+V118 = [
+    (
+        "  function beginTimer(){",
+        """  // v118: the native bridge scheduled the timer-end alarm on its own 20s tick, so a
+  // session started and locked inside that window never got an alarm at all, and a
+  // paused session kept the old one. Poke it whenever the timer changes.
+  var ffPokeTimer = null;
+  function ffNativePoke() {
+    if (ffPokeTimer) { clearTimeout(ffPokeTimer); ffPokeTimer = null; }
+    try { if (window.__ffNativeSync) window.__ffNativeSync(); } catch (e) {}
+  }
+  function ffNativePokeSoon() {
+    if (ffPokeTimer) return;
+    ffPokeTimer = setTimeout(function () { ffPokeTimer = null; ffNativePoke(); }, 300);
+  }
+  // v118: the Android back button used to close the app from any page.
+  window.__ffBack = function () {
+    try {
+      if (typeof tzArrange !== 'undefined' && tzArrange) { tzArrange = false; render(); return true; }
+      if (activeView !== 'focus') { activeView = 'focus'; try { render(); } catch (e) {} return true; }
+    } catch (e) {}
+    return false;
+  };
+  function beginTimer(){""",
+        1,
+    ),
+    (
+        "updateSalawatTimer();persist();render();startTicker();}",
+        "updateSalawatTimer();persist();ffNativePoke();render();startTicker();}",
+        4,
+    ),
+    (
+        "    schedulePush();\n    try { pushAuto(); } catch (e) {}\n  }",
+        "    schedulePush();\n    try { pushAuto(); } catch (e) {}\n    ffNativePokeSoon();\n  }",
+        1,
+    ),
+    (
+        "    const stamp=Math.max(Date.now(),(Number(syncLastRemote)||0)+1);\n    syncRef.set({...payload,updatedAt:stamp,device:syncDeviceId()},{merge:true})\n      .catch(",
+        """    const stamp=Math.max(Date.now(),(Number(syncLastRemote)||0)+1);
+    // v118: remember that a local change is still on its way up, so a snapshot from
+    // the cloud cannot overwrite it before it lands.
+    try{ lsSet('ff.syncDirty','1'); lsSet('ff.syncStamp',String(stamp)); }catch(e){}
+    syncRef.set({...payload,updatedAt:stamp,device:syncDeviceId()},{merge:true})
+      .then(()=>{ try{ if(lsGet('ff.syncStamp')===String(stamp)) lsSet('ff.syncDirty','0'); }catch(e){} })
+      .catch(""",
+        1,
+    ),
+    (
+        "    const stamp=Number(remote.updatedAt)||0;\n    if(stamp<=syncLastRemote)return;",
+        """    const stamp=Number(remote.updatedAt)||0;
+    if(stamp<=syncLastRemote)return;
+    // v118: a local change that has not been uploaded yet wins over the cloud copy.
+    // Before this, anything changed offline was replaced by the old cloud value as
+    // soon as the connection came back.
+    let ffKeepLocal=false, ffMine=0;
+    try{ ffKeepLocal = lsGet('ff.syncDirty')==='1'; ffMine = Number(lsGet('ff.syncStamp')||0)||0; }catch(e){}
+    ffKeepLocal = ffKeepLocal && ffMine > stamp;""",
+        1,
+    ),
+    (
+        "      else state[k]=remote[k];\n    }",
+        "      else if(!ffKeepLocal) state[k]=remote[k];\n    }",
+        1,
+    ),
+    (
+        "    syncLastHash=syncHash(syncPayload());\n    syncApplying=false;",
+        "    syncLastHash=ffKeepLocal?'':syncHash(syncPayload());\n    syncApplying=false;\n    if(ffKeepLocal){ try{ syncLastRemote=Math.max(syncLastRemote,ffMine); pushSync(); }catch(e){} }",
+        1,
+    ),
+]
+
+
+def patch_v118(path):
+    src = io.open(path, encoding='utf-8').read()
+    for old, new, want in V118:
+        n = src.count(old)
+        if n != want:
+            sys.exit('v118 patch anchor matched %d times (wanted %d) in %s: %r' % (n, want, path, old[:70]))
+        src = src.replace(old, new)
+    io.open(path, 'w', encoding='utf-8').write(src)
+    print('v118 fixes applied to', path)
+
+
+if len(sys.argv) > 2 and sys.argv[1] == '--patch-only':
+    patch_v118(sys.argv[2])
+    sys.exit(0)
+
+
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 www = os.path.join(root, 'www')
 os.makedirs(www, exist_ok=True)
@@ -141,3 +237,4 @@ def patch_app_js(path):
 
 
 patch_app_js(os.path.join(www, 'app.js'))
+patch_v118(os.path.join(www, 'app.js'))
