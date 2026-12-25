@@ -16,6 +16,10 @@ need = [
     '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
     '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
     '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+    '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
+    '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+    '<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
+    '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
 ]
 add = [p for p in need if p not in s]
 if add:
@@ -52,3 +56,31 @@ if 'android.intent.action.SEND' not in s:
         print('WARNING: MainActivity not found in the manifest, share filter NOT added')
 else:
     print('share intent filter already present')
+
+# v121: the downloaded APK is handed to the installer through a FileProvider, which
+# has to exist in the manifest and needs its paths file on disk.
+s = io.open(man, encoding='utf-8').read()
+if 'com.hesham.focusflow.fileprovider' not in s:
+    provider = ('        <provider\n'
+                '            android:name="androidx.core.content.FileProvider"\n'
+                '            android:authorities="com.hesham.focusflow.fileprovider"\n'
+                '            android:exported="false"\n'
+                '            android:grantUriPermissions="true">\n'
+                '            <meta-data\n'
+                '                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+                '                android:resource="@xml/ff_paths" />\n'
+                '        </provider>\n')
+    s = s.replace('</application>', provider + '    </application>', 1)
+    io.open(man, 'w', encoding='utf-8').write(s)
+    print('fileprovider added')
+else:
+    print('fileprovider already present')
+
+xml_dir = os.path.join(root, 'android', 'app', 'src', 'main', 'res', 'xml')
+os.makedirs(xml_dir, exist_ok=True)
+io.open(os.path.join(xml_dir, 'ff_paths.xml'), 'w', encoding='utf-8').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<paths xmlns:android="http://schemas.android.com/apk/res/android">\n'
+    '    <cache-path name="ff_cache" path="." />\n'
+    '</paths>\n')
+print('ff_paths.xml written')
