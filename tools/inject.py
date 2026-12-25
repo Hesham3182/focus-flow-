@@ -191,6 +191,112 @@ V119 = [
         1,
     ),
 
+
+    # v120: a share from another app (Android ACTION_SEND, or the PWA share_target)
+    # opens the app on the ambience screen: a YouTube link plays there and joins the
+    # link list, an audio file link plays too, anything else is kept as a link.
+    (
+        "  function ytAdd(raw){",
+        """  // v120: shares arrive here - from the Android intent, or from ?url=/?text= when
+  // the app was opened through the PWA share_target.
+  let ffShareAudio = null;
+  function ffSharedList() { return Array.isArray(state.sharedLinks) ? state.sharedLinks : []; }
+  function ffSharedRows() {
+    return ffSharedList().map(item => `<div class="playlist-track"><span class="playlist-track-index">${item.kind === 'audio' ? icon('music') : icon('link')}</span><div class="playlist-track-copy"><strong>${fxEsc(item.title || item.url)}</strong><small>${fxEsc(String(item.url || '').slice(0, 70))}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-share="play" data-ff-id="${fxEsc(item.id)}" aria-label="${t('playTrack')}">${icon('play')}</button><button class="delete-task" type="button" data-ff-share="remove" data-ff-id="${fxEsc(item.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
+  }
+  function ffSharedPlay(id) {
+    const item = ffSharedList().find(x => x.id === id);
+    if (!item) return;
+    try { if (ffShareAudio) { ffShareAudio.pause(); ffShareAudio = null; } } catch (e) {}
+    if (item.kind === 'audio') {
+      try {
+        ffShareAudio = new Audio(item.url);
+        const p = ffShareAudio.play();
+        if (p && p.catch) p.catch(() => toast(isAr() ? 'مش قادر يشغّل الرابط ده' : 'Could not play that link'));
+      } catch (e) {}
+      return;
+    }
+    try { window.open(item.url, '_blank', 'noopener'); } catch (e) {}
+  }
+  function ffShareHandle(data) {
+    const raw = String((data && (data.url || data.text || data.title)) || '').trim();
+    if (!raw) return false;
+    const title = String((data && data.title) || '').trim().slice(0, 120);
+    // a share usually arrives as "check this out https://youtu.be/xxx", so the link
+    // inside the text is what matters.
+    const linkMatch = raw.match(/https?:\/\/[^\s]+/);
+    const target = linkMatch ? linkMatch[0] : raw;
+    const vid = ytParseId(target);
+    if (vid) {
+      let row = (state.ytVideos || []).find(v => v.videoId === vid);
+      if (!row) {
+        row = { id: 'yt-' + vid + '-' + Date.now().toString(36), videoId: vid, title, addedAt: Date.now() };
+        state.ytVideos = [...(state.ytVideos || []), row];
+      }
+      ytActiveId = row.id; destroyYtPlayer(); activeView = 'ambience'; persist(); render();
+      try { toast(isAr() ? 'اتضافت في أجواء وبتشتغل' : 'Added to ambience and playing'); } catch (e) {}
+      return true;
+    }
+    const isAudio = /\.(mp3|m4a|aac|wav|ogg|flac|opus)([?#]|$)/i.test(target);
+    // the Android intent can reach the page twice while it boots; the same link
+    // within ten seconds is the same share, not a second one.
+    const dup = ffSharedList().find(x => x.url === raw.slice(0, 600) && Date.now() - (Number(x.addedAt) || 0) < 10000);
+    if (dup) { if (dup.kind === 'audio') ffSharedPlay(dup.id); return true; }
+    const id = 'sh-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    state.sharedLinks = [...ffSharedList(), { id, url: raw.slice(0, 600), title: title || (isAudio ? (isAr() ? 'ملف صوتي' : 'Audio') : (isAr() ? 'لينك' : 'Link')), kind: isAudio ? 'audio' : 'link', addedAt: Date.now() }].slice(-30);
+    activeView = 'ambience'; persist();
+    if (isAudio) ffSharedPlay(id);
+    render();
+    try { toast(isAudio ? (isAr() ? 'بيتشتغل في أجواء واتضاف في القائمة' : 'Playing and saved to your list') : (isAr() ? 'اتضاف في قائمة اللينكات' : 'Saved to your link list')); } catch (e) {}
+    return true;
+  }
+  window.__ffShare = function (data) { try { return ffShareHandle(data); } catch (e) { return false; } };
+  function ffShareFromUrl() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const url = q.get('url') || q.get('ffurl') || '';
+      const text = q.get('text') || q.get('fftext') || '';
+      const title = q.get('title') || q.get('fftitle') || '';
+      if (!url && !text) return false;
+      try {
+        const u = new URL(location.href);
+        ['url', 'text', 'title', 'ffurl', 'fftext', 'fftitle'].forEach(k => u.searchParams.delete(k));
+        history.replaceState(null, '', u.toString());
+      } catch (e) {}
+      return ffShareHandle({ url, text, title });
+    } catch (e) { return false; }
+  }
+  function ytAdd(raw){""",
+        1,
+    ),
+    (
+        "  render();startTicker();startPrayerMonitor();",
+        """  // v120: a share that arrived before the app was ready, or a PWA share_target link.
+  setTimeout(function () {
+    try {
+      if (window.__ffPendingShare) { const pending = window.__ffPendingShare; window.__ffPendingShare = null; ffShareHandle(pending); return; }
+      ffShareFromUrl();
+    } catch (e) {}
+  }, 900);
+  try {
+    root.addEventListener('click', function (ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-ff-share]') : null;
+      if (!btn) return;
+      ev.preventDefault();
+      const act = btn.getAttribute('data-ff-share'), id = btn.getAttribute('data-ff-id');
+      if (act === 'play') ffSharedPlay(id);
+      else if (act === 'remove') { state.sharedLinks = ffSharedList().filter(x => x.id !== id); persist(); render(); }
+    });
+  } catch (e) {}
+  render();startTicker();startPrayerMonitor();""",
+        1,
+    ),
+    (
+        "${ytRows || `<div class=\"playlist-empty\">${isAr() ? 'مفيش روابط لسه.' : 'No links yet.'}</div>`}",
+        "${ytRows}${ffSharedRows()}${(ytRows || ffSharedRows()) ? '' : `<div class=\"playlist-empty\">${isAr() ? 'مفيش روابط لسه.' : 'No links yet.'}</div>`}",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
