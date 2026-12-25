@@ -160,6 +160,37 @@ V119 = [
         '''${aiLessonCount() ? "" : `<small class="plan-daily-note plan-tt-note">${isAr() ? "مفيش دروس في جدولك، فإيمو هيوزّع المواد على الوقت الفاضي بس. استورد دروسك من جوجل كالندر (الجدول ← استيراد) وهو هيبني الخطة حوالين مواعيدها." : "No lessons in your timetable yet, so the plan only fills free time. Import them from Google Calendar (Timetable, Import) and it will plan around them."}</small>`}<div class="plan-form-actions"><button class="solid-button" type="submit">${icon('check')}${planOk(p) ? t('planUpdate') : t('planMake')}''',
         1,
     ),
+
+    # v119: with responseSchema attached the model never converged: it hit
+    # maxOutputTokens at 4096 and again at 8192 with unparseable JSON (measured), so
+    # no AI plan ever reached the screen. JSON mode without the schema returned a
+    # compact valid plan, and normalizeAiPlan already rejects anything off-shape.
+    (
+        "        responseMimeType: 'application/json',\n        responseSchema: aiPlanSchema(aiSdk.Schema)\n      }",
+        "        responseMimeType: 'application/json'\n      }",
+        1,
+    ),
+    (
+        "      '12) day.date لازم يكون ' + localDateKey() + '.',",
+        "      '12) day.date لازم يكون ' + localDateKey() + '.',\n      '13) خلي الخطة مختصرة: كل يوم ٢ لـ ٣ عناصر بالكتير، وguidance جملة واحدة قصيرة.',",
+        1,
+    ),
+
+    # v119: measured twice against the live model - it emits the phase name, weeks
+    # and guidance but drops the nested per-phase week array, and normalizeAiPlan
+    # threw the whole plan away for that. So the week is asked for once at the top
+    # level and used for any phase that came back without one.
+    (
+        "      for (const day of (Array.isArray(ph.week) ? ph.week : [])) {",
+        "      for (const day of (Array.isArray(ph.week) && ph.week.length ? ph.week : (Array.isArray(raw.week) ? raw.week : []))) {",
+        1,
+    ),
+    (
+        "      '3) لكل مرحلة week واحد كـ ٧ أيام: d من 0 (الأحد) لحد 6 (السبت)، وكل يوم فيه items، وكل item فيه s (كود المادة) وm (الدقايق).',",
+        "      '3) week: ٧ عناصر بالظبط، واحد لكل يوم: d من 0 (الأحد) لحد 6 (السبت)، وكل يوم فيه items، وكل item فيه s (كود المادة) وm (الدقايق).',\n      '3ب) حط week ده مرة واحدة في آخر الـJSON بره المراحل. لو حبيت تدّي كل مرحلة أسبوع مختلف، حط لكل مرحلة week كمان، لكن الأساسي هو اللي بره.',",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
