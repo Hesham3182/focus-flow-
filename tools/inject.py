@@ -406,13 +406,19 @@ V119 = [
     if (!plugin || !plugin.list) { toast(isAr() ? 'مسح المكتبة شغال في التطبيق بس' : 'Library scan works in the app only'); return; }
     if (ffMediaBusy) return;
     ffMediaBusy = true;
-    try {
+    const go = function () {
       plugin.list().then(function (res) {
         ffMediaItems = (res && res.items) || [];
         ffMediaBusy = false;
         ffMediaRender();
         toast(isAr() ? ('لقيت ' + ffMediaItems.length + ' ملف') : ('Found ' + ffMediaItems.length));
       }).catch(function () { ffMediaBusy = false; toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });
+    };
+    try {
+      if (plugin.requestAccess) {
+        plugin.requestAccess().then(function (r) { if (r && r.granted === false) { ffMediaBusy = false; toast(isAr() ? 'محتاج صلاحية قراءة الميديا' : 'Media permission is needed'); return; } go(); })
+          .catch(function () { go(); });
+      } else { go(); }
     } catch (e) { ffMediaBusy = false; }
   }
   function ffMediaPlay(id, kind) {
