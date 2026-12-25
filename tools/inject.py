@@ -311,6 +311,168 @@ V119 = [
         1,
     ),
 
+
+    # v121: a banner when a newer build is published, the phone's own media library
+    # (Android only), and a short "?" explaining the new bits.
+    (
+        "  function ytAdd(raw){",
+        """  // v121: update banner. The running build comes from the APK stamp (BUILD) or the
+  // web constant, the newest from the GitHub release tag. Everything is wrapped and
+  // time-boxed: no network means no banner, never a frozen app.
+  function ffBuildNum() {
+    const raw = String((typeof BUILD !== 'undefined' && BUILD) || APP_BUILD || '');
+    const m = raw.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+    return m ? Number(m[1]) * 1000000 + Number(m[2]) * 1000 + Number(m[3]) : 0;
+  }
+  function ffUpdateDismissed() { try { return lsGet('ff.updateSkip') || ''; } catch (e) { return ''; } }
+  function ffUpdateBanner(tag) {
+    try {
+      if (!tag) return;
+      const num = tag.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+      if (!num) return;
+      const remote = Number(num[1]) * 1000000 + Number(num[2]) * 1000 + Number(num[3]);
+      if (!(remote > ffBuildNum())) return;
+      if (ffUpdateDismissed() === tag) return;
+      if (document.getElementById('ff-update-bar')) return;
+      const bar = document.createElement('div');
+      bar.id = 'ff-update-bar';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:74px;z-index:9999;background:#12251c;border:1px solid #2f7a58;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit';
+      bar.innerHTML = '<div style="flex:1;min-width:0"><strong style="display:block;font-size:14px;color:#e8f5ee">' + (isAr() ? 'فيه تحديث جديد' : 'A new update is ready') + '</strong><span style="font-size:11.5px;color:#9fc7b3">' + fxEsc(tag.replace('apk-', 'v')) + '</span></div>'
+        + '<button type="button" id="ff-update-go" style="background:#2f7a58;color:#fff;border:0;border-radius:11px;padding:9px 13px;font-size:13px;font-weight:700">' + (isAr() ? 'حمّل التحديث' : 'Get it') + '</button>'
+        + '<button type="button" id="ff-update-x" aria-label="' + (isAr() ? 'إخفاء' : 'Dismiss') + '" style="background:transparent;border:0;color:#9fc7b3;font-size:20px;line-height:1;padding:2px 4px">×</button>';
+      document.body.appendChild(bar);
+      const go = bar.querySelector('#ff-update-go');
+      const x = bar.querySelector('#ff-update-x');
+      if (go) go.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        try {
+          const plugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FFUpdate) || null;
+          if (plugin && plugin.install) { plugin.install({ url: 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk' }); toast(isAr() ? 'بنزّل التحديث…' : 'Downloading the update…'); return; }
+          const w = window.open('https://github.com/Hesham3182/focus-flow-/releases/latest', '_blank', 'noopener');
+          if (!w) location.href = 'https://github.com/Hesham3182/focus-flow-/releases/latest';
+        } catch (e) {}
+      });
+      if (x) x.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        try { lsSet('ff.updateSkip', tag); } catch (e) {}
+        bar.remove();
+      });
+    } catch (e) {}
+  }
+  function ffUpdateCheck() {
+    try {
+      let cached = null;
+      try { cached = JSON.parse(lsGet('ff.updateCheck') || 'null'); } catch (e) {}
+      if (cached && cached.tag && Date.now() - (Number(cached.at) || 0) < 6 * 3600 * 1000) { ffUpdateBanner(cached.tag); return; }
+      const ac = new AbortController();
+      const to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 6000);
+      fetch('https://api.github.com/repos/Hesham3182/focus-flow-/releases/latest', { signal: ac.signal, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          clearTimeout(to);
+          const tag = j && j.tag_name ? String(j.tag_name) : '';
+          if (!tag) return;
+          try { lsSet('ff.updateCheck', JSON.stringify({ at: Date.now(), tag: tag })); } catch (e) {}
+          ffUpdateBanner(tag);
+        })
+        .catch(function () { clearTimeout(to); });
+    } catch (e) {}
+  }
+  // v121: the phone's own library, Android only. The plugin streams the file from a
+  // loopback server because a WebView cannot open a content:// URI.
+  let ffMediaItems = null, ffMediaBusy = false;
+  function ffMediaPlugin() {
+    try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FFMedia) || null; } catch (e) { return null; }
+  }
+  function ffMediaRows() {
+    if (!ffMediaItems) return `<div class="playlist-empty">${isAr() ? 'اضغط «افحص مكتبة الموبايل» تجيب أغانيك وفيديوهاتك.' : 'Tap scan to bring your songs and videos.'}</div>`;
+    if (!ffMediaItems.length) return `<div class="playlist-empty">${isAr() ? 'مفيش حاجة في مكتبة الموبايل.' : 'Nothing in the phone library.'}</div>`;
+    return ffMediaItems.slice(0, 300).map(function (it, i) {
+      const mins = Math.round((Number(it.duration) || 0) / 60000);
+      return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || (it.kind === 'video' ? (isAr() ? 'فيديو' : 'Video') : (isAr() ? 'صوت' : 'Audio')))}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-media="${fxEsc(String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}">${icon('play')}</button></div></div>`;
+    }).join('');
+  }
+  function ffMediaCard() {
+    const has = !!ffMediaPlugin();
+    return `<section class="panel content-panel pl-media-panel"><div class="section-title-row"><div><h2>${isAr() ? 'مكتبة الموبايل' : 'Phone library'}</h2><p>${isAr() ? 'أغانيك وفيديوهاتك اللي على تليفونك، من غير ما تختار ملف ملف.' : 'The songs and videos on your phone, without picking files one by one.'}</p></div><span class="card-icon">${icon('music')}</span></div><div class="ambience-playlist-head"><button class="solid-button" type="button" data-ff-media-scan="1">${icon('refresh')}${isAr() ? 'افحص مكتبة الموبايل' : 'Scan the phone'}</button></div><div class="playlist-track-list" id="ff-media-list">${ffMediaRows()}</div><small class="plan-daily-note">${isAr() ? 'لو الزرار مش موجود يبقى إنت على الموقع: المتصفح مش بيسمح بمسح مكتبة الموبايل، استخدم «أضف ملفات صوت» تحت.' : 'On the website the browser cannot scan your library; use the add-files button instead.'}</small>${has ? '' : ''}</section>`;
+  }
+  function ffMediaRender() {
+    const box = document.getElementById('ff-media-list');
+    if (box) box.innerHTML = ffMediaRows();
+  }
+  function ffMediaScan() {
+    const plugin = ffMediaPlugin();
+    if (!plugin || !plugin.list) { toast(isAr() ? 'مسح المكتبة شغال في التطبيق بس' : 'Library scan works in the app only'); return; }
+    if (ffMediaBusy) return;
+    ffMediaBusy = true;
+    try {
+      plugin.list().then(function (res) {
+        ffMediaItems = (res && res.items) || [];
+        ffMediaBusy = false;
+        ffMediaRender();
+        toast(isAr() ? ('لقيت ' + ffMediaItems.length + ' ملف') : ('Found ' + ffMediaItems.length));
+      }).catch(function () { ffMediaBusy = false; toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });
+    } catch (e) { ffMediaBusy = false; }
+  }
+  function ffMediaPlay(id, kind) {
+    const plugin = ffMediaPlugin();
+    if (!plugin || !plugin.open) return;
+    plugin.open({ id: Number(id), kind: kind || 'audio' }).then(function (res) {
+      const url = res && res.url;
+      if (!url) return;
+      if ((kind || 'audio') === 'video') { ffVideoOverlay(url); return; }
+      try {
+        if (ffShareAudio) { ffShareAudio.pause(); ffShareAudio = null; }
+        ffShareAudio = new Audio(url);
+        const p = ffShareAudio.play();
+        if (p && p.catch) p.catch(function () { toast(isAr() ? 'مش قادر يشغّل الملف' : 'Could not play that file'); });
+      } catch (e) {}
+    }).catch(function () {});
+  }
+  function ffVideoOverlay(url) {
+    try {
+      let box = document.getElementById('ff-video-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'ff-video-box';
+        box.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center';
+        box.innerHTML = '<video id="ff-video-el" controls playsinline style="width:100%;max-height:100%"></video><button type="button" id="ff-video-x" style="position:absolute;top:14px;inset-inline-end:14px;background:#000a;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:22px">×</button>';
+        document.body.appendChild(box);
+        box.querySelector('#ff-video-x').addEventListener('click', function () {
+          const v = box.querySelector('#ff-video-el');
+          try { v.pause(); v.src = ''; } catch (e) {}
+          box.remove();
+        });
+      }
+      const v = box.querySelector('#ff-video-el');
+      v.src = url;
+      v.play().catch(function () {});
+    } catch (e) {}
+  }
+  function ytAdd(raw){""",
+        1,
+    ),
+    (
+        "${fxCard('ambience','library',libraryCard)}",
+        "${fxCard('ambience','media',ffMediaCard())}${fxCard('ambience','library',libraryCard)}",
+        1,
+    ),
+    (
+        "  render();startTicker();startPrayerMonitor();",
+        """  setTimeout(ffUpdateCheck, 3500);
+  try {
+    root.addEventListener('click', function (ev) {
+      const scan = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media-scan]') : null;
+      if (scan) { ev.preventDefault(); ffMediaScan(); return; }
+      const play = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media]') : null;
+      if (play) { ev.preventDefault(); ffMediaPlay(play.getAttribute('data-ff-media'), play.getAttribute('data-ff-kind')); return; }
+    });
+  } catch (e) {}
+  render();startTicker();startPrayerMonitor();""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
