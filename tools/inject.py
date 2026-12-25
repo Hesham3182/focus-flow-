@@ -201,6 +201,10 @@ V119 = [
   // the app was opened through the PWA share_target.
   let ffShareAudio = null;
   function ffSharedList() { return Array.isArray(state.sharedLinks) ? state.sharedLinks : []; }
+  function ffSharedNote() {
+    if (!ffSharedList().length) return '';
+    return `<small class="plan-daily-note">${isAr() ? 'دي الحاجات اللي شاركتها من تطبيقات تانية. يوتيوب بيتشغل على طول، والباقي بيتفتح من هنا.' : 'These are the things you shared from other apps. YouTube plays straight away, the rest open from here.'}</small>`;
+  }
   function ffSharedRows() {
     return ffSharedList().map(item => `<div class="playlist-track"><span class="playlist-track-index">${item.kind === 'audio' ? icon('music') : icon('link')}</span><div class="playlist-track-copy"><strong>${fxEsc(item.title || item.url)}</strong><small>${fxEsc(String(item.url || '').slice(0, 70))}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-share="play" data-ff-id="${fxEsc(item.id)}" aria-label="${t('playTrack')}">${icon('play')}</button><button class="delete-task" type="button" data-ff-share="remove" data-ff-id="${fxEsc(item.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');
   }
@@ -293,7 +297,7 @@ V119 = [
     ),
     (
         "${ytRows || `<div class=\"playlist-empty\">${isAr() ? 'مفيش روابط لسه.' : 'No links yet.'}</div>`}",
-        "${ytRows}${ffSharedRows()}${(ytRows || ffSharedRows()) ? '' : `<div class=\"playlist-empty\">${isAr() ? 'مفيش روابط لسه.' : 'No links yet.'}</div>`}",
+        "${ytRows}${ffSharedRows()}${ffSharedNote()}${(ytRows || ffSharedRows()) ? '' : `<div class=\"playlist-empty\">${isAr() ? 'مفيش روابط لسه.' : 'No links yet.'}</div>`}",
         1,
     ),
 
@@ -338,7 +342,7 @@ V119 = [
       bar.id = 'ff-update-bar';
       bar.setAttribute('role', 'status');
       bar.style.cssText = 'position:fixed;left:10px;right:10px;bottom:74px;z-index:9999;background:#12251c;border:1px solid #2f7a58;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit';
-      bar.innerHTML = '<div style="flex:1;min-width:0"><strong style="display:block;font-size:14px;color:#e8f5ee">' + (isAr() ? 'فيه تحديث جديد' : 'A new update is ready') + '</strong><span style="font-size:11.5px;color:#9fc7b3">' + fxEsc(tag.replace('apk-', 'v')) + '</span></div>'
+      bar.innerHTML = '<div style="flex:1;min-width:0"><strong style="display:block;font-size:14px;color:#e8f5ee">' + (isAr() ? 'فيه تحديث جديد' : 'A new update is ready') + '</strong><span style="font-size:11.5px;color:#9fc7b3">' + fxEsc(tag.replace('apk-', 'v')) + (isAr() ? ' · بيتثبت فوق القديم من غير ما تمسح حاجة' : ' · installs over the old one') + '</span></div>'
         + '<button type="button" id="ff-update-go" style="background:#2f7a58;color:#fff;border:0;border-radius:11px;padding:9px 13px;font-size:13px;font-weight:700">' + (isAr() ? 'حمّل التحديث' : 'Get it') + '</button>'
         + '<button type="button" id="ff-update-x" aria-label="' + (isAr() ? 'إخفاء' : 'Dismiss') + '" style="background:transparent;border:0;color:#9fc7b3;font-size:20px;line-height:1;padding:2px 4px">×</button>';
       document.body.appendChild(bar);
@@ -393,9 +397,43 @@ V119 = [
       return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || (it.kind === 'video' ? (isAr() ? 'فيديو' : 'Video') : (isAr() ? 'صوت' : 'Audio')))}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-media="${fxEsc(String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}">${icon('play')}</button></div></div>`;
     }).join('');
   }
+  // v122: one "?" that lists everything new, in plain Egyptian Arabic, two lines each.
+  function ffHelpRows() {
+    return isAr() ? [
+      ['المشاركة', 'لو شاركت أغنية أو لينك من يوتيوب أو أي تطبيق، فوكس فلو هيظهر في قائمة المشاركة. يوتيوب بيتشغل على طول ويتضاف في قايمة اللينكات.'],
+      ['مكتبة الموبايل', 'زرار «افحص مكتبة الموبايل» بيجيب أغانيك وفيديوهاتك من تليفونك. أول مرة هيطلب صلاحية، اقبلها.'],
+      ['التحديث', 'لما ننزل نسخة جديدة هيظهر شريط تحت. دوس «حمّل التحديث» وهو بيتثبت فوق القديم من غير ما تمسح حاجة.'],
+      ['الملفات', '«أضف ملفات صوت» أو «أضف فيديو» بياخدوا أكتر من ملف مرة واحدة، وبيتشغلوا من جوه التطبيق.'],
+      ['إيمو', 'خطة المذاكرة بتتولد من دروسك ومواعيدها وتاريخ الامتحان. لو الجدول فاضي، استورد دروسك من جوجل كالندر.']
+    ] : [
+      ['Sharing', 'Share a song or a link from YouTube or any app and FOCUS FLOW shows up in the share sheet. YouTube plays straight away and joins your links.'],
+      ['Phone library', 'The scan button brings your own songs and videos in. It asks for permission the first time.'],
+      ['Updates', 'When a newer build is out a bar appears at the bottom. Tap it and it installs over the old one.'],
+      ['Files', 'The add buttons take several files at once, and they play inside the app.'],
+      ['IMO', 'Your study plan is built from your lessons and exam date. Import your timetable from Google Calendar first.']
+    ];
+  }
+  function ffHelpOpen() {
+    try {
+      if (document.getElementById('ff-help-box')) return;
+      const box = document.createElement('div');
+      box.id = 'ff-help-box';
+      box.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+      const rows = ffHelpRows().map(function (r) {
+        return '<div style="margin:0 0 12px"><strong style="display:block;color:#e8f5ee;font-size:14px;margin-bottom:3px">' + fxEsc(r[0]) + '</strong><span style="color:#9fc7b3;font-size:12.5px;line-height:1.7">' + fxEsc(r[1]) + '</span></div>';
+      }).join('');
+      box.innerHTML = '<div style="background:#12251c;border:1px solid #2f7a58;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><strong style="color:#fff;font-size:16px">' + (isAr() ? 'الجديد في التطبيق' : 'What is new') + '</strong>'
+        + '<button type="button" id="ff-help-x" style="background:transparent;border:0;color:#9fc7b3;font-size:22px;line-height:1">×</button></div>'
+        + rows + '</div>';
+      document.body.appendChild(box);
+      box.querySelector('#ff-help-x').addEventListener('click', function () { box.remove(); });
+      box.addEventListener('click', function (ev) { if (ev.target === box) box.remove(); });
+    } catch (e) {}
+  }
   function ffMediaCard() {
     const has = !!ffMediaPlugin();
-    return `<section class="panel content-panel pl-media-panel"><div class="section-title-row"><div><h2>${isAr() ? 'مكتبة الموبايل' : 'Phone library'}</h2><p>${isAr() ? 'أغانيك وفيديوهاتك اللي على تليفونك، من غير ما تختار ملف ملف.' : 'The songs and videos on your phone, without picking files one by one.'}</p></div><span class="card-icon">${icon('music')}</span></div><div class="ambience-playlist-head"><button class="solid-button" type="button" data-ff-media-scan="1">${icon('refresh')}${isAr() ? 'افحص مكتبة الموبايل' : 'Scan the phone'}</button></div><div class="playlist-track-list" id="ff-media-list">${ffMediaRows()}</div><small class="plan-daily-note">${isAr() ? 'لو الزرار مش موجود يبقى إنت على الموقع: المتصفح مش بيسمح بمسح مكتبة الموبايل، استخدم «أضف ملفات صوت» تحت.' : 'On the website the browser cannot scan your library; use the add-files button instead.'}</small>${has ? '' : ''}</section>`;
+    return `<section class="panel content-panel pl-media-panel"><div class="section-title-row"><div><h2>${isAr() ? 'مكتبة الموبايل' : 'Phone library'}</h2><p>${isAr() ? 'أغانيك وفيديوهاتك اللي على تليفونك، من غير ما تختار ملف ملف.' : 'The songs and videos on your phone, without picking files one by one.'}</p></div><button class="icon-button" type="button" data-ff-help="1" aria-label="${isAr() ? 'إيه الجديد' : 'What is new'}" title="${isAr() ? 'إيه الجديد' : 'What is new'}" style="margin-inline-start:auto">؟</button><span class="card-icon">${icon('music')}</span></div><div class="ambience-playlist-head"><button class="solid-button" type="button" data-ff-media-scan="1">${icon('refresh')}${isAr() ? 'افحص مكتبة الموبايل' : 'Scan the phone'}</button></div><div class="playlist-track-list" id="ff-media-list">${ffMediaRows()}</div><small class="plan-daily-note">${isAr() ? 'لو الزرار مش موجود يبقى إنت على الموقع: المتصفح مش بيسمح بمسح مكتبة الموبايل، استخدم «أضف ملفات صوت» تحت.' : 'On the website the browser cannot scan your library; use the add-files button instead.'}</small>${has ? '' : ''}</section>`;
   }
   function ffMediaRender() {
     const box = document.getElementById('ff-media-list');
@@ -469,6 +507,8 @@ V119 = [
         """  setTimeout(ffUpdateCheck, 3500);
   try {
     root.addEventListener('click', function (ev) {
+      const helpBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ff-help]') : null;
+      if (helpBtn) { ev.preventDefault(); ffHelpOpen(); return; }
       const scan = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media-scan]') : null;
       if (scan) { ev.preventDefault(); ffMediaScan(); return; }
       const play = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media]') : null;
