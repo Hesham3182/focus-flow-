@@ -1,6 +1,8 @@
 package com.hesham.focusflow;
 
+import android.Manifest;
 import android.content.ContentResolver;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -10,7 +12,10 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -22,12 +27,37 @@ import java.util.Map;
 
 // v121: the phone's own music and video, read straight from MediaStore, plus a
 // loopback server so the WebView can actually play a content:// file.
-@CapacitorPlugin(name = "FFMedia")
+@CapacitorPlugin(name = "FFMedia", permissions = {
+        @Permission(alias = "media", strings = {
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+        })
+})
 public class MediaPlugin extends Plugin {
 
     private static ServerSocket server;
     private static int port = 0;
     private static final Map<String, Uri> served = new HashMap<String, Uri>();
+
+    // Android 13+ needs the media permission granted at runtime; without it a
+    // MediaStore query comes back with the app's own files only.
+    @PluginMethod
+    public void requestAccess(PluginCall call) {
+        if (getPermissionState("media") == PermissionState.GRANTED) {
+            call.resolve(new JSObject().put("granted", true));
+            return;
+        }
+        requestPermissionForAlias("media", call, "mediaPerms");
+    }
+
+    @PermissionCallback
+    private void mediaPerms(PluginCall call) {
+        boolean ok = getPermissionState("media") == PermissionState.GRANTED;
+        JSObject ret = new JSObject();
+        ret.put("granted", ok);
+        call.resolve(ret);
+    }
 
     @PluginMethod
     public void list(PluginCall call) {
