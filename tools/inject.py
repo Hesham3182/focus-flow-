@@ -80,12 +80,94 @@ V118 = [
 ]
 
 
+# v119: Emo sees the real week (the timetable he imported from Google Calendar) and
+# his study rules, the exam field starts filled instead of empty, and the plan screen
+# says so when there are no lessons to plan around.
+V119 = [
+    (
+        "  function aiPlanPrompt(req) {",
+        """  // v119: the timetable week runs Saturday first, so a JS weekday maps to
+  // (getDay()+1)%7. Getting this wrong would plan around the wrong day's lessons.
+  function aiTtIndex(date) { return (new Date(date).getDay() + 1) % 7; }
+  function aiTtItems(dayIndex) {
+    const days = ttDays();
+    const items = (days[dayIndex] && days[dayIndex].items) ? days[dayIndex].items : [];
+    return items.filter(it => it && it.k === 'l' && it.a && it.b)
+      .slice()
+      .sort((a, b) => String(a.a).localeCompare(String(b.a)));
+  }
+  function aiLessonLines() {
+    const days = ttDays();
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const items = aiTtItems(i);
+      // the plan's week index is the JS weekday (0=الأحد .. 6=السبت), so spell it out:
+      // the timetable week starts on Saturday, and a wrong mapping would plan around
+      // the wrong day's lessons.
+      const name = ((days[i] && days[i].ar) || '') + ' (d=' + ((i + 6) % 7) + ')';
+      if (!items.length) { out.push(name + ': مفيش دروس'); continue; }
+      out.push(name + ': ' + items.map(it => it.a + '-' + it.b + ' ' + ttItemName(it)).join('، '));
+    }
+    return out.join('\\n');
+  }
+  function aiTodayLessons(dateKey) {
+    const items = aiTtItems(aiTtIndex(dateKey || localDateKey()));
+    return items.length ? items.map(it => it.a + '-' + it.b + ' ' + ttItemName(it)).join('، ') : '';
+  }
+  function aiLessonCount() {
+    let n = 0;
+    for (let i = 0; i < 7; i++) n += aiTtItems(i).length;
+    return n;
+  }
+  function aiTtSig() {
+    const parts = [];
+    for (let i = 0; i < 7; i++) parts.push(aiTtItems(i).map(it => it.a + it.b + it.n).join(','));
+    return parts.join('|').slice(0, 400);
+  }
+  function aiPlanPrompt(req) {""",
+        1,
+    ),
+    (
+        "      `المواد، والكود اللي بين القوسين هو اللي تكتبه في s: ${subs}.`,",
+        """      `المواد، والكود اللي بين القوسين هو اللي تكتبه في s: ${subs}.`,
+      `دروسي في الأسبوع (مواعيد ثابتة، مش وقت مذاكرة):\\n${req.lessons || 'مفيش دروس مسجلة'}`,
+      `دروسي النهاردة: ${req.todayLessons || 'مفيش'}`,
+      'قواعد لازم تلتزم بيها:',
+      '- ممنوع أي كتلة مذاكرة تتداخل مع وقت درس.',
+      '- قبل كل درس، حط كتلة مراجعة قصيرة (١٥ لـ ٣٠ دقيقة) لنفس المادة، في نفس اليوم أو اليوم اللي قبله.',
+      '- اليوم اللي فيه دروس كتير يبقى مذاكرته أخف، واليوم اللي فيه دروس قليلة يبقى أطول.',
+      '- المادة التقيلة (الفيزياء لو موجودة في موادك) حطها في الأيام الخفيفة وبجلسات أطول.',
+      '- كل ٧ أيام حط يوم لمراجعة التراكمات اللي فاتت بدل مواد جديدة.',""",
+        1,
+    ),
+    (
+        "    const req = { exam: p.exam, start: p.start, daily: p.daily, wake: p.wake || '07:00', sleep: p.sleep || '23:00', today: p.today || p.daily, subjects: p.subjects.map(id => [id, aiSubjectPlain(id)]) };",
+        "    const req = { exam: p.exam, start: p.start, daily: p.daily, wake: p.wake || '07:00', sleep: p.sleep || '23:00', today: p.today || p.daily, subjects: p.subjects.map(id => [id, aiSubjectPlain(id)]), lessons: aiLessonLines(), todayLessons: aiTodayLessons(), ttSig: aiTtSig() };",
+        1,
+    ),
+    (
+        "    return [req.exam, req.start, req.daily, req.wake, req.sleep, req.today, req.subjects.map(x => x[0]).join('|')].join('#');",
+        "    return [req.exam, req.start, req.daily, req.wake, req.sleep, req.today, req.subjects.map(x => x[0]).join('|'), req.ttSig || ''].join('#');",
+        1,
+    ),
+    (
+        """value="${planOk(p) ? p.exam : ''}"/>""",
+        """dir="ltr" value="${planOk(p) ? p.exam : localDateKey(new Date(Date.now() + 30 * 86400000))}"/>""",
+        1,
+    ),
+    (
+        '''<div class="plan-form-actions"><button class="solid-button" type="submit">${icon('check')}${planOk(p) ? t('planUpdate') : t('planMake')}''',
+        '''${aiLessonCount() ? "" : `<small class="plan-daily-note plan-tt-note">${isAr() ? "مفيش دروس في جدولك، فإيمو هيوزّع المواد على الوقت الفاضي بس. استورد دروسك من جوجل كالندر (الجدول ← استيراد) وهو هيبني الخطة حوالين مواعيدها." : "No lessons in your timetable yet, so the plan only fills free time. Import them from Google Calendar (Timetable, Import) and it will plan around them."}</small>`}<div class="plan-form-actions"><button class="solid-button" type="submit">${icon('check')}${planOk(p) ? t('planUpdate') : t('planMake')}''',
+        1,
+    ),
+]
+
 def patch_v118(path):
     src = io.open(path, encoding='utf-8').read()
-    for old, new, want in V118:
+    for old, new, want in V118 + V119:
         n = src.count(old)
         if n != want:
-            sys.exit('v118 patch anchor matched %d times (wanted %d) in %s: %r' % (n, want, path, old[:70]))
+            sys.exit('v11x patch anchor matched %d times (wanted %d) in %s: %r' % (n, want, path, old[:70]))
         src = src.replace(old, new)
     io.open(path, 'w', encoding='utf-8').write(src)
     print('v118 fixes applied to', path)
