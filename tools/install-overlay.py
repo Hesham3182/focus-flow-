@@ -5,7 +5,7 @@ src = os.path.join(root, 'native-android', 'com', 'hesham', 'focusflow')
 dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham', 'focusflow')
 if not os.path.isdir(dst):
     sys.exit('missing generated java dir: ' + dst)
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'BackupPlugin.java', 'SoundChannelPlugin.java', 'SoundFileProvider.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'MediaPlugin.java', 'UpdatePlugin.java', 'BackupPlugin.java', 'SoundChannelPlugin.java', 'SoundFileProvider.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
 
 man = os.path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
