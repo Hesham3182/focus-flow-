@@ -297,6 +297,20 @@ V119 = [
         1,
     ),
 
+
+    # v120: pick several songs or videos at once from the phone, and keep them in the
+    # same place the single-file import already writes to.
+    (
+        '<input class="audio-file-input" id="user-video-file" type="file" accept="video/*,.mp4,.m4v,.webm,.mov,.ogv" aria-label="${t(\'addVideo\')}"/>',
+        '<input class="audio-file-input" id="user-video-file" type="file" multiple accept="video/*,.mp4,.m4v,.webm,.mov,.ogv" aria-label="${t(\'addVideo\')}"/>',
+        1,
+    ),
+    (
+        "    if (c.matches('#user-video-file')) { const file = (c.files || [])[0]; c.value = ''; if (file) void saveUserVideo(file); return; }",
+        "    if (c.matches('#user-video-file')) { const files = Array.from(c.files || []); c.value = ''; void (async () => { for (const file of files) { try { await saveUserVideo(file); } catch (e) {} } })(); return; }",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
