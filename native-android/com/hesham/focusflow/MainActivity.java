@@ -1,10 +1,13 @@
 package com.hesham.focusflow;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -21,6 +24,55 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception e) {
             // ignore
         }
+        deliverShare(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        try { setIntent(intent); } catch (Exception e) {}
+        deliverShare(intent);
+    }
+
+    // v120: the app accepts a share from other apps (a YouTube link, an audio link,
+    // plain text). The page decides what to do with it; here we only carry it over.
+    private void deliverShare(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (action == null || !action.equals(Intent.ACTION_SEND)) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        String title = intent.getStringExtra(Intent.EXTRA_TITLE);
+        if (title == null) title = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        if (text == null && title == null) return;
+        String json;
+        try {
+            JSONObject o = new JSONObject();
+            if (text != null) o.put("text", text);
+            if (title != null) o.put("title", title);
+            json = o.toString();
+        } catch (Exception e) {
+            return;
+        }
+        push(json, 0);
+        push(json, 1800);
+    }
+
+    private void push(final String json, long delay) {
+        final WebView view;
+        try {
+            view = getBridge() != null ? getBridge().getWebView() : null;
+        } catch (Exception e) {
+            return;
+        }
+        if (view == null) return;
+        final String js = "(function(){try{var d=" + json + ";"
+                + "if(window.__ffShare){window.__ffShare(d);}else{window.__ffPendingShare=d;}}catch(e){}})()";
+        view.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try { view.evaluateJavascript(js, null); } catch (Exception e) {}
+            }
+        }, delay);
     }
 
     // v118: the back button closed the app from any page, because this is a single
