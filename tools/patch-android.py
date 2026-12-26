@@ -19,7 +19,7 @@ need = [
     '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
     '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
     '<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
-    '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
+    '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
 ]
 add = [p for p in need if p not in s]
 if add:
