@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          for f in *.mp3 *.png *.svg *.mp4 manifest.json; do
+          for f in *.mp3 *.png *.svg *.mp4 manifest.json changelog.json; do
             if [ -f "$f" ]; then cp "$f" dist/; fi
           done
           cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
