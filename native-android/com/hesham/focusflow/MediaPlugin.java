@@ -39,6 +39,7 @@ public class MediaPlugin extends Plugin {
     private static ServerSocket server;
     private static int port = 0;
     private static final Map<String, Uri> served = new HashMap<String, Uri>();
+    private String lastErr = "";
 
     // Android 13+ needs the media permission granted at runtime; without it a
     // MediaStore query comes back with the app's own files only.
@@ -67,6 +68,8 @@ public class MediaPlugin extends Plugin {
         collect(cr, out, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, false);
         JSObject ret = new JSObject();
         ret.put("items", out);
+        ret.put("count", out.length());
+        ret.put("err", lastErr);
         call.resolve(ret);
     }
 
@@ -101,7 +104,9 @@ public class MediaPlugin extends Plugin {
                 n++;
             }
         } catch (Exception e) {
-            // a provider that refuses the query must not break the whole list
+            // a provider that refuses the query must not break the whole list, but the
+            // reason has to reach the page: an empty list with no reason is useless.
+            lastErr = (audio ? "audio: " : "video: ") + e.getClass().getSimpleName() + " " + e.getMessage();
         } finally {
             if (c != null) { try { c.close(); } catch (Exception e) {} }
         }
