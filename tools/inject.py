@@ -212,6 +212,7 @@ V119 = [
     const item = ffSharedList().find(x => x.id === id);
     if (!item) return;
     try { if (ffShareAudio) { ffShareAudio.pause(); ffShareAudio = null; } } catch (e) {}
+    if (item.kind === 'video') { ffVideoOverlay(item.url); return; }
     if (item.kind === 'audio') {
       try {
         ffShareAudio = new Audio(item.url);
@@ -222,7 +223,37 @@ V119 = [
     }
     try { window.open(item.url, '_blank', 'noopener'); } catch (e) {}
   }
+  // v124: a share can be a FILE (content:// URI) rather than text. The plugin streams
+  // it from the loopback server so the WebView can play it.
+  function ffShareFile(uri, mime, title) {
+    const plugin = ffMediaPlugin();
+    if (!plugin || !plugin.serve) { toast(isAr() ? 'استقبال الملفات شغال في التطبيق بس' : 'File shares work in the app only'); return; }
+    plugin.serve({ uri: uri }).then(function (res) {
+      const url = res && res.url;
+      if (!url) return;
+      const isVideo = String(mime).indexOf('video') === 0;
+      const isAudio = String(mime).indexOf('audio') === 0;
+      const id = 'sh-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.sharedLinks = [...ffSharedList(), { id: id, url: url, title: title || (isAudio ? (isAr() ? 'ملف صوتي' : 'Audio') : isVideo ? (isAr() ? 'فيديو' : 'Video') : (isAr() ? 'ملف' : 'File')), kind: isVideo ? 'video' : isAudio ? 'audio' : 'link', addedAt: Date.now() }].slice(-30);
+      activeView = 'ambience'; persist();
+      if (isVideo) ffVideoOverlay(url);
+      else if (isAudio) ffSharedPlay(id);
+      render();
+      toast(isAr() ? 'اتضاف في المشاركات' : 'Added to your shares');
+    }).catch(function () { toast(isAr() ? 'مش قادر أفتح الملف ده' : 'Could not open that file'); });
+  }
   function ffShareHandle(data) {
+    const uris = [];
+    try {
+      if (data && data.streamUri) uris.push(String(data.streamUri));
+      if (data && Array.isArray(data.streamUris)) data.streamUris.forEach(function (u) { if (u) uris.push(String(u)); });
+    } catch (e) {}
+    if (uris.length) {
+      const mime = String((data && data.mime) || '');
+      const nm = String((data && data.title) || '');
+      uris.forEach(function (u) { ffShareFile(u, mime, nm); });
+      return true;
+    }
     const raw = String((data && (data.url || data.text || data.title)) || '').trim();
     if (!raw) return false;
     const title = String((data && data.title) || '').trim().slice(0, 120);
