@@ -1004,6 +1004,53 @@ V119 = [
         1,
     ),
 
+
+    # v132: the phone library and the shares were one mixed list each. They are split
+    # now (songs / recordings / videos, and videos / audio / links), and a failed
+    # open says why instead of doing nothing.
+    (
+        """    return (ffMediaDiag ? '<small class="plan-daily-note" style="display:block;margin-bottom:8px;color:#9fc7b3">' + fxEsc(ffMediaDiag) + '</small>' : '') + ffMediaItems.slice(0, 300).map(function (it, i) {
+      const mins = Math.round((Number(it.duration) || 0) / 60000);
+      return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || (it.kind === 'video' ? (isAr() ? 'فيديو' : 'Video') : (isAr() ? 'صوت' : 'Audio')))}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-media="${fxEsc(String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}">${icon('play')}</button></div></div>`;
+    }).join('');""",
+        """    const diag = ffMediaDiag ? '<small class="plan-daily-note" style="display:block;margin-bottom:8px;color:#9fc7b3">' + fxEsc(ffMediaDiag) + '</small>' : '';
+    const row = function (it, i) {
+      const mins = Math.round((Number(it.duration) || 0) / 60000);
+      return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || '')}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-media="${fxEsc(String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}">${icon('play')}</button></div></div>`;
+    };
+    const sec = function (title, items) {
+      if (!items.length) return '';
+      return '<div class="section-title-row" style="margin:14px 0 6px"><div><h3 style="font-size:13.5px;color:#cfe9db;margin:0">' + title + ' <span style="color:#7fae95;font-size:11.5px">' + items.length + '</span></h3></div></div>' + items.slice(0, 200).map(row).join('');
+    };
+    const songs = ffMediaItems.filter(function (x) { return x.kind !== 'video' && x.music; });
+    const recs = ffMediaItems.filter(function (x) { return x.kind !== 'video' && !x.music; });
+    const vids = ffMediaItems.filter(function (x) { return x.kind === 'video'; });
+    return diag + sec(isAr() ? 'أغاني' : 'Songs', songs) + sec(isAr() ? 'تسجيلات وصوت' : 'Recordings and audio', recs) + sec(isAr() ? 'فيديوهات' : 'Videos', vids);""",
+        1,
+    ),
+    (
+        """    return ffSharedList().map(item => `<div class="playlist-track"><span class="playlist-track-index">${item.kind === 'audio' ? icon('music') : icon('link')}</span><div class="playlist-track-copy"><strong>${fxEsc(item.title || item.url)}</strong><small>${fxEsc(String(item.url || '').slice(0, 70))}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-share="play" data-ff-id="${fxEsc(item.id)}" aria-label="${t('playTrack')}">${icon('play')}</button><button class="delete-task" type="button" data-ff-share="remove" data-ff-id="${fxEsc(item.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`).join('');""",
+        """    const row = (item) => `<div class="playlist-track"><span class="playlist-track-index">${item.kind === 'audio' ? icon('music') : item.kind === 'video' ? icon('video') : icon('link')}</span><div class="playlist-track-copy"><strong>${fxEsc(item.title || item.url)}</strong><small>${fxEsc(String(item.url || '').slice(0, 70))}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-share="play" data-ff-id="${fxEsc(item.id)}" aria-label="${t('playTrack')}">${icon('play')}</button><button class="delete-task" type="button" data-ff-share="remove" data-ff-id="${fxEsc(item.id)}" aria-label="${t('remove')}">${icon('trash')}</button></div></div>`;
+    const all = ffSharedList();
+    const sec = function (title, items) {
+      if (!items.length) return '';
+      return '<div class="section-title-row" style="margin:14px 0 6px"><div><h3 style="font-size:13.5px;color:#cfe9db;margin:0">' + title + ' <span style="color:#7fae95;font-size:11.5px">' + items.length + '</span></h3></div></div>' + items.map(row).join('');
+    };
+    return sec(isAr() ? 'فيديوهات' : 'Videos', all.filter(x => x.kind === 'video'))
+      + sec(isAr() ? 'صوت وتسجيلات' : 'Audio and recordings', all.filter(x => x.kind === 'audio'))
+      + sec(isAr() ? 'لينكات' : 'Links', all.filter(x => x.kind !== 'video' && x.kind !== 'audio'));""",
+        1,
+    ),
+    (
+        """    }).catch(function () {});
+  }
+  function ffVideoOverlay(url) {""",
+        """    }).catch(function (e) { toast((isAr() ? 'مش قادر أفتح الملف — ' : 'Could not open the file - ') + String((e && e.message) || e).slice(0, 90)); });
+  }
+  function ffVideoOverlay(url) {""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
