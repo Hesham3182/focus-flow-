@@ -772,6 +772,59 @@ V119 = [
         1,
     ),
 
+
+    # v127: the media scan told the user nothing when it came back empty, and the
+    # permission answer was a single yes/no that was always "no" on Android 13+.
+    (
+        "  let ffMediaItems = null, ffMediaBusy = false;",
+        "  let ffMediaItems = null, ffMediaBusy = false, ffMediaDiag = '';",
+        1,
+    ),
+    (
+        """    if (!ffMediaItems.length) return `<div class="playlist-empty">${isAr() ? 'مفيش حاجة في مكتبة الموبايل.' : 'Nothing in the phone library.'}</div>`;
+    return ffMediaItems.slice(0, 300).map(""",
+        """    if (!ffMediaItems.length) return `<div class="playlist-empty">${isAr() ? 'مفيش حاجة في مكتبة الموبايل.' : 'Nothing in the phone library.'}</div>` + (ffMediaDiag ? '<small class="plan-daily-note" style="display:block;margin-top:8px;color:#e0b06a">' + fxEsc(ffMediaDiag) + '</small>' : '');
+    return (ffMediaDiag ? '<small class="plan-daily-note" style="display:block;margin-bottom:8px;color:#9fc7b3">' + fxEsc(ffMediaDiag) + '</small>' : '') + ffMediaItems.slice(0, 300).map(""",
+        1,
+    ),
+    (
+        """    const go = function () {
+      plugin.list().then(function (res) {
+        ffMediaItems = (res && res.items) || [];
+        ffMediaBusy = false;
+        ffMediaRender();
+        const err = (res && res.err) ? String(res.err) : '';
+        if (!ffMediaItems.length) {""",
+        """    const go = function (access) {
+      plugin.list().then(function (res) {
+        ffMediaItems = (res && res.items) || [];
+        ffMediaBusy = false;
+        const err = (res && res.err) ? String(res.err) : '';
+        const a = (res && typeof res.audio === 'boolean') ? res.audio : (!access || access.audio !== false);
+        const v = (res && typeof res.video === 'boolean') ? res.video : (!access || access.video !== false);
+        const sdk = (res && res.sdk) ? String(res.sdk) : '';
+        ffMediaDiag = isAr()
+          ? ('صلاحيات: صوت ' + (a ? 'ممنوح' : 'مرفوض') + ' · فيديو ' + (v ? 'ممنوح' : 'مرفوض') + (sdk ? ' · أندرويد ' + sdk : '') + ' · الملفات: ' + ffMediaItems.length + (err ? ' · ' + err : ''))
+          : ('permissions: audio ' + (a ? 'granted' : 'denied') + ' · video ' + (v ? 'granted' : 'denied') + (sdk ? ' · Android ' + sdk : '') + ' · files: ' + ffMediaItems.length + (err ? ' · ' + err : ''));
+        ffMediaRender();
+        if (!ffMediaItems.length) {""",
+        1,
+    ),
+    (
+        """        plugin.requestAccess().then(function (r) { if (r && r.granted === false) { ffMediaBusy = false; toast(isAr() ? 'محتاج صلاحية قراءة الميديا' : 'Media permission is needed'); return; } go(); })
+          .catch(function () { go(); });
+      } else { go(); }""",
+        """        plugin.requestAccess().then(function (r) { go(r || null); })
+          .catch(function () { go(null); });
+      } else { go(null); }""",
+        1,
+    ),
+    (
+        "      }).catch(function (e) { ffMediaBusy = false; toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });",
+        """      }).catch(function (e) { ffMediaBusy = false; ffMediaDiag = String((e && e.message) || e).slice(0, 140); ffMediaRender(); toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
