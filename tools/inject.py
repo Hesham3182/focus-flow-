@@ -953,6 +953,47 @@ V119 = [
         1,
     ),
 
+
+    # v130: the "?" goes back to being the animated page tour (it never was meant to
+    # be a text panel), a small spark next to it opens "what is new", and the tour
+    # learned the cards added since it was written.
+    (
+        "else if(action==='start-tour'){if(typeof ffHelpOpen==='function'){ffHelpOpen();}else{startPageTour();}}",
+        """else if(action==='start-tour')startPageTour();
+    else if(action==='ff-whatsnew')ffHelpOpen();""",
+        1,
+    ),
+    (
+        """<button class="icon-button ff-bell-button" type="button" data-action="view" data-view="notifications\"""",
+        """<button class="icon-button ff-whatsnew-button" type="button" data-action="ff-whatsnew" aria-label="${isAr() ? 'الجديد في التطبيق' : 'What is new'}" title="${isAr() ? 'الجديد في التطبيق' : 'What is new'}">${icon('spark')}</button><button class="icon-button ff-bell-button" type="button" data-action="view" data-view="notifications\"""",
+        1,
+    ),
+    (
+        """        + '<button type="button" id="ff-help-tour" style="margin-top:4px;background:transparent;border:1px solid #2f7a58;color:#cfe9db;border-radius:10px;padding:9px 12px;font-size:12px;width:100%">' + (isAr() ? 'ابدأ الجولة' : 'Start the tour') + '</button>'""",
+        "",
+        1,
+    ),
+    (
+        "  const PAGE_TOURS = {",
+        """  Object.assign(TEXT.ar, { tourA4t:'مكتبة الموبايل', tourA4d:'زرار «افحص مكتبة الموبايل» بيجيب أغانيك وفيديوهاتك من تليفونك. أول مرة هيطلب صلاحية، اقبلها.', tourA5t:'اللينكات والمشاركات', tourA5d:'أي لينك أو ملف بيتبعت من تطبيق تاني بيتجمع هنا، وتشغّله بدوسة.', tourU1t:'شريط التحديث', tourU1d:'لما تنزل نسخة جديدة يظهر شريط تحت. دوسة واحدة بتثبتها فوق القديمة من غير ما تمسح حاجة.' });
+  Object.assign(TEXT.en, { tourA4t:'Phone library', tourA4d:'The scan button brings your own songs and videos in. It asks for permission the first time.', tourA5t:'Links and shares', tourU1d:'When a newer build is out a bar appears at the bottom; one tap installs it over the old one.', tourA5d:'Anything shared from another app lands here, ready to play.' });
+  const PAGE_TOURS = {""",
+        1,
+    ),
+    (
+        """      { sel:'.timer-panel', title:'tourF1t', desc:'tourF1d' },""",
+        """      { sel:'.timer-panel', title:'tourF1t', desc:'tourF1d' },
+      { sel:'#ff-update-bar', title:'tourU1t', desc:'tourU1d' },""",
+        1,
+    ),
+    (
+        """      { sel:'.pl-list-panel', title:'tourA1t', desc:'tourA1d' },""",
+        """      { sel:'.pl-list-panel', title:'tourA1t', desc:'tourA1d' },
+      { sel:'.pl-media-panel', title:'tourA4t', desc:'tourA4d' },
+      { sel:'.pl-yt-panel', title:'tourA5t', desc:'tourA5d' },""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
