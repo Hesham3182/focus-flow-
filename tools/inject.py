@@ -994,6 +994,16 @@ V119 = [
         1,
     ),
 
+
+    # v131: the top bar had two bell-looking buttons. The sound toggle's speaker read
+    # as a second bell, so it goes; muting stays in Settings -> الصوت, and the bar is
+    # now EN | ▶ | ? | bell | spark.
+    (
+        """<button class="icon-button" type="button" data-action="toggle-sound" aria-label="${t('silentMode')}" title="${t('soundTitle')}">${icon(state.settings.silent?'mute':'sound')}</button>""",
+        "",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
