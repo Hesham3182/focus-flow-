@@ -884,6 +884,75 @@ V119 = [
         1,
     ),
 
+
+    # v129: one "?" for everything. The feature list comes from changelog.json so a
+    # new version only edits that file, the tour moved inside the panel, and the
+    # extra "?" the media card had is gone.
+    (
+        """<button class="icon-button" type="button" data-ff-help="1" aria-label="${isAr() ? 'إيه الجديد' : 'What is new'}" title="${isAr() ? 'إيه الجديد' : 'What is new'}" style="margin-inline-start:auto">؟</button>""",
+        "",
+        1,
+    ),
+    (
+        "  function ffHelpRows() {",
+        """  function ffHelpRows() {
+    const ffFeat = (ffChangelog && Array.isArray(ffChangelog.features)) ? ffChangelog.features : null;
+    if (ffFeat && ffFeat.length) return ffFeat.map(function (x) { return [String(x.t || ''), String(x.d || '')]; });""",
+        1,
+    ),
+    (
+        "  function ffHelpOpen() {",
+        """  function ffHelpFeatureHtml() {
+    return ffHelpRows().map(function (r) {
+      return '<div style="margin:0 0 12px"><strong style="display:block;color:#e8f5ee;font-size:14px;margin-bottom:3px">' + fxEsc(r[0]) + '</strong><span style="color:#9fc7b3;font-size:12.5px;line-height:1.7">' + fxEsc(r[1]) + '</span></div>';
+    }).join('');
+  }
+  function ffHelpOpen() {""",
+        1,
+    ),
+    (
+        """        + rows
+        + '<div style="border-top:1px solid #2f7a58;margin:4px 0 12px"></div>'""",
+        """        + '<div id="ff-help-features">' + ffHelpFeatureHtml() + '</div>'
+        + '<div style="border-top:1px solid #2f7a58;margin:4px 0 12px"></div>'""",
+        1,
+    ),
+    (
+        """        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'""",
+        """        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'
+        + '<button type="button" id="ff-help-tour" style="margin-top:4px;background:transparent;border:1px solid #2f7a58;color:#cfe9db;border-radius:10px;padding:9px 12px;font-size:12px;width:100%">' + (isAr() ? 'ابدأ الجولة' : 'Start the tour') + '</button>'""",
+        1,
+    ),
+    (
+        """      ffChangelogLoad(function () {
+        const area = document.getElementById('ff-changelog');
+        if (area) area.innerHTML = ffChangelogHtml();
+      });""",
+        """      ffChangelogLoad(function () {
+        const area = document.getElementById('ff-changelog');
+        if (area) area.innerHTML = ffChangelogHtml();
+        const feat = document.getElementById('ff-help-features');
+        if (feat) feat.innerHTML = ffHelpFeatureHtml();
+      });""",
+        1,
+    ),
+    (
+        "      box.addEventListener('click', function (ev) { if (ev.target === box) box.remove(); });",
+        """      const tourBtn = box.querySelector('#ff-help-tour');
+      if (tourBtn) tourBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        box.remove();
+        try { startPageTour(); } catch (e) {}
+      });
+      box.addEventListener('click', function (ev) { if (ev.target === box) box.remove(); });""",
+        1,
+    ),
+    (
+        "else if(action==='start-tour')startPageTour();",
+        "else if(action==='start-tour'){if(typeof ffHelpOpen==='function'){ffHelpOpen();}else{startPageTour();}}",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
