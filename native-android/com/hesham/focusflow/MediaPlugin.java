@@ -5,6 +5,7 @@ import android.content.ContentResolver;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.MediaStore;
 
 import com.getcapacitor.JSArray;
@@ -41,12 +42,45 @@ public class MediaPlugin extends Plugin {
     private static final Map<String, Uri> served = new HashMap<String, Uri>();
     private String lastErr = "";
 
-    // Android 13+ needs the media permission granted at runtime; without it a
-    // MediaStore query comes back with the app's own files only.
+    // v127: each permission is checked on its own, by Android version. The alias
+    // holds READ_EXTERNAL_STORAGE too, and on Android 13+ that permission can never
+    // be granted to a targetSdk 33 app, so getPermissionState(alias) stayed DENIED
+    // even after the user allowed music and videos - the page then stopped at
+    // "permission needed" and never ran the query.
+    private boolean granted(String permission) {
+        try {
+            return getContext().checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean audioOk() {
+        return Build.VERSION.SDK_INT >= 33
+                ? granted(Manifest.permission.READ_MEDIA_AUDIO)
+                : granted(Manifest.permission.READ_EXTERNAL_STORAGE);
+    }
+
+    private boolean videoOk() {
+        return Build.VERSION.SDK_INT >= 33
+                ? granted(Manifest.permission.READ_MEDIA_VIDEO)
+                : granted(Manifest.permission.READ_EXTERNAL_STORAGE);
+    }
+
+    private JSObject accessState() {
+        JSObject ret = new JSObject();
+        boolean a = audioOk(), v = videoOk();
+        ret.put("granted", a || v);
+        ret.put("audio", a);
+        ret.put("video", v);
+        ret.put("sdk", Build.VERSION.SDK_INT);
+        return ret;
+    }
+
     @PluginMethod
     public void requestAccess(PluginCall call) {
-        if (getPermissionState("media") == PermissionState.GRANTED) {
-            call.resolve(new JSObject().put("granted", true));
+        if (audioOk() || videoOk()) {
+            call.resolve(accessState());
             return;
         }
         requestPermissionForAlias("media", call, "mediaPerms");
@@ -54,23 +88,39 @@ public class MediaPlugin extends Plugin {
 
     @PermissionCallback
     private void mediaPerms(PluginCall call) {
-        boolean ok = getPermissionState("media") == PermissionState.GRANTED;
-        JSObject ret = new JSObject();
-        ret.put("granted", ok);
-        call.resolve(ret);
+        call.resolve(accessState());
     }
 
+    // v127: the query runs off the main thread. A big library on the main thread is
+    // where an empty list or a frozen screen comes from.
     @PluginMethod
-    public void list(PluginCall call) {
-        JSArray out = new JSArray();
-        ContentResolver cr = getContext().getContentResolver();
-        collect(cr, out, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true);
-        collect(cr, out, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, false);
-        JSObject ret = new JSObject();
-        ret.put("items", out);
-        ret.put("count", out.length());
-        ret.put("err", lastErr);
-        call.resolve(ret);
+    public void list(final PluginCall call) {
+        final ContentResolver cr = getContext().getContentResolver();
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                JSObject ret = new JSObject();
+                try {
+                    JSArray out = new JSArray();
+                    lastErr = "";
+                    collect(cr, out, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true);
+                    collect(cr, out, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, false);
+                    ret.put("items", out);
+                    ret.put("count", out.length());
+                } catch (Exception e) {
+                    ret.put("items", new JSArray());
+                    ret.put("count", 0);
+                    lastErr = e.getClass().getSimpleName() + " " + e.getMessage();
+                }
+                ret.put("err", lastErr);
+                ret.put("audio", audioOk());
+                ret.put("video", videoOk());
+                ret.put("sdk", Build.VERSION.SDK_INT);
+                call.resolve(ret);
+            }
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     private void collect(ContentResolver cr, JSArray out, Uri base, boolean audio) {
