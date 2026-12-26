@@ -3,6 +3,7 @@ package com.hesham.focusflow;
 import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
@@ -22,6 +23,16 @@ public class MainActivity extends BridgeActivity {
         try {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().clearCache(true);
+            }
+        } catch (Exception e) {
+            // ignore
+        }
+        // v123: the phone library is streamed from a server on 127.0.0.1 over plain
+        // http, and the page itself is https, so the WebView refuses the media by
+        // default. Nothing else in the app uses http.
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
         } catch (Exception e) {
             // ignore
