@@ -519,6 +519,121 @@ V119 = [
         1,
     ),
 
+
+    # v123: the prayer page could stay empty for the whole day after a single failed
+    # request: one attempt marked the day as tried, and the page refused to try again.
+    # Now it retries, falls back to the last good times, says what happened, and the
+    # location is saved by itself and refreshed once a month.
+    (
+        "    prayerFetchBusy=true; prayerLoadError=false; prayerFetchAttemptDate=day;",
+        """    prayerFetchBusy=true; prayerLoadError=false; prayerFetchAttemptDate=day;
+    ffPrayerLastTry=Date.now();""",
+        1,
+    ),
+    (
+        "  async function fetchPrayerTimes(location=state.settings.prayerLocation) {",
+        """  let ffPrayerLastTry=0, ffPrayerTries=0, ffPrayerRetryTimer=null;
+  function ffPrayerRetryLater() {
+    if (ffPrayerTries >= 3) return;
+    ffPrayerTries += 1;
+    if (ffPrayerRetryTimer) return;
+    ffPrayerRetryTimer = setTimeout(function () {
+      ffPrayerRetryTimer = null;
+      // a failed day must not stay failed: clearing the attempt marker is what lets
+      // the 10s monitor and the page try again.
+      prayerFetchAttemptDate = '';
+      try { void fetchPrayerTimes(); } catch (e) {}
+    }, 15000 * ffPrayerTries);
+  }
+  async function fetchPrayerTimes(location=state.settings.prayerLocation) {""",
+        1,
+    ),
+    (
+        """      state.prayerData={date:day,timings,hijri:payload.data.date?.hijri||null,locationName:location?.name||location?.city||'Cairo',tz:String(payload.data.meta?.timezone||'')};
+      state.settings.prayerLocation=location; prayerLoadError=false; persist();""",
+        """      state.prayerData={date:day,timings,hijri:payload.data.date?.hijri||null,locationName:location?.name||location?.city||'Cairo',tz:String(payload.data.meta?.timezone||'')};
+      state.prayerCache={date:day,timings,tz:String(payload.data.meta?.timezone||''),locationName:state.prayerData.locationName};
+      state.prayerErr='';
+      state.settings.prayerLocation=location; prayerLoadError=false; ffPrayerTries=0; persist();""",
+        1,
+    ),
+    (
+        """    }catch{
+      prayerLoadError=true;
+      if(!state.prayerData)toast(t('prayerTimesUnavailable'));
+    }finally{""",
+        """    }catch(err){
+      prayerLoadError=true;
+      try { state.prayerErr=String((err && err.message) || err || 'error').slice(0,120); } catch (e) {}
+      if(!state.prayerData)toast(t('prayerTimesUnavailable'));
+      ffPrayerRetryLater();
+    }finally{""",
+        1,
+    ),
+    (
+        "    const data=state.prayerData?.timings&&state.prayerData.date===localDateKey()?state.prayerData:null;",
+        """    let data=state.prayerData?.timings&&state.prayerData.date===localDateKey()?state.prayerData:null;
+    let ffStale=false;
+    if(!data&&state.prayerCache&&state.prayerCache.timings){data=state.prayerCache;ffStale=true;}""",
+        1,
+    ),
+    (
+        "    const prayerRows=PRAYERS_DISPLAY.map(",
+        """    let prayerRows=PRAYERS_DISPLAY.map(""",
+        1,
+    ),
+    (
+        "    if((!data||!data.timings?.Sunrise||state.prayerData?.date!==localDateKey())&&!prayerFetchBusy&&!prayerLoadError&&prayerFetchAttemptDate!==localDateKey())setTimeout(()=>{if(activeView==='muslim')void fetchPrayerTimes();},0);",
+        """    // one failed try used to lock the page for the rest of the day; now a stale page
+    // retries itself twenty seconds after the last attempt.
+    const ffCanTry = !prayerFetchBusy && (Date.now() - ffPrayerLastTry > 20000) && (!prayerLoadError || Date.now() - ffPrayerLastTry > 20000);
+    if((!data||!data.timings?.Sunrise||state.prayerData?.date!==localDateKey())&&ffCanTry)setTimeout(()=>{if(activeView==='muslim')void fetchPrayerTimes();},0);
+    if(ffStale||prayerLoadError){
+      prayerRows+=`<div class="plan-daily-note" style="margin-top:8px">${ffStale?(isAr()?'دي أوقات آخر تحديث ناجح، النهاردة لسه محتاج نت وصل.':'These are the last times that loaded; today still needs a connection.'):(isAr()?'مش قادر أجيب مواقيت النهاردة. دوس «تحديث المواقيت».':'Could not load today\\'s times. Tap refresh.')}</div><button class="solid-button" type="button" data-action="prayer-refresh" style="margin-top:8px">${isAr()?'تحديث المواقيت':'Refresh times'}</button>`;
+    }""",
+        1,
+    ),
+    (
+        "  function requestPrayerLocation(quiet=false) {",
+        """  // v123: the city is saved by itself the first time, and checked again once a month.
+  function ffSaveLocStamp() { try { lsSet('ff.locAt', String(Date.now())); } catch (e) {} }
+  function ffLocStale() {
+    try { const at = Number(lsGet('ff.locAt') || 0); return !at || Date.now() - at > 30 * 86400000; } catch (e) { return true; }
+  }
+  function ffAutoLocation() {
+    // A city he picked by hand is never replaced by the phone's position: only an
+    // empty location, or one that came from the phone itself, is refreshed - and only
+    // after a month.
+    try {
+      const loc = state.settings.prayerLocation;
+      const fromPhone = !loc || loc.type === 'coords' || !loc.city || loc.city === 'Cairo';
+      if (fromPhone && ffLocStale()) { requestPrayerLocation(true); return; }
+      if (!state.prayerData || state.prayerData.date !== localDateKey()) { prayerFetchAttemptDate = ''; void fetchPrayerTimes(); }
+    } catch (e) {}
+  }
+  function requestPrayerLocation(quiet=false) {""",
+        1,
+    ),
+    (
+        """      const location={type:'coords',latitude:position.coords.latitude,longitude:position.coords.longitude,name:t('useLocation')};
+      void fetchPrayerTimes(location);""",
+        """      const location={type:'coords',latitude:position.coords.latitude,longitude:position.coords.longitude,name:t('useLocation')};
+      ffSaveLocStamp();
+      void fetchPrayerTimes(location);""",
+        1,
+    ),
+    (
+        "if(state.settings.autoPrayerLocation)requestPrayerLocation(true);",
+        """if(state.settings.autoPrayerLocation)ffAutoLocation();
+  window.addEventListener('online',function(){try{if(!state.prayerData||state.prayerData.date!==localDateKey()){prayerFetchAttemptDate='';void fetchPrayerTimes();}}catch(e){}});""",
+        1,
+    ),
+
+    (
+        "prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerLastAlert:",
+        "prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerCache: saved.prayerCache && typeof saved.prayerCache === 'object' ? saved.prayerCache : null, prayerErr: typeof saved.prayerErr === 'string' ? saved.prayerErr : '', prayerLastAlert:",
+        1,
+    ),
 ]
 
 def patch_v118(path):
