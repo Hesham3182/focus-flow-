@@ -449,8 +449,13 @@ V119 = [
         ffMediaItems = (res && res.items) || [];
         ffMediaBusy = false;
         ffMediaRender();
-        toast(isAr() ? ('لقيت ' + ffMediaItems.length + ' ملف') : ('Found ' + ffMediaItems.length));
-      }).catch(function () { ffMediaBusy = false; toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });
+        const err = (res && res.err) ? String(res.err) : '';
+        if (!ffMediaItems.length) {
+          toast(isAr() ? ('المكتبة فاضية' + (err ? ' — ' + err : ' — يمكن الصلاحية لسه مش ممنوحة')) : ('Library empty' + (err ? ' - ' + err : ' - permission may not be granted')));
+        } else {
+          toast(isAr() ? ('لقيت ' + ffMediaItems.length + ' ملف') : ('Found ' + ffMediaItems.length));
+        }
+      }).catch(function (e) { ffMediaBusy = false; toast(isAr() ? 'مش قادر أقرا المكتبة' : 'Could not read the library'); });
     };
     try {
       if (plugin.requestAccess) {
