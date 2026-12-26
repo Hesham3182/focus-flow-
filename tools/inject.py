@@ -825,6 +825,65 @@ V119 = [
         1,
     ),
 
+
+    # v128: a notifications page of its own behind a bell in the top bar, and the
+    # alert rows taken out of Settings - they had grown into a crowd there.
+    (
+        "  const UI_NAV_IDS = ['focus', 'tasks', 'timetable', 'insights', 'ambience', 'muslim', 'settings'];",
+        "  const UI_NAV_IDS = ['focus', 'tasks', 'timetable', 'insights', 'ambience', 'muslim', 'notifications', 'settings'];",
+        1,
+    ),
+    (
+        """<div class="top-actions"><button class="icon-button tour-help-button" type="button" data-action="start-tour\"""",
+        """<div class="top-actions"><button class="icon-button ff-bell-button" type="button" data-action="view" data-view="notifications" aria-label="${isAr() ? 'الإشعارات' : 'Notifications'}" title="${isAr() ? 'الإشعارات' : 'Notifications'}">${icon('bell')}</button><button class="icon-button tour-help-button" type="button" data-action="start-tour\"""",
+        1,
+    ),
+    (
+        "body=activeView==='focus'?renderFocus()",
+        "body=activeView==='notifications'?renderNotifications():activeView==='focus'?renderFocus()",
+        1,
+    ),
+    (
+        "activeView==='admin'?'adminTitle':activeView)}",
+        "activeView==='admin'?'adminTitle':activeView==='notifications'?(isAr()?'الإشعارات':'Notifications'):activeView)}",
+        1,
+    ),
+    (
+        ": id === 'ambience' ? t('musicNav') : id === 'muslim' ? t('muslimCorner') : t('settings');",
+        ": id === 'ambience' ? t('musicNav') : id === 'muslim' ? t('muslimCorner') : id === 'notifications' ? (isAr() ? 'الإشعارات' : 'Notifications') : t('settings');",
+        1,
+    ),
+    (
+        " alerts: fxCard('settings', 'alerts', renderAlertSettings()),",
+        "",
+        1,
+    ),
+    (
+        "<p class=\"prayer-note\">${t('muslimCornerNotice')}</p>${pushCardHtml()}",
+        "<p class=\"prayer-note\">${t('muslimCornerNotice')}</p>",
+        1,
+    ),
+    (
+        "  function renderSettings() {",
+        """  // v128: notifications and sounds live on their own page now. The bell in the
+  // top bar opens it, and Settings keeps only the things that are not notifications.
+  function renderNotifications() {
+    const ar = isAr();
+    const intro = ar
+      ? 'كل حاجة بتخص الإشعارات والأصوات هنا: إشعارات الخلفية اللي بتيجي والتطبيق مقفول، وأصوات التنبيه جوه التطبيق.'
+      : 'Everything about notifications and sounds lives here: background notifications while the app is closed, and the in-app alert sounds.';
+    const note = '<section class="panel settings-card" data-fx-card="notifications:note"><div class="settings-heading"><span>' + icon('bell') + (ar ? 'الإشعارات' : 'Notifications') + '</span><div class="card-subtitle">' + intro + '</div></div>'
+      + '<p class="prayer-note">' + (ar ? 'التنبيهات اللي بتخص الصلاة والأذان مكانها في رُكن المسلم.' : 'Prayer and adhan alerts stay in the Muslim corner.') + '</p></section>';
+    return pageHead(ar ? 'الإشعارات' : 'Notifications', ar ? 'الإشعارات والأصوات في مكان واحد.' : 'Notifications and sounds in one place.', false)
+      + '<div class="settings-layout">' + note
+      + fxCard('notifications', 'push', pushCardHtml())
+      + fxCard('notifications', 'alerts', renderAlertSettings())
+      + '</div>';
+  }
+  function renderSettings() {""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
