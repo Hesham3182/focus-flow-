@@ -1,6 +1,7 @@
 package com.hesham.focusflow;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
@@ -9,6 +10,8 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 import org.json.JSONObject;
+
+import java.util.ArrayList;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -52,16 +55,38 @@ public class MainActivity extends BridgeActivity {
     private void deliverShare(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
-        if (action == null || !action.equals(Intent.ACTION_SEND)) return;
+        if (action == null) return;
+        boolean single = action.equals(Intent.ACTION_SEND);
+        boolean multi = action.equals(Intent.ACTION_SEND_MULTIPLE);
+        if (!single && !multi) return;
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         String title = intent.getStringExtra(Intent.EXTRA_TITLE);
         if (title == null) title = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-        if (text == null && title == null) return;
+        String stream = "";
+        ArrayList<String> streams = new ArrayList<String>();
+        try {
+            if (single) {
+                Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (u != null) stream = u.toString();
+            } else {
+                ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                if (list != null) for (Uri u : list) { if (u != null && streams.size() < 20) streams.add(u.toString()); }
+            }
+        } catch (Exception e) {}
+        String mime = intent.getType();
+        if (text == null && title == null && stream.isEmpty() && streams.isEmpty()) return;
         String json;
         try {
             JSONObject o = new JSONObject();
             if (text != null) o.put("text", text);
             if (title != null) o.put("title", title);
+            if (mime != null) o.put("mime", mime);
+            if (!stream.isEmpty()) o.put("streamUri", stream);
+            if (!streams.isEmpty()) {
+                org.json.JSONArray arr = new org.json.JSONArray();
+                for (String one : streams) arr.put(one);
+                o.put("streamUris", arr);
+            }
             json = o.toString();
         } catch (Exception e) {
             return;
