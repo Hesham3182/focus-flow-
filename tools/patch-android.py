@@ -97,3 +97,27 @@ io.open(os.path.join(xml_dir, 'ff_paths.xml'), 'w', encoding='utf-8').write(
     '    <cache-path name="ff_cache" path="." />\n'
     '</paths>\n')
 print('ff_paths.xml written')
+
+# v132: the WebView refused the loopback player (http://127.0.0.1) because cleartext
+# is off by default on targetSdk 28+, which is why a library item showed but tapping
+# it did nothing. Cleartext stays allowed for the loopback hosts only.
+io.open(os.path.join(xml_dir, 'ff_network.xml'), 'w', encoding='utf-8').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<network-security-config>\n'
+    '    <domain-config cleartextTrafficPermitted="true">\n'
+    '        <domain includeSubdomains="false">127.0.0.1</domain>\n'
+    '        <domain includeSubdomains="false">localhost</domain>\n'
+    '    </domain-config>\n'
+    '</network-security-config>\n')
+print('ff_network.xml written')
+
+s = io.open(man, encoding='utf-8').read()
+if 'networkSecurityConfig' not in s:
+    m = re.search(r'<application(\s)', s)
+    if not m:
+        sys.exit('cannot find <application> tag')
+    s = s[:m.start()] + '<application android:networkSecurityConfig="@xml/ff_network"' + m.group(1) + s[m.end():]
+    io.open(man, 'w', encoding='utf-8').write(s)
+    print('networkSecurityConfig added')
+else:
+    print('networkSecurityConfig already present')
