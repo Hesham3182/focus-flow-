@@ -127,7 +127,8 @@ public class MediaPlugin extends Plugin {
         String[] cols;
         if (audio) {
             cols = new String[]{MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME,
-                    MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.MIME_TYPE};
+                    MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.MIME_TYPE,
+                    MediaStore.Audio.Media.IS_MUSIC};
         } else {
             cols = new String[]{MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME,
                     MediaStore.Video.Media.DURATION, MediaStore.Video.Media.MIME_TYPE};
@@ -141,6 +142,7 @@ public class MediaPlugin extends Plugin {
             int artCol = audio ? c.getColumnIndex(cols[2]) : -1;
             int durCol = c.getColumnIndex(cols[audio ? 3 : 2]);
             int mimeCol = c.getColumnIndex(cols[audio ? 4 : 3]);
+            int musCol = audio ? c.getColumnIndex(MediaStore.Audio.Media.IS_MUSIC) : -1;
             int n = 0;
             while (c.moveToNext() && n < 800) {
                 JSObject item = new JSObject();
@@ -150,6 +152,9 @@ public class MediaPlugin extends Plugin {
                 item.put("artist", artCol >= 0 ? String.valueOf(c.getString(artCol)) : "");
                 item.put("duration", durCol >= 0 ? c.getLong(durCol) : 0);
                 item.put("mime", mimeCol >= 0 ? String.valueOf(c.getString(mimeCol)) : "");
+                // v132: IS_MUSIC tells songs apart from recordings, so the card can
+                // show them in two sections instead of one mixed list.
+                item.put("music", musCol >= 0 && c.getInt(musCol) == 1);
                 out.put(item);
                 n++;
             }
