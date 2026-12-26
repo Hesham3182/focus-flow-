@@ -178,8 +178,30 @@ public class MediaPlugin extends Plugin {
         try {
             startServer();
             if (port == 0) { call.reject("no server"); return; }
-            String key = "share-" + Math.abs(raw.hashCode()) + "-" + System.currentTimeMillis();
-            served.put(key, Uri.parse(raw));
+            // v132: a content:// URI handed over by another app stops being readable
+            // once the grant goes away (a restart is enough). The bytes are copied into
+            // the app's cache the first time and served from there after that, so a
+            // shared song still plays tomorrow.
+            String key = "share-" + Math.abs(raw.hashCode());
+            Uri use = Uri.parse(raw);
+            java.io.File cached = new java.io.File(getContext().getCacheDir(), key + ".bin");
+            try {
+                if (!cached.exists() || cached.length() == 0) {
+                    InputStream src = getContext().getContentResolver().openInputStream(Uri.parse(raw));
+                    if (src != null) {
+                        OutputStream dst = new java.io.FileOutputStream(cached);
+                        byte[] buf = new byte[64 * 1024];
+                        int n;
+                        while ((n = src.read(buf)) > 0) { dst.write(buf, 0, n); }
+                        try { dst.close(); } catch (Exception e) {}
+                        try { src.close(); } catch (Exception e) {}
+                    }
+                }
+                if (cached.exists() && cached.length() > 0) use = Uri.fromFile(cached);
+            } catch (Exception e) {
+                lastErr = "share copy: " + e.getClass().getSimpleName();
+            }
+            served.put(key, use);
             JSObject ret = new JSObject();
             ret.put("url", "http://127.0.0.1:" + port + "/m/" + key);
             call.resolve(ret);
