@@ -670,6 +670,108 @@ V119 = [
         "prayerData: saved.prayerData && typeof saved.prayerData === 'object' ? saved.prayerData : null, prayerCache: saved.prayerCache && typeof saved.prayerCache === 'object' ? saved.prayerCache : null, prayerErr: typeof saved.prayerErr === 'string' ? saved.prayerErr : '', prayerLastAlert:",
         1,
     ),
+
+    # v126: "what is new" fed by changelog.json, so the changes can be read inside
+    # the app. The copy kept on the device is what shows when there is no network.
+    (
+        "  function ffHelpRows() {",
+        """  // v126: the changelog, fetched from the repo and kept on the device.
+  const FF_CHANGELOG_URL = 'https://raw.githubusercontent.com/Hesham3182/focus-flow-/main/changelog.json';
+  let ffChangelog = null, ffChangelogStale = false, ffChangelogBusy = false;
+  function ffVerNum(v) {
+    const p = String(v || '').replace(/^v/, '').split('.').map(function (x) { return Number(x) || 0; });
+    return (p[0] || 0) * 1000000 + (p[1] || 0) * 1000 + (p[2] || 0);
+  }
+  function ffMyVersion() {
+    return String((typeof BUILD !== 'undefined' && BUILD) || APP_BUILD || '').replace(/^v/, '');
+  }
+  function ffChangelogCached() {
+    try { const raw = lsGet('ff.changelog'); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function ffChangelogLoad(done) {
+    if (ffChangelogBusy) return;
+    ffChangelogBusy = true;
+    const cached = ffChangelogCached();
+    if (cached && cached.versions) { ffChangelog = cached; ffChangelogStale = true; }
+    const finish = function () { ffChangelogBusy = false; try { if (done) done(); } catch (e) {} };
+    try {
+      const ac = new AbortController();
+      const to = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 6000);
+      fetch(FF_CHANGELOG_URL, { signal: ac.signal, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          clearTimeout(to);
+          if (j && Array.isArray(j.versions) && j.versions.length) {
+            ffChangelog = j;
+            ffChangelogStale = false;
+            try { lsSet('ff.changelog', JSON.stringify(j)); } catch (e) {}
+          }
+          finish();
+        })
+        .catch(function () { clearTimeout(to); ffChangelogStale = true; finish(); });
+    } catch (e) { finish(); }
+  }
+  function ffChangelogLatest() {
+    const data = ffChangelog || ffChangelogCached() || null;
+    let best = '';
+    if (data && Array.isArray(data.versions)) data.versions.forEach(function (it) { if (it && it.v && ffVerNum(it.v) > ffVerNum(best)) best = String(it.v); });
+    try {
+      const chk = JSON.parse(lsGet('ff.updateCheck') || 'null');
+      const tag = chk && chk.tag ? String(chk.tag).replace('apk-', '') : '';
+      if (tag && ffVerNum(tag) > ffVerNum(best)) best = tag;
+    } catch (e) {}
+    return best || ffMyVersion();
+  }
+  function ffChangelogHtml() {
+    const data = ffChangelog || ffChangelogCached() || null;
+    const mine = ffMyVersion();
+    const newest = ffChangelogLatest();
+    const list = data && Array.isArray(data.versions) ? data.versions.slice(0, 4) : [];
+    const head = '<div style="margin:0 0 10px;color:#e8f5ee;font-size:13px">'
+      + (isAr() ? ('إنت على النسخة ' + fxEsc(mine) + '، وآخر نسخة ' + fxEsc(newest)) : ('You are on ' + fxEsc(mine) + ', latest is ' + fxEsc(newest)))
+      + '</div>';
+    const rows = list.map(function (item) {
+      const notes = Array.isArray(item.notes) ? item.notes.slice(0, 3) : [];
+      return '<div style="margin:0 0 12px"><strong style="display:block;color:#cfe9db;font-size:13px">v' + fxEsc(String(item.v || '')) + (item.date ? ' · ' + fxEsc(String(item.date)) : '') + '</strong>'
+        + notes.map(function (n) { return '<span style="display:block;color:#9fc7b3;font-size:12.5px;line-height:1.7">• ' + fxEsc(String(n)) + '</span>'; }).join('')
+        + '</div>';
+    }).join('');
+    const stale = ffChangelogStale ? '<div style="color:#e0b06a;font-size:11.5px;margin-top:4px">' + (isAr() ? 'دي آخر قائمة محفوظة عندك — يمكن تكون قديمة.' : 'This is the last list saved on your device; it may be out of date.') + '</div>' : '';
+    return head + rows + stale;
+  }
+  function ffHelpRows() {""",
+        1,
+    ),
+    (
+        """        + rows + '</div>';
+      document.body.appendChild(box);
+      box.querySelector('#ff-help-x').addEventListener('click', function () { box.remove(); });""",
+        """        + rows
+        + '<div style="border-top:1px solid #2f7a58;margin:4px 0 12px"></div>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong style="color:#fff;font-size:14px">' + (isAr() ? 'الجديد في التطبيق' : 'What is new') + '</strong>'
+        + '<button type="button" id="ff-check-updates" style="background:#2f7a58;color:#fff;border:0;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700">' + (isAr() ? 'بحث عن تحديثات' : 'Check for updates') + '</button></div>'
+        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'
+        + '</div>';
+      document.body.appendChild(box);
+      box.querySelector('#ff-help-x').addEventListener('click', function () { box.remove(); });
+      const chk = box.querySelector('#ff-check-updates');
+      if (chk) chk.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        chk.disabled = true;
+        ffChangelogLoad(function () {
+          const area = document.getElementById('ff-changelog');
+          if (area) area.innerHTML = ffChangelogHtml();
+          chk.disabled = false;
+          ffUpdateCheck();
+        });
+      });
+      ffChangelogLoad(function () {
+        const area = document.getElementById('ff-changelog');
+        if (area) area.innerHTML = ffChangelogHtml();
+      });""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
