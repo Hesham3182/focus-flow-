@@ -114,6 +114,25 @@ public class MediaPlugin extends Plugin {
 
     // The WebView cannot load content:// URIs, so the file is streamed from a tiny
     // server on 127.0.0.1. Range is honoured, which is what lets a video seek.
+    // A share hands us a content:// URI the app is allowed to read. The WebView cannot
+    // open it, so it goes through the same loopback server.
+    @PluginMethod
+    public void serve(PluginCall call) {
+        String raw = call.getString("uri");
+        if (raw == null || !raw.startsWith("content://")) { call.reject("bad uri"); return; }
+        try {
+            startServer();
+            if (port == 0) { call.reject("no server"); return; }
+            String key = "share-" + Math.abs(raw.hashCode()) + "-" + System.currentTimeMillis();
+            served.put(key, Uri.parse(raw));
+            JSObject ret = new JSObject();
+            ret.put("url", "http://127.0.0.1:" + port + "/m/" + key);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("serve failed: " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void open(PluginCall call) {
         Long id = call.getLong("id");
