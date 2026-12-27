@@ -36,6 +36,10 @@ public class AdhanReceiver extends BroadcastReceiver {
             PrayerAlarmsPlugin.ensureWatchdog(context);
             return;
         }
+        try {
+            PrayerAlarmsPlugin.logFire(context, prayer, kind);
+        } catch (Exception ignored) {
+        }
         PowerManager.WakeLock wl = null;
         try {
             PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
