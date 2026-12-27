@@ -377,16 +377,26 @@
             if (/generativelanguage|firebasevertexai|aiplatform/.test(aiUrl)) {
               var pr = originalFetch.apply(window, arguments);
               try {
+                var model = '';
+                var mm = String(aiUrl).match(/models\/([^:?\/]+)/);
+                if (mm) model = mm[1];
                 pr.then(function (res) {
+                  var rec = { at: Date.now(), status: res ? res.status : 0, model: model, url: String(aiUrl).slice(0, 200), body: '' };
+                  var keep = function () {
+                    try {
+                      var log = JSON.parse(localStorage.getItem('ff.aiLog') || '[]');
+                      if (!Array.isArray(log)) log = [];
+                      log.unshift(rec);
+                      localStorage.setItem('ff.aiLog', JSON.stringify(log.slice(0, 8)));
+                      if (rec.status !== 200) localStorage.setItem('ff.aiLastError', JSON.stringify(rec));
+                    } catch (e) {}
+                    try { console.warn('[IMO] ' + rec.status + ' ' + rec.model + ' ' + rec.url + (rec.body ? ' :: ' + rec.body : '')); } catch (e) {}
+                  };
                   try {
                     if (res && res.ok === false) {
-                      res.clone().text().then(function (txt) {
-                        var rec = { at: Date.now(), status: res.status, url: String(aiUrl).slice(0, 220), body: String(txt || '').slice(0, 200) };
-                        try { localStorage.setItem('ff.aiLastError', JSON.stringify(rec)); } catch (e) {}
-                        try { console.warn('[IMO] HTTP ' + rec.status + ' ' + rec.url + ' :: ' + rec.body); } catch (e) {}
-                      }).catch(function () {});
-                    }
-                  } catch (e) {}
+                      res.clone().text().then(function (txt) { rec.body = String(txt || '').slice(0, 200); keep(); }).catch(keep);
+                    } else { keep(); }
+                  } catch (e) { keep(); }
                 }).catch(function () {});
               } catch (e) {}
               return pr;
