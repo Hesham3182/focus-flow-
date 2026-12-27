@@ -1558,6 +1558,22 @@ V119 = [
         1,
     ),
 
+
+    # v149: the adhan card shows what the last arming attempt actually did, so the
+    # numbers on screen stop contradicting each other.
+    (
+        """        + ffAdhanOk(s.armed > 0, (isAr() ? 'منبهات متظبطة دلوقتي: ' : 'Alarms armed now: ') + (s.armed || 0))""",
+        """        + ffAdhanOk(s.armed > 0, (isAr() ? 'منبهات متظبطة دلوقتي: ' : 'Alarms armed now: ') + (s.armed || 0))
+        + (function () {
+          try {
+            const a = window.__ffArm;
+            if (!a) return '<div style="font-size:11px;color:#7fae95;margin:0 0 6px">' + (isAr() ? 'لسه ما حاولتش أظبط منبهات في الجلسة دي.' : 'No arming attempt yet this session.') + '</div>';
+            return '<div style="font-size:11px;color:' + (a.armed > 0 ? '#9fc7b3' : '#e0b06a') + ';margin:0 0 6px;line-height:1.6">' + (isAr() ? 'آخر محاولة: بنيت ' : 'Last attempt: built ') + a.built + (isAr() ? ' · جاهز ' : ' · upcoming ') + a.future + (isAr() ? ' · بعتت ' : ' · sent ') + a.sent + (isAr() ? ' · أندرويد شايل ' : ' · Android holds ') + a.armed + (a.err ? ' · ' + fxEsc(a.err) : '') + '</div>';
+          } catch (e) { return ''; }
+        })()""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
