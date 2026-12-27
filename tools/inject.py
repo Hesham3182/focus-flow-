@@ -1377,19 +1377,16 @@ V119 = [
     # can be registered in the console, and a 403 says what to check instead of
     # "something failed".
     (
-        """      const app = appMod.initializeApp(FIREBASE_CONFIG);
-      try {
-        acSdk.initializeAppCheck(app, {""",
-        """      const app = appMod.initializeApp(FIREBASE_CONFIG);
-      try {
-        // a WebView cannot run reCAPTCHA Enterprise, so the app identifies itself
-        // with a debug token registered once in the Firebase console
-        if (window.Capacitor && typeof window.Capacitor.nativePromise === 'function') {
-          self.FIREBASE_APPCHECK_DEBUG_TOKEN = FF_APPCHECK_DEBUG;
-        }
-      } catch (e) {}
-      try {
-        acSdk.initializeAppCheck(app, {""",
+        "  let aiServicePromise = null, aiPlanLoading = false;",
+        """  let aiServicePromise = null, aiPlanLoading = false;
+  // v143: the APK skips the reCAPTCHA attestation (a WebView cannot run it), so its
+  // requests count as unverified and App Check enforcement on 21 Jan 2027 would stop
+  // IMO dead. This token is what gets registered in the Firebase console.
+  try {
+    if (window.Capacitor && typeof window.Capacitor.nativePromise === 'function') {
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN = FF_APPCHECK_DEBUG;
+    }
+  } catch (e) {}""",
         1,
     ),
     (
