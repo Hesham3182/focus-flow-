@@ -370,6 +370,28 @@
     if (typeof originalFetch === 'function') {
       window.fetch = function (input, init) {
         try {
+          // v145: keep the real answer Google gave, so a refusal can be read instead
+          // of guessed at. Nothing here changes the request.
+          try {
+            var aiUrl = typeof input === 'string' ? input : (input && input.url) || '';
+            if (/generativelanguage|firebasevertexai|aiplatform/.test(aiUrl)) {
+              var pr = originalFetch.apply(window, arguments);
+              try {
+                pr.then(function (res) {
+                  try {
+                    if (res && res.ok === false) {
+                      res.clone().text().then(function (txt) {
+                        var rec = { at: Date.now(), status: res.status, url: String(aiUrl).slice(0, 220), body: String(txt || '').slice(0, 200) };
+                        try { localStorage.setItem('ff.aiLastError', JSON.stringify(rec)); } catch (e) {}
+                        try { console.warn('[IMO] HTTP ' + rec.status + ' ' + rec.url + ' :: ' + rec.body); } catch (e) {}
+                      }).catch(function () {});
+                    }
+                  } catch (e) {}
+                }).catch(function () {});
+              } catch (e) {}
+              return pr;
+            }
+          } catch (e) {}
           // Emo answers who made the app, and points at his pages when asked,
           // as plain facts: no company, no team, nothing about the model.
           var body = init && init.body;
