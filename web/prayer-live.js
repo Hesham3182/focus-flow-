@@ -289,8 +289,9 @@
       var at = new Date(base.getTime());
       at.setHours(Number(m[1]), Number(m[2]), 0, 0);
       var lead = approachFor(key);
-      if (lead > 0) out.push({ id: id++, at: at.getTime() - lead * 60000, kind: 'approach', prayer: key });
-      out.push({ id: id++, at: at.getTime(), kind: 'adhan', prayer: key });
+      var pname = isArabic() ? AR[key] : EN[key];
+      if (lead > 0) out.push({ id: id++, at: at.getTime() - lead * 60000, kind: 'approach', prayer: pname });
+      out.push({ id: id++, at: at.getTime(), kind: 'adhan', prayer: pname });
     }
     return out;
   }
