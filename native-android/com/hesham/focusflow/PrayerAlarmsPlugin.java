@@ -287,9 +287,25 @@ public class PrayerAlarmsPlugin extends Plugin {
             save(getContext(), keep);
             prefs(getContext()).edit().putLong("lastArmed", System.currentTimeMillis()).apply();
             ensureWatchdog(getContext());
+            int armed = countArmed(getContext(), keep);
+            // v142: if Android did not keep a single one of them, the exact call was
+            // refused silently. Put the set back with the plain call so at least a real
+            // alarm exists, and report the number Android actually holds.
+            if (armed == 0 && keep.length() > 0) {
+                for (int i = 0; i < keep.length(); i++) {
+                    try {
+                        JSONObject o = keep.getJSONObject(i);
+                        long at = o.optLong("at", 0L);
+                        if (at <= System.currentTimeMillis() + 1000L) continue;
+                        setPlain(getContext(), o.optInt("id", 2000 + i), at, o.optString("kind", "adhan"), o.optString("prayer", ""), o.optString("place", ""));
+                    } catch (Exception ignored) {
+                    }
+                }
+                armed = countArmed(getContext(), keep);
+            }
             JSObject r = new JSObject();
             r.put("scheduled", keep.length());
-            r.put("armed", countArmed(getContext(), keep));
+            r.put("armed", armed);
             r.put("exact", canExact(getContext()));
             call.resolve(r);
         } catch (Exception e) {
@@ -664,6 +680,15 @@ public class PrayerAlarmsPlugin extends Plugin {
             next.put(o);
             for (int i = 0; i < arr.length() && i < 7; i++) next.put(arr.getJSONObject(i));
             prefs(ctx).edit().putString("history", next.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+    /** The last resort: a plain alarm. It is not to the second, but it exists. */
+    static void setPlain(Context ctx, int id, long at, String kind, String prayer, String place) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            am.set(AlarmManager.RTC_WAKEUP, at, pending(ctx, id, kind, prayer, null, place));
         } catch (Exception ignored) {
         }
     }
