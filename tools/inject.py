@@ -1208,6 +1208,101 @@ V119 = [
         1,
     ),
 
+
+    # v138: an "adhan status" card. It says whether the three things Android needs
+    # are really on, what is armed next, and which alarms actually fired, so a missed
+    # adhan can be explained instead of guessed at.
+    (
+        "  function renderMuslimCorner() {",
+        """  function ffPrayerPlugin() {
+    try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PrayerAlarms) || null; } catch (e) { return null; }
+  }
+  let ffAdhanState = null;
+  function ffAdhanOk(ok, label) {
+    return '<div style="display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:12.5px;color:' + (ok ? '#9fc7b3' : '#e0b06a') + '"><span>' + (ok ? '✓' : '✗') + '</span><span>' + label + '</span></div>';
+  }
+  function ffAdhanWhen(ms) {
+    try { return new Date(Number(ms) || 0).toLocaleString(isAr() ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (e) { return ''; }
+  }
+  function ffAdhanCardHtml() {
+    if (!ffPrayerPlugin()) return '';
+    const s = ffAdhanState;
+    const btn = function (act, label) {
+      return '<button type="button" data-ff-adhan="' + act + '" style="background:#2f7a58;color:#fff;border:0;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;margin:6px 6px 0 0">' + label + '</button>';
+    };
+    const rows = s
+      ? ffAdhanOk(s.exact, isAr() ? 'المنبهات الدقيقة مسموحة' : 'Exact alarms allowed')
+        + ffAdhanOk(s.battery, isAr() ? 'استثناء البطارية مفعّل' : 'Battery exemption on')
+        + ffAdhanOk(s.notif, isAr() ? 'الإشعارات مسموحة' : 'Notifications allowed')
+        + ffAdhanOk(s.armed > 0, (isAr() ? 'منبهات متظبطة دلوقتي: ' : 'Alarms armed now: ') + (s.armed || 0))
+      : '<div style="color:#9fc7b3;font-size:12.5px">' + (isAr() ? 'بقرا الحالة…' : 'Reading the state…') + '</div>';
+    const next = (s && s.alarms ? s.alarms : []).slice(0, 3).map(function (a) {
+      return '<div style="font-size:12px;color:#9fc7b3">• ' + fxEsc(String(a.prayer || a.kind || '')) + ' — ' + fxEsc(ffAdhanWhen(a.at)) + '</div>';
+    }).join('');
+    const fired = (s && s.history ? s.history : []).slice(0, 4).map(function (h) {
+      return '<div style="font-size:12px;color:#7fae95">• ' + fxEsc(String(h.prayer || '')) + ' — ' + fxEsc(ffAdhanWhen(h.at)) + '</div>';
+    }).join('');
+    return '<section class="panel settings-card" data-fx-card="muslim:adhanstate"><div class="settings-heading"><span>' + icon('timer') + (isAr() ? 'حالة الأذان' : 'Adhan status') + '</span><div class="card-subtitle">' + (isAr() ? 'من هنا تعرف ليه الأذان ممكن ميرنش.' : 'Why an adhan might not ring.') + '</div></div>'
+      + rows
+      + '<div>' + btn('battery', isAr() ? 'استثناء البطارية' : 'Battery exemption') + btn('exact', isAr() ? 'المنبهات الدقيقة' : 'Exact alarms') + btn('notif', isAr() ? 'الإشعارات' : 'Notifications') + btn('rearm', isAr() ? 'أعد الجدولة' : 'Re-arm') + '</div>'
+      + (next ? '<div style="margin-top:12px"><strong style="font-size:12px;color:#cfe9db">' + (isAr() ? 'المنبهات الجاية' : 'Next alarms') + '</strong>' + next + '</div>' : '')
+      + (fired ? '<div style="margin-top:10px"><strong style="font-size:12px;color:#cfe9db">' + (isAr() ? 'آخر مرة رنّ' : 'Last firings') + '</strong>' + fired + '</div>' : '')
+      + '</section>';
+  }
+  function ffAdhanPaint() {
+    const el = document.querySelector('[data-fx-card="muslim:adhanstate"]');
+    if (el) el.outerHTML = ffAdhanCardHtml();
+    else if (activeView === 'muslim') render();
+  }
+  function ffAdhanRefresh() {
+    const p = ffPrayerPlugin();
+    if (!p) return;
+    const ask = function (name) { try { return p[name] ? p[name]().catch(function () { return {}; }) : Promise.resolve({}); } catch (e) { return Promise.resolve({}); } };
+    Promise.all([ask('exactState'), ask('batteryState'), ask('notifState'), ask('list'), ask('history')]).then(function (r) {
+      ffAdhanState = {
+        exact: !!(r[0] && r[0].allowed),
+        battery: !!(r[1] && r[1].exempt),
+        notif: !(r[2] && r[2].granted === false),
+        armed: (r[3] && r[3].count) || 0,
+        alarms: (r[3] && r[3].alarms) || [],
+        history: (r[4] && r[4].history) || []
+      };
+      ffAdhanPaint();
+    }).catch(function () {});
+  }
+  function ffAdhanAct(act) {
+    const p = ffPrayerPlugin();
+    if (!p) return;
+    try {
+      if (act === 'battery' && p.requestBatteryExemption) p.requestBatteryExemption().then(ffAdhanRefresh).catch(function () {});
+      else if (act === 'exact' && p.requestExact) p.requestExact().then(ffAdhanRefresh).catch(function () {});
+      else if (act === 'notif' && p.openNotifSettings) p.openNotifSettings().catch(function () {});
+      else if (act === 'rearm' && p.rearmNow) p.rearmNow().then(function () { toast(isAr() ? 'أعدت الجدولة' : 'Re-armed'); ffAdhanRefresh(); }).catch(function () {});
+    } catch (e) {}
+  }
+  function renderMuslimCorner() {""",
+        1,
+    ),
+    (
+        """      <div class="muslim-settings-grid" data-fx-card="muslim:audio">""",
+        """      ${ffAdhanCardHtml()}
+      <div class="muslim-settings-grid" data-fx-card="muslim:audio">""",
+        1,
+    ),
+    (
+        "      const play = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media]') : null;",
+        """      const adh = ev.target && ev.target.closest ? ev.target.closest('[data-ff-adhan]') : null;
+      if (adh) { ev.preventDefault(); ffAdhanAct(adh.getAttribute('data-ff-adhan')); return; }
+      const play = ev.target && ev.target.closest ? ev.target.closest('[data-ff-media]') : null;""",
+        1,
+    ),
+    (
+        """    return `${pageHead(t('muslimCorner'),t('muslimCornerDesc'),false)}""",
+        """    if (!ffAdhanState) setTimeout(ffAdhanRefresh, 80);
+    return `${pageHead(t('muslimCorner'),t('muslimCornerDesc'),false)}""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
