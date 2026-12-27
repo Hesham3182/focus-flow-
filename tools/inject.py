@@ -1402,6 +1402,28 @@ V119 = [
         1,
     ),
 
+
+    # v145: show the real answer Google gave for the refused IMO call (status, URL,
+    # first 200 characters), captured by the fetch wrapper in prayer-live.js.
+    (
+        "  let aiServicePromise = null, aiPlanLoading = false;",
+        """  function ffAiErrorHtml() {
+    try {
+      const rec = JSON.parse(lsGet('ff.aiLastError') || 'null');
+      if (!rec || !rec.at) return '';
+      return '<div style="margin-top:6px;font-size:10px;color:#e0b06a;line-height:1.6;word-break:break-all" dir="ltr">IMO ' + fxEsc(String(rec.status || '')) + ' ' + fxEsc(String(rec.url || '')) + '<br>' + fxEsc(String(rec.body || '')) + '</div>';
+    } catch (e) { return ''; }
+  }
+  let aiServicePromise = null, aiPlanLoading = false;""",
+        1,
+    ),
+    (
+        """        + '<div style="margin-top:6px;font-size:10.5px;color:#7fae95;line-height:1.7;word-break:break-all">' + (isAr() ? 'لو إيمو بيرفض الطلبات: توكن App Check ' : 'If IMO refuses requests, App Check token ') + '<span dir="ltr">' + FF_APPCHECK_DEBUG + '</span></div>'""",
+        """        + '<div style="margin-top:6px;font-size:10.5px;color:#7fae95;line-height:1.7;word-break:break-all">' + (isAr() ? 'لو إيمو بيرفض الطلبات: توكن App Check ' : 'If IMO refuses requests, App Check token ') + '<span dir="ltr">' + FF_APPCHECK_DEBUG + '</span></div>'
+        + ffAiErrorHtml()""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
