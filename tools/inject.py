@@ -1574,6 +1574,25 @@ V119 = [
         1,
     ),
 
+
+    # v150: App Check is off inside the APK on purpose - a WebView cannot produce a
+    # reCAPTCHA token, and asking for one is what turned every IMO call into a 403.
+    # The debug-token line is gone, and the panel says the state plainly.
+    (
+        """  try {
+    if (window.Capacitor && typeof window.Capacitor.nativePromise === 'function') {
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN = FF_APPCHECK_DEBUG;
+    }
+  } catch (e) {}""",
+        """  // v150: nothing App Check related runs in the APK. The site keeps its own setup.""",
+        1,
+    ),
+    (
+        """        + '<div style="margin-top:6px;font-size:10.5px;color:#7fae95;line-height:1.7;word-break:break-all">' + (isAr() ? 'لو إيمو بيرفض الطلبات: توكن App Check ' : 'If IMO refuses requests, App Check token ') + '<span dir="ltr">' + FF_APPCHECK_DEBUG + '</span></div>'""",
+        """        + '<div style="margin-top:6px;font-size:10.5px;color:#7fae95;line-height:1.7">' + (isAr() ? 'App Check في التطبيق: مطفّي (المتصفح جوه التطبيق مش بيطلع توكن صالح)' : 'App Check in the app: off (a WebView cannot produce a valid token)') + '</div>'""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
