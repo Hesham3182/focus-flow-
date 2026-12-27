@@ -199,13 +199,20 @@ public class AdhanService extends Service {
             if (nm == null) {
                 return;
             }
-            String chId = "fajr".equals(kind) ? "ff-prayer-fajr-v2" : "salawat".equals(kind) ? "ff-salawat-alert-v1" : "ff-prayer-v2";
+            // v146: the adhan and the "prayer is near" alert break through Do Not
+            // Disturb; the salawat reminder does not - he asked for it the other way
+            // round on purpose. A channel keeps the settings it was created with, so
+            // these are new ids.
+            boolean isSalawat = "salawat".equals(kind);
+            String chId = "fajr".equals(kind) ? "ff-prayer-fajr-v3" : isSalawat ? "ff-salawat-alert-v2" : "ff-prayer-v3";
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(chId) == null) {
                 NotificationChannel ch = new NotificationChannel(chId,
-                        "fajr".equals(kind) ? "أذان الفجر" : "salawat".equals(kind) ? "الصلاة على النبي" : "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                        "fajr".equals(kind) ? "أذان الفجر" : isSalawat ? "الصلاة على النبي" : "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
                 String res = "fajr".equals(kind) ? "fajr" : "salawat".equals(kind) ? "salawat" : "adhan";
                 ch.setSound(Uri.parse("android.resource://" + ctx.getPackageName() + "/raw/" + res),
                         new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+                try { ch.setBypassDnd(!isSalawat); } catch (Exception ignored) {
+                }
                 nm.createNotificationChannel(ch);
             }
             Notification.Builder b;
