@@ -1091,6 +1091,7 @@ V119 = [
     (
         """        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'""",
         """        + '<div id="ff-update-result"></div>'
+        + '<div style="margin-top:6px;font-size:10.5px;color:#7fae95;line-height:1.7;word-break:break-all">' + (isAr() ? 'لو إيمو بيرفض الطلبات: توكن App Check ' : 'If IMO refuses requests, App Check token ') + '<span dir="ltr">' + FF_APPCHECK_DEBUG + '</span></div>'
         + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'""",
         1,
     ),
@@ -1367,6 +1368,40 @@ V119 = [
     (
         "  setTimeout(ffUpdateCheck, 3500);",
         "  setTimeout(ffUpdateCheck, 3500);\n  setTimeout(ffLoadVersion, 1200);",
+        1,
+    ),
+
+
+    # v143: App Check reported 100% unverified, and it becomes enforced on 21 Jan
+    # 2027 - so IMO would stop dead that day. The APK now sends a debug token that
+    # can be registered in the console, and a 403 says what to check instead of
+    # "something failed".
+    (
+        """      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      try {
+        acSdk.initializeAppCheck(app, {""",
+        """      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      try {
+        // a WebView cannot run reCAPTCHA Enterprise, so the app identifies itself
+        // with a debug token registered once in the Firebase console
+        if (window.Capacitor && typeof window.Capacitor.nativePromise === 'function') {
+          self.FIREBASE_APPCHECK_DEBUG_TOKEN = FF_APPCHECK_DEBUG;
+        }
+      } catch (e) {}
+      try {
+        acSdk.initializeAppCheck(app, {""",
+        1,
+    ),
+    (
+        """  const AI_PLAN_CONFIG = { appCheckSiteKey: '6Leb2EAuAAAAAHz_ij4j5ez2l_d1fJs-bV6fVnWx', model: 'gemini-3.8-flash', askModel: 'gemini-3.5-flash-lite' };""",
+        """  const AI_PLAN_CONFIG = { appCheckSiteKey: '6Leb2EAuAAAAAHz_ij4j5ez2l_d1fJs-bV6fVnWx', model: 'gemini-3.8-flash', askModel: 'gemini-3.5-flash-lite' };
+  // v143: the token to paste into App Check -> Apps -> Manage debug tokens.
+  const FF_APPCHECK_DEBUG = 'ff-appcheck-8f3a2c71-4d5e-4b9a-9c1d-2f6b7a8e3c10';""",
+        1,
+    ),
+    (
+        """      + (fired ? '<div style="margin-top:10px"><strong style="font-size:12px;color:#cfe9db">' + (isAr() ? 'آخر مرة رنّ' : 'Last firings') + '</strong>' + fired + '</div>' : '')""",
+        """      + (fired ? '<div style="margin-top:10px"><strong style="font-size:12px;color:#cfe9db">' + (isAr() ? 'آخر مرة رنّ' : 'Last firings') + '</strong>' + fired + '</div>' : '')""",
         1,
     ),
 
