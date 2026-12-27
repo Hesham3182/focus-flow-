@@ -1051,6 +1051,39 @@ V119 = [
         1,
     ),
 
+
+    # v135: pressing update now shows how far the download got, in the bar itself and
+    # as an ongoing notification with the percentage.
+    (
+        """<span style="font-size:11.5px;color:#9fc7b3">' + fxEsc(tag.replace('apk-', 'v')) + (isAr() ? ' · بيتثبت فوق القديم من غير ما تمسح حاجة' : ' · installs over the old one') + '</span></div>'""",
+        """<span id="ff-update-sub" style="font-size:11.5px;color:#9fc7b3">' + fxEsc(tag.replace('apk-', 'v')) + (isAr() ? ' · بيتثبت فوق القديم من غير ما تمسح حاجة' : ' · installs over the old one') + '</span><div id="ff-update-bar-fill" style="height:4px;border-radius:4px;background:#2f7a58;width:0%;margin-top:6px"></div></div>'""",
+        1,
+    ),
+    (
+        """          if (plugin && plugin.install) { plugin.install({ url: 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk' }); toast(isAr() ? 'بنزّل التحديث…' : 'Downloading the update…'); return; }""",
+        """          if (plugin && plugin.install) {
+            const sub = document.getElementById('ff-update-sub');
+            const fill = document.getElementById('ff-update-bar-fill');
+            const setPct = function (pct, done, total) {
+              try {
+                const mb = function (b) { return (Number(b || 0) / 1048576).toFixed(1); };
+                if (pct >= 0) {
+                  if (sub) sub.textContent = (isAr() ? 'بنزّل التحديث… ' : 'Downloading… ') + pct + '%' + (total > 0 ? ' · ' + mb(done) + ' / ' + mb(total) + (isAr() ? ' ميجا' : ' MB') : '');
+                  if (fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+                } else {
+                  if (sub) sub.textContent = isAr() ? 'التحميل وقف — جرّب تاني' : 'The download stopped - try again';
+                }
+              } catch (e) {}
+            };
+            try { if (plugin.addListener) plugin.addListener('progress', function (d) { setPct(Number(d && d.pct), d && d.done, d && d.total); }); } catch (e) {}
+            setPct(0, 0, 0);
+            plugin.install({ url: 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk' });
+            toast(isAr() ? 'بنزّل التحديث…' : 'Downloading the update…');
+            return;
+          }""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
