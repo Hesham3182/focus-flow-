@@ -606,4 +606,65 @@ public class PrayerAlarmsPlugin extends Plugin {
         }
         save(ctx, keep);
     }
+    // v138: what the page needs to answer "why did it not ring": whether the two
+    // permissions are really on, and the last alarms that actually fired.
+    @PluginMethod
+    public void notifState(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean granted = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 24) {
+                granted = androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
+            }
+        } catch (Exception e) {
+            granted = true;
+        }
+        r.put("granted", granted);
+        r.put("sdk", Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openNotifSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve(new JSObject().put("opened", true));
+        } catch (Exception e) {
+            call.reject("openNotifSettings: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void history(PluginCall call) {
+        JSObject r = new JSObject();
+        JSArray out = new JSArray();
+        try {
+            JSONArray arr = new JSONArray(prefs(getContext()).getString("history", "[]"));
+            for (int i = 0; i < arr.length(); i++) out.put(arr.getJSONObject(i));
+        } catch (Exception ignored) {
+        }
+        r.put("history", out);
+        r.put("lastArmed", prefs(getContext()).getLong("lastArmed", 0L));
+        call.resolve(r);
+    }
+
+    // Called from the receiver itself, so a firing is recorded even when the page
+    // never opens again.
+    static void logFire(Context ctx, String prayer, String kind) {
+        try {
+            JSONArray arr = new JSONArray(prefs(ctx).getString("history", "[]"));
+            JSONObject o = new JSONObject();
+            o.put("at", System.currentTimeMillis());
+            o.put("prayer", prayer == null ? "" : prayer);
+            o.put("kind", kind == null ? "" : kind);
+            JSONArray next = new JSONArray();
+            next.put(o);
+            for (int i = 0; i < arr.length() && i < 7; i++) next.put(arr.getJSONObject(i));
+            prefs(ctx).edit().putString("history", next.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
 }
