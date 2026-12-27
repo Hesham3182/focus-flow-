@@ -1424,6 +1424,77 @@ V119 = [
         1,
     ),
 
+
+    # v146: the adhan card shows whether the app may break through Do Not Disturb, and
+    # offers the one system screen that grants it.
+    (
+        """        + ffAdhanOk(s.notif, isAr() ? 'الإشعارات مسموحة' : 'Notifications allowed')""",
+        """        + ffAdhanOk(s.notif, isAr() ? 'الإشعارات مسموحة' : 'Notifications allowed')
+        + ffAdhanOk(s.dnd, isAr() ? 'الأذان بيعدّي وضع عدم الإزعاج' : 'Adhan bypasses Do Not Disturb')""",
+        1,
+    ),
+    (
+        """    Promise.all([ask('exactState'), ask('batteryState'), ask('notifState'), ask('list'), ask('history')]).then(function (r) {
+      ffAdhanState = {
+        exact: !!(r[0] && r[0].allowed),
+        battery: !!(r[1] && r[1].exempt),
+        notif: !(r[2] && r[2].granted === false),""",
+        """    Promise.all([ask('exactState'), ask('batteryState'), ask('notifState'), ask('list'), ask('history'), ask('dndState')]).then(function (r) {
+      ffAdhanState = {
+        exact: !!(r[0] && r[0].allowed),
+        battery: !!(r[1] && r[1].exempt),
+        notif: !(r[2] && r[2].granted === false),
+        dnd: !(r[5] && r[5].granted === false),""",
+        1,
+    ),
+    (
+        """      else if (act === 'notif' && p.openNotifSettings) p.openNotifSettings().catch(function () {});""",
+        """      else if (act === 'notif' && p.openNotifSettings) p.openNotifSettings().catch(function () {});
+      else if (act === 'dnd' && p.openDndSettings) p.openDndSettings().catch(function () {});""",
+        1,
+    ),
+    (
+        """btn('notif', isAr() ? 'الإشعارات' : 'Notifications')""",
+        """btn('notif', isAr() ? 'الإشعارات' : 'Notifications') + btn('dnd', isAr() ? 'عدم الإزعاج' : 'Do Not Disturb')""",
+        1,
+    ),
+
+
+    # v147: the salawat reminder keeps quiet between the sleep and wake times he sets,
+    # so it never lands while he is asleep.
+    (
+        """  function salawatReminderAllowed() { return Boolean(state.settings.salawatReminder && !focusSessionInProgress()); }""",
+        """  function ffQuietHours(now) {
+    try {
+      const s = state.settings || {};
+      const parse = function (v, dflt) {
+        const m = String(v || '').match(/^(\\d{1,2}):(\\d{2})$/);
+        if (!m) return dflt;
+        return Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2]));
+      };
+      const wake = parse(s.wakeTime, 7 * 60), sleep = parse(s.sleepTime, 23 * 60);
+      if (wake === sleep) return false;
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (wake < sleep) return mins < wake || mins >= sleep;
+      return mins >= sleep && mins < wake;
+    } catch (e) { return false; }
+  }
+  function salawatReminderAllowed() { return Boolean(state.settings.salawatReminder && !focusSessionInProgress() && !ffQuietHours(new Date())); }""",
+        1,
+    ),
+    (
+        """      else if(key==='salawatInterval'){""",
+        """      else if(key==='sleepTime'||key==='wakeTime'){state.settings[key]=String(control.value||'');updateSalawatTimer();}
+      else if(key==='salawatInterval'){""",
+        1,
+    ),
+    (
+        """        ${settingRow(t('salawatInCorner'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatInCorner')}"/>`)}""",
+        """        ${settingRow(t('salawatInCorner'),t('salawatReminderNote'),`<input class="switch" data-setting="salawatReminder" type="checkbox" ${state.settings.salawatReminder?'checked':''} aria-label="${t('salawatInCorner')}"/>`)}
+        <div class="setting-row"><div class="setting-name">${isAr() ? 'مش بيبعت بين الساعة' : 'Quiet between'}</div><div style="display:flex;gap:6px;align-items:center"><input class="field compact-field" data-setting="sleepTime" type="time" value="${state.settings.sleepTime || '23:00'}" aria-label="${isAr() ? 'وقت النوم' : 'Sleep time'}"/><span style="color:#9fc7b3;font-size:11px">${isAr() ? 'و' : 'and'}</span><input class="field compact-field" data-setting="wakeTime" type="time" value="${state.settings.wakeTime || '07:00'}" aria-label="${isAr() ? 'وقت الاستيقاظ' : 'Wake time'}"/></div></div>""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
