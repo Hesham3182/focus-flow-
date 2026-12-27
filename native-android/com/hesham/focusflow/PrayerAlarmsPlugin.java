@@ -692,4 +692,31 @@ public class PrayerAlarmsPlugin extends Plugin {
         } catch (Exception ignored) {
         }
     }
+    // v146: breaking through Do Not Disturb needs the notification-policy access, which
+    // only the user can grant from a system screen.
+    @PluginMethod
+    public void dndState(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean granted = true;
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            granted = nm != null && nm.isNotificationPolicyAccessGranted();
+        } catch (Exception e) {
+            granted = false;
+        }
+        r.put("granted", granted);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openDndSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve(new JSObject().put("opened", true));
+        } catch (Exception e) {
+            call.reject("dnd: " + e.getMessage());
+        }
+    }
 }
