@@ -278,13 +278,22 @@
   }
   function buildAlarms() {
     var pd = readState().prayerData;
-    if (!pd || !pd.timings || !pd.date) return [];
-    var base = new Date(pd.date + 'T00:00:00');
-    if (isNaN(base.getTime())) return [];
+    if (!pd || !pd.timings) return [];
+    // v149: the stored date can be missing or stale; the times are still usable for
+    // today, and refusing to build anything is what left Android with nothing armed.
+    var base = pd.date ? new Date(String(pd.date) + 'T00:00:00') : new Date();
+    if (isNaN(base.getTime())) base = new Date();
+    base.setHours(0, 0, 0, 0);
+    var pick = function (key) {
+      var t = pd.timings[key];
+      if (t) return t;
+      for (var k in pd.timings) { if (String(k).toLowerCase() === key.toLowerCase()) return pd.timings[k]; }
+      return '';
+    };
     var out = [], id = 2000;
     for (var i = 0; i < ADHAN_KEYS.length; i++) {
       var key = ADHAN_KEYS[i];
-      var m = String(pd.timings[key] || '').match(/^(\d{1,2}):(\d{2})$/);
+      var m = String(pick(key) || '').match(/^(\d{1,2}):(\d{2})$/);
       if (!m) continue;
       var at = new Date(base.getTime());
       at.setHours(Number(m[1]), Number(m[2]), 0, 0);
@@ -305,15 +314,23 @@
     for (var i = 0; i < all.length; i++) if (all[i].at > now + 5000) future.push(all[i]);
     if (!future.length) return;
     lastArmAt = now;
+    window.__ffArm = { at: now, built: all.length, future: future.length, sent: 0, armed: -1, err: '' };
     pa('schedule', { alarms: future }).then(function (r) {
+      window.__ffArm.sent = (r && Number(r.scheduled)) || future.length;
+      window.__ffArm.armed = (r && Number(r.armed)) || 0;
       if (r && Number(r.armed) === 0) {
-        // nothing landed in AlarmManager: put the stored set back once
-        return pa('rearmNow', {});
+        return pa('rearmNow', {}).then(function (r2) {
+          if (r2 && Number(r2.armed) >= 0) window.__ffArm.armed = Number(r2.armed);
+          return r2;
+        });
       }
       return r;
     }).then(function () {
       refreshNotif();
-    }).catch(function () {});
+    }).catch(function (e) {
+      window.__ffArm.err = String((e && e.message) || e).slice(0, 120);
+      try { console.warn('[adhan] schedule failed: ' + window.__ffArm.err); } catch (x) {}
+    });
   }
   function say(message) {
     var el = document.getElementById('ff-say');
