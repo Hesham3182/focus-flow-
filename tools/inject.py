@@ -1185,6 +1185,29 @@ V119 = [
         1,
     ),
 
+
+    # v137: the download link comes from the release the check actually found, so a
+    # renamed asset cannot leave the button pointing at a file that is not there.
+    (
+        """          const tag = j && j.tag_name ? String(j.tag_name) : '';
+          if (!tag) { finish('error', ''); return; }
+          try { lsSet('ff.updateCheck', JSON.stringify({ at: Date.now(), tag: tag })); } catch (e) {}""",
+        """          const tag = j && j.tag_name ? String(j.tag_name) : '';
+          if (!tag) { finish('error', ''); return; }
+          try { lsSet('ff.updateCheck', JSON.stringify({ at: Date.now(), tag: tag })); } catch (e) {}
+          try {
+            const asset = (j && Array.isArray(j.assets) && j.assets[0] && j.assets[0].browser_download_url) ? String(j.assets[0].browser_download_url) : '';
+            if (asset) lsSet('ff.updateUrl', asset);
+          } catch (e) {}""",
+        1,
+    ),
+    (
+        """            plugin.install({ url: 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk' });""",
+        """            const dl = (function () { try { return lsGet('ff.updateUrl') || 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk'; } catch (e) { return 'https://github.com/Hesham3182/focus-flow-/releases/download/apk-latest/focus-flow.apk'; } })();
+            plugin.install({ url: dl });""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
