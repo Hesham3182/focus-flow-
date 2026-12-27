@@ -139,4 +139,22 @@ public class UpdatePlugin extends Plugin {
             }
         });
     }
+    // v140: the real version of the installed APK, read from the package manager. The
+    // page used a hardcoded constant that had frozen at v112, so "check for updates"
+    // compared 112 against 3.7.153 and called it up to date.
+    @PluginMethod
+    public void info(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager()
+                    .getPackageInfo(getContext().getPackageName(), 0);
+            r.put("versionName", String.valueOf(pi.versionName));
+            if (Build.VERSION.SDK_INT >= 28) r.put("versionCode", pi.getLongVersionCode());
+            else r.put("versionCode", pi.versionCode);
+        } catch (Exception e) {
+            call.reject("info: " + e.getMessage());
+            return;
+        }
+        call.resolve(r);
+    }
 }
