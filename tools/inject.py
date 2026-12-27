@@ -1084,6 +1084,107 @@ V119 = [
         1,
     ),
 
+
+    # v136: "check for updates" answers instead of guessing: a spinner while it asks
+    # GitHub, then either "a new update is out" with a download button or "you are on
+    # the latest", and a plain failure line if the answer never came.
+    (
+        """        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'""",
+        """        + '<div id="ff-update-result"></div>'
+        + '<div id="ff-changelog">' + ffChangelogHtml() + '</div>'""",
+        1,
+    ),
+    (
+        "  let ffChangelog = null, ffChangelogStale = false, ffChangelogBusy = false;",
+        """  let ffChangelog = null, ffChangelogStale = false, ffChangelogBusy = false;
+  let ffUpdateState = null;
+  function ffCheckUpdates(done) {
+    ffUpdateState = { status: 'checking', remote: '', mine: ffMyVersion(), at: Date.now() };
+    if (done) done();
+    let settled = false;
+    const finish = function (st, remote) {
+      if (settled) return;
+      settled = true;
+      ffUpdateState = { status: st, remote: remote || '', mine: ffMyVersion(), at: Date.now() };
+      if (done) done();
+    };
+    try {
+      const ac = new AbortController();
+      const to = setTimeout(function () { try { ac.abort(); } catch (e) {} finish('error', ''); }, 10000);
+      fetch('https://api.github.com/repos/Hesham3182/focus-flow-/releases/latest', { signal: ac.signal, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          clearTimeout(to);
+          const tag = j && j.tag_name ? String(j.tag_name) : '';
+          if (!tag) { finish('error', ''); return; }
+          try { lsSet('ff.updateCheck', JSON.stringify({ at: Date.now(), tag: tag })); } catch (e) {}
+          const remote = tag.replace('apk-', '').replace(/^v/, '');
+          finish(ffVerNum(remote) > ffVerNum(ffMyVersion()) ? 'new' : 'current', remote);
+        })
+        .catch(function () { clearTimeout(to); finish('error', ''); });
+    } catch (e) { finish('error', ''); }
+  }
+  function ffUpdateResultHtml() {
+    const s = ffUpdateState;
+    if (!s) return '';
+    const box = 'margin-top:8px;font-size:12.5px;line-height:1.7';
+    if (s.status === 'checking') return '<div style="color:#9fc7b3;' + box + '">⏳ ' + (isAr() ? 'بيدور على تحديثات…' : 'Checking for updates…') + '</div>';
+    if (s.status === 'new') return '<div style="color:#e8f5ee;' + box + '">' + (isAr() ? ('فيه تحديث جديد — ' + fxEsc(s.remote) + ' (إنت على ' + fxEsc(s.mine) + ')') : ('A new update is out - ' + fxEsc(s.remote) + ' (you are on ' + fxEsc(s.mine) + ')')) + '</div><button type="button" id="ff-do-update" style="margin-top:6px;background:#2f7a58;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700">' + (isAr() ? 'نزّل التحديث' : 'Download the update') + '</button>';
+    if (s.status === 'current') return '<div style="color:#9fc7b3;' + box + '">✓ ' + (isAr() ? ('إنت على آخر تحديث — ' + fxEsc(s.mine)) : ('You are on the latest - ' + fxEsc(s.mine))) + '</div>';
+    return '<div style="color:#e0b06a;' + box + '">' + (isAr() ? 'معرفتش أتأكد، جرّب تاني.' : 'Could not check, try again.') + '</div>';
+  }
+  function ffStartUpdate(remote) {
+    try {
+      ffUpdateBanner('apk-' + String(remote || ''));
+      const g = document.getElementById('ff-update-go');
+      if (g) g.click();
+    } catch (e) {}
+  }""",
+        1,
+    ),
+    (
+        """      const chk = box.querySelector('#ff-check-updates');
+      if (chk) chk.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        chk.disabled = true;
+        ffChangelogLoad(function () {
+          const area = document.getElementById('ff-changelog');
+          if (area) area.innerHTML = ffChangelogHtml();
+          chk.disabled = false;
+          ffUpdateCheck();
+        });
+      });""",
+        """      const chk = box.querySelector('#ff-check-updates');
+      const res = box.querySelector('#ff-update-result');
+      const renderRes = function () {
+        if (!res) return;
+        res.innerHTML = ffUpdateResultHtml();
+        const go = res.querySelector('#ff-do-update');
+        if (go) go.addEventListener('click', function (e2) {
+          e2.preventDefault();
+          ffStartUpdate(ffUpdateState && ffUpdateState.remote);
+        });
+      };
+      if (chk) chk.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (chk.disabled) return;
+        chk.disabled = true;
+        chk.textContent = isAr() ? 'بيدور…' : 'Checking…';
+        ffChangelogLoad(function () {
+          const area = document.getElementById('ff-changelog');
+          if (area) area.innerHTML = ffChangelogHtml();
+        });
+        ffCheckUpdates(function () {
+          renderRes();
+          if (ffUpdateState && ffUpdateState.status === 'checking') return;
+          chk.disabled = false;
+          chk.textContent = isAr() ? 'بحث عن تحديثات' : 'Check for updates';
+        });
+      });
+      renderRes();""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
