@@ -1495,6 +1495,69 @@ V119 = [
         1,
     ),
 
+
+    # v148: the ask call retries once on the plan model. The console shows some
+    # GenerateContent calls returning 200 and others 403, and the two calls use
+    # different models - so the model is the first thing to rule out.
+    (
+        """    const model = aiSdk.getGenerativeModel(svc.service, {
+      model: AI_PLAN_CONFIG.askModel || AI_PLAN_CONFIG.model,
+      generationConfig: { temperature: 0.6, maxOutputTokens: 400 }
+    });
+    const res = await model.generateContent(askPrompt(question));
+    return String((res && res.response && res.response.text && res.response.text()) || '').trim().slice(0, ASK_MAX_A);""",
+        """    const build = function (name) {
+      return aiSdk.getGenerativeModel(svc.service, {
+        model: name,
+        generationConfig: { temperature: 0.6, maxOutputTokens: 400 }
+      });
+    };
+    const first = AI_PLAN_CONFIG.askModel || AI_PLAN_CONFIG.model;
+    let res;
+    try {
+      res = await build(first).generateContent(askPrompt(question));
+    } catch (e1) {
+      const info = aiLogFail('ask:' + first, e1);
+      const alt = AI_PLAN_CONFIG.model;
+      if (!alt || alt === first) throw e1;
+      try { res = await build(alt).generateContent(askPrompt(question)); } catch (e2) {
+        aiLogFail('ask:' + alt, e2);
+        throw e2;
+      }
+    }
+    return String((res && res.response && res.response.text && res.response.text()) || '').trim().slice(0, ASK_MAX_A);""",
+        1,
+    ),
+
+
+    # v148: show the last few AI calls with their model and status, so the working
+    # call and the refused one can be compared instead of guessed.
+    (
+        """  function ffAiErrorHtml() {
+    try {
+      const rec = JSON.parse(lsGet('ff.aiLastError') || 'null');
+      if (!rec || !rec.at) return '';
+      return '<div style="margin-top:6px;font-size:10px;color:#e0b06a;line-height:1.6;word-break:break-all" dir="ltr">IMO ' + fxEsc(String(rec.status || '')) + ' ' + fxEsc(String(rec.url || '')) + '<br>' + fxEsc(String(rec.body || '')) + '</div>';
+    } catch (e) { return ''; }
+  }""",
+        """  function ffAiErrorHtml() {
+    try {
+      const log = JSON.parse(lsGet('ff.aiLog') || '[]');
+      if (Array.isArray(log) && log.length) {
+        const rows = log.slice(0, 4).map(function (r) {
+          const ok = Number(r.status) === 200;
+          return '<div style="color:' + (ok ? '#9fc7b3' : '#e0b06a') + '">' + (ok ? '✓' : '✗') + ' ' + fxEsc(String(r.status || '')) + ' · ' + fxEsc(String(r.model || '?')) + (r.body ? ' · ' + fxEsc(String(r.body).slice(0, 90)) : '') + '</div>';
+        }).join('');
+        return '<div style="margin-top:6px;font-size:10px;line-height:1.6;word-break:break-all" dir="ltr">IMO: ' + rows + '</div>';
+      }
+      const rec = JSON.parse(lsGet('ff.aiLastError') || 'null');
+      if (!rec || !rec.at) return '';
+      return '<div style="margin-top:6px;font-size:10px;color:#e0b06a;line-height:1.6;word-break:break-all" dir="ltr">IMO ' + fxEsc(String(rec.status || '')) + ' ' + fxEsc(String(rec.url || '')) + '<br>' + fxEsc(String(rec.body || '')) + '</div>';
+    } catch (e) { return ''; }
+  }""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
