@@ -42,6 +42,11 @@ jobs:
         run: |
           sed -i "s/var BUILD = 'v[0-9.]*'/var BUILD = 'v${FF_VERSION_NAME}'/" native/native.js
           grep -n "var BUILD" native/native.js
+          # v140: the page falls back to this constant when the native version is not
+          # readable, and it had been frozen at v112 for months - which is why the app
+          # said "you are on 112" while Android said 3.7.145.
+          sed -i "s/const APP_BUILD = 'v[0-9.]*'/const APP_BUILD = 'v${FF_VERSION_NAME}'/" web/app.js www/app.js 2>/dev/null || true
+          grep -n "const APP_BUILD" web/app.js || true
 
       - uses: actions/setup-node@v4
         with:
