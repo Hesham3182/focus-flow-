@@ -1303,6 +1303,73 @@ V119 = [
         1,
     ),
 
+
+    # v140: one version, in one format. The page used a frozen constant ("112") while
+    # Android said 3.7.145, so the comparison was nonsense and the answer contradicted
+    # itself. The real version now comes from the package manager, and an unreadable
+    # version says so instead of claiming the app is up to date.
+    (
+        """  function ffVerNum(v) {
+    const p = String(v || '').replace(/^v/, '').split('.').map(function (x) { return Number(x) || 0; });
+    return (p[0] || 0) * 1000000 + (p[1] || 0) * 1000 + (p[2] || 0);
+  }""",
+        """  function ffVerNum(v) {
+    const raw = String(v || '').replace(/^v/, '').trim();
+    if (!/^\\d+\\.\\d+\\.\\d+$/.test(raw)) return -1;
+    const p = raw.split('.').map(function (x) { return Number(x) || 0; });
+    return p[0] * 1000000 + p[1] * 1000 + p[2];
+  }""",
+        1,
+    ),
+    (
+        """  function ffMyVersion() {
+    return String((typeof BUILD !== 'undefined' && BUILD) || APP_BUILD || '').replace(/^v/, '');
+  }""",
+        """  function ffMyVersion() {
+    try {
+      const native = lsGet('ff.nativeVersion');
+      if (native && /^\\d+\\.\\d+\\.\\d+$/.test(String(native))) return String(native);
+    } catch (e) {}
+    return String((typeof BUILD !== 'undefined' && BUILD) || APP_BUILD || '').replace(/^v/, '');
+  }
+  function ffLoadVersion() {
+    try {
+      const plugin = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FFUpdate) || null;
+      if (!plugin || !plugin.info) return;
+      plugin.info().then(function (r) {
+        const v = r && r.versionName ? String(r.versionName) : '';
+        if (!/^\\d+\\.\\d+\\.\\d+$/.test(v)) return;
+        try { lsSet('ff.nativeVersion', v); } catch (e) {}
+        const feat = document.getElementById('ff-changelog');
+        if (feat) feat.innerHTML = ffChangelogHtml();
+        const res = document.getElementById('ff-update-result');
+        if (res) res.innerHTML = ffUpdateResultHtml();
+      }).catch(function () {});
+    } catch (e) {}
+  }""",
+        1,
+    ),
+    (
+        """          const remote = tag.replace('apk-', '').replace(/^v/, '');
+          finish(ffVerNum(remote) > ffVerNum(ffMyVersion()) ? 'new' : 'current', remote);""",
+        """          const remote = tag.replace('apk-', '').replace(/^v/, '');
+          const mineNum = ffVerNum(ffMyVersion()), remoteNum = ffVerNum(remote);
+          if (mineNum < 0 || remoteNum < 0) { finish('unknown', remote); return; }
+          finish(remoteNum > mineNum ? 'new' : 'current', remote);""",
+        1,
+    ),
+    (
+        """    return '<div style="color:#e0b06a;' + box + '">' + (isAr() ? 'معرفتش أتأكد، جرّب تاني.' : 'Could not check, try again.') + '</div>';""",
+        """    if (s.status === 'unknown') return '<div style="color:#e0b06a;' + box + '">' + (isAr() ? ('معرفتش أتأكد من نسختك (' + fxEsc(s.mine) + ') — آخر نسخة على GitHub ' + fxEsc(s.remote) + '.') : ('Could not confirm your version (' + fxEsc(s.mine) + ') - newest on GitHub is ' + fxEsc(s.remote) + '.')) + '</div><button type="button" id="ff-do-update" style="margin-top:6px;background:#2f7a58;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700">' + (isAr() ? 'نزّل أحدث نسخة' : 'Get the newest build') + '</button>';
+    return '<div style="color:#e0b06a;' + box + '">' + (isAr() ? 'معرفتش أتأكد، جرّب تاني.' : 'Could not check, try again.') + '</div>';""",
+        1,
+    ),
+    (
+        "  setTimeout(ffUpdateCheck, 3500);",
+        "  setTimeout(ffUpdateCheck, 3500);\n  setTimeout(ffLoadVersion, 1200);",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):
