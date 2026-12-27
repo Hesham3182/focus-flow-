@@ -262,6 +262,58 @@
       notifCard();
     }).catch(function () {});
   }
+
+  // ---- v139: arm the adhan alarms in Android from the times the app is showing.
+  // Before this the page never called schedule() at all, so the only alarms in
+  // Android were leftovers from an older build: stale times, nothing armed, and the
+  // adhan rang whenever the leftovers happened to line up.
+  var ADHAN_KEYS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  var lastArmAt = 0;
+  function approachFor(key) {
+    try {
+      var ap = (readState().settings || {}).prayerApproach || {};
+      if (ap && ap[key] !== undefined && ap[key] !== null) return Number(ap[key]) || 0;
+    } catch (e) {}
+    return 15;
+  }
+  function buildAlarms() {
+    var pd = readState().prayerData;
+    if (!pd || !pd.timings || !pd.date) return [];
+    var base = new Date(pd.date + 'T00:00:00');
+    if (isNaN(base.getTime())) return [];
+    var out = [], id = 2000;
+    for (var i = 0; i < ADHAN_KEYS.length; i++) {
+      var key = ADHAN_KEYS[i];
+      var m = String(pd.timings[key] || '').match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) continue;
+      var at = new Date(base.getTime());
+      at.setHours(Number(m[1]), Number(m[2]), 0, 0);
+      var lead = approachFor(key);
+      if (lead > 0) out.push({ id: id++, at: at.getTime() - lead * 60000, kind: 'approach', prayer: key });
+      out.push({ id: id++, at: at.getTime(), kind: 'adhan', prayer: key });
+    }
+    return out;
+  }
+  function armAlarms(force) {
+    if (!(window.Capacitor && typeof window.Capacitor.nativePromise === 'function')) return;
+    var now = Date.now();
+    if (!force && now - lastArmAt < 5 * 60000) return;
+    var all = buildAlarms();
+    if (!all.length) return;
+    var future = [];
+    for (var i = 0; i < all.length; i++) if (all[i].at > now + 5000) future.push(all[i]);
+    if (!future.length) return;
+    lastArmAt = now;
+    pa('schedule', { alarms: future }).then(function (r) {
+      if (r && Number(r.armed) === 0) {
+        // nothing landed in AlarmManager: put the stored set back once
+        return pa('rearmNow', {});
+      }
+      return r;
+    }).then(function () {
+      refreshNotif();
+    }).catch(function () {});
+  }
   function say(message) {
     var el = document.getElementById('ff-say');
     if (!el) {
@@ -731,6 +783,8 @@
     decorate();
     showPlace();
     refreshNotif();
+    armAlarms(true);
+    setInterval(function () { armAlarms(false); }, 10 * 60000);
     sharePanel();
     followBlock();
     originNotice();
@@ -754,6 +808,7 @@
       decorate();
       showPlace();
       nudge(false);
+      armAlarms(false);
     });
   }
 
