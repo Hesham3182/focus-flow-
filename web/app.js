@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v152';
+  const APP_BUILD = 'v153';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -1000,7 +1000,7 @@
     if (ok) toast(t('planAiReady'));
   }
   function defaultState() {
-    return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, emoOn: true, emoShape: 'zomorod', emoVoice: 'f', emoVoiceOn: true, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
+    return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, emoOn: true, emoShape: 'zomorod', emoVoice: 'f', emoVoiceOn: true, emoSize: 's', fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
   // ===== v95: مخرج طوارئ — ?reset=1 بيرجّع شكل الواجهة للافتراضي =====
   function tzResetUi(showToast) {
@@ -2509,10 +2509,12 @@ function ttAgeValue(v){
     const voice = state.settings.emoVoice === 'm' ? 'm' : 'f';
     return `<section class="panel settings-card full" data-fx-card="settings:emo"><div class="settings-heading"><span>${icon('spark')}${isAr() ? 'إيمو جوه التطبيق' : 'Emo inside the app'}</span><div class="card-subtitle">${isAr() ? 'إيمو يقعد معاك على الشاشة، يشاور على اللي بعده، وينفّذ أوامرك — كله من غير نت.' : 'Emo sits on the screen, points at what is next, and runs your commands — all offline.'}</div></div>
       ${settingRow(isAr() ? 'خلّي إيمو يظهر' : 'Show Emo', ' ', `<input class="switch" data-setting="emoOn" type="checkbox" ${on ? 'checked' : ''} aria-label="${isAr() ? 'خلّي إيمو يظهر' : 'Show Emo'}"/>`)}
+      ${settingRow(isAr() ? 'حجم إيمو' : 'Emo size', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${(state.settings.emoSize || 's') === 's' ? 'active' : ''}" type="button" data-action="emo-size" data-size="s">${isAr() ? 'صغير' : 'Small'}</button><button class="ff-emo-voice ${state.settings.emoSize === 'm' ? 'active' : ''}" type="button" data-action="emo-size" data-size="m">${isAr() ? 'متوسط' : 'Medium'}</button><button class="ff-emo-voice ${state.settings.emoSize === 'l' ? 'active' : ''}" type="button" data-action="emo-size" data-size="l">${isAr() ? 'كبير' : 'Large'}</button></div>`)}
       ${settingRow(isAr() ? 'شكل إيمو' : 'Emo shape', ' ', `<div class="ff-emo-shapes">${shapes.map(([id, label]) => `<button class="ff-emo-shape ${cur === id ? 'active' : ''}" type="button" data-action="emo-shape" data-shape="${id}"><img src="./emo/rig/${id}/body.png" alt="" width="26" height="26"/><span>${label}</span></button>`).join('')}</div>`)}
       ${settingRow(isAr() ? 'صوت إيمو' : 'Emo voice', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${voice === 'f' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="f">${isAr() ? 'صوت بنت' : 'Girl voice'}</button><button class="ff-emo-voice ${voice === 'm' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="m">${isAr() ? 'صوت راجل' : 'Boy voice'}</button></div>`)}
       ${settingRow(isAr() ? 'إيمو يتكلم' : 'Emo speaks', ' ', `<input class="switch" data-setting="emoVoiceOn" type="checkbox" ${state.settings.emoVoiceOn !== false ? 'checked' : ''} aria-label="${isAr() ? 'إيمو يتكلم' : 'Emo speaks'}"/>`)}
-      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button></div></section>`;
+      ${state.settings.silent ? `<div class="setting-note" style="margin-top:8px">${isAr() ? 'الوضع الصامت شغال — إيمو مش هيتكلم لحد ما تقفله من كارت «الصوت».' : 'Silent mode is on — Emo stays quiet until you turn it off in the Sound card.'}</div>` : ''}
+      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button><button class="secondary-control" type="button" data-action="emo-voice-test">${icon('sound')}${isAr() ? 'جرّب الصوت' : 'Test the voice'}</button><button class="secondary-control" type="button" data-action="emo-move-test">${icon('skip')}${isAr() ? 'حرّكه' : 'Move Emo'}</button></div></section>`;
   }
   function renderClockFaceSwitch() {
     const options=[['digital','chart'],['analog','timer'],['tree','spark']];
@@ -6867,7 +6869,10 @@ function ttAgeValue(v){
     else if(action==='clock-face'){if(['digital','analog','tree'].includes(button.dataset.face)){state.settings.clockFace=button.dataset.face;persist();render();}}
     else if(action==='timer-toggle')state.timer.running?pauseTimer():beginTimer();
     else if(action==='emo-shape'){const id=button.dataset.shape;if(['zomorod','qatna','leil','cat','robot','blob'].indexOf(id)>=0){state.settings.emoShape=id;state.settings.emoOn=true;persist();render();}}
-    else if(action==='emo-voice'){state.settings.emoVoice=button.dataset.voice==='m'?'m':'f';state.settings.emoVoiceOn=true;persist();render();}
+    else if(action==='emo-voice'){state.settings.emoVoice=button.dataset.voice==='m'?'m':'f';state.settings.emoVoiceOn=true;persist();render();try{if(window.FFEmo&&window.FFEmo.testVoice)window.FFEmo.testVoice();}catch(e){}}
+    else if(action==='emo-size'){const sz=button.dataset.size;if(['s','m','l'].indexOf(sz)>=0){state.settings.emoSize=sz;persist();render();}}
+    else if(action==='emo-voice-test'){try{const ok=window.FFEmo&&window.FFEmo.testVoice&&window.FFEmo.testVoice();toast(ok?(isAr()?'بصوت إيمو':'Emo voice'):(isAr()?'الصوت مش جاهز — دوس تاني':'Voice not ready — tap again'));}catch(e){}}
+    else if(action==='emo-move-test'){try{if(window.FFEmo&&window.FFEmo.testMove)window.FFEmo.testMove();}catch(e){}}
     else if(action==='emo-try'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
     else if(action==='emo-commands'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
     else if(action==='timer-reset')resetTimer();
@@ -7434,13 +7439,14 @@ function ttAgeValue(v){
       try { toast(t('taskAdded')); } catch (e) {}
       return task;
     },
-    emo: function () { return { on: state.settings.emoOn !== false, shape: state.settings.emoShape || 'zomorod', voice: state.settings.emoVoice === 'm' ? 'm' : 'f', voiceOn: state.settings.emoVoiceOn !== false }; },
+    emo: function () { return { on: state.settings.emoOn !== false, shape: state.settings.emoShape || 'zomorod', voice: state.settings.emoVoice === 'm' ? 'm' : 'f', voiceOn: state.settings.emoVoiceOn !== false, size: ['s','m','l'].indexOf(state.settings.emoSize) >= 0 ? state.settings.emoSize : 's' }; },
     setEmo: function (patch) {
       if (!patch || typeof patch !== 'object') return;
       if ('on' in patch) state.settings.emoOn = !!patch.on;
       if ('voiceOn' in patch) state.settings.emoVoiceOn = !!patch.voiceOn;
       if (patch.shape) state.settings.emoShape = String(patch.shape);
       if (patch.voice) state.settings.emoVoice = patch.voice === 'm' ? 'm' : 'f';
+      if (patch.size && ['s','m','l'].indexOf(patch.size) >= 0) state.settings.emoSize = patch.size;
       persist(); render();
     },
     persist: function () { try { persist(); } catch (e) {} },

@@ -22,7 +22,7 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v152';
+  var VERSION = 'v153';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
@@ -38,6 +38,10 @@
     blob:    { ar: 'بلوب',  w: 312, h: 351, parts: ['leg_l', 'leg_r', 'body', 'arm_l', 'arm_r', 'eye_l', 'eye_r'] }
   };
   var SHAPE_IDS = ['zomorod', 'qatna', 'leil', 'cat', 'robot', 'blob'];
+
+  // v153: إيمو كان كبير أوي على الموبايل. الارتفاع بقى بالبكسل، والافتراضي صغير.
+  var SIZES = { s: 96, m: 128, l: 168 };
+  var size = 's';
 
   /* ---------------------------------------------------------------- نصوص */
   var LINES = {
@@ -92,7 +96,7 @@
   var pos = { x: 0, y: 0 };
   var shape = 'zomorod', voice = 'f';
   var enabled = true, booted = false, gated = false, currentView = 'focus';
-  var walking = false, walkRAF = 0;
+  var walking = false, walkTimer = null, lastMoveAt = Date.now();
   var idleTimer = null, blinkTimer = null, loopsOn = false;
   var bubbleTimer = null, lastText = '', lastTextAt = 0;
   var pointing = false, pointEl = null, pointTimer = null, arrowRAF = 0;
@@ -116,20 +120,21 @@
       on: s.on !== false,
       shape: SHAPES[s.shape] ? s.shape : 'zomorod',
       voice: s.voice === 'm' ? 'm' : 'f',
-      voiceOn: s.voiceOn !== false
+      voiceOn: s.voiceOn !== false,
+      size: SIZES[s.size] ? s.size : 's'
     };
   }
   function isAr() { return h('ar', true) !== false; }
 
   /* ---------------------------------------------------------------- المقاس */
   function measure() {
-    var vw = window.innerWidth || 360;
     var sh = SHAPES[shape] || SHAPES.zomorod;
-    var base = clamp(vw * 0.235, 72, 112);
-    var height = base * sh.h / sh.w;
-    var maxH = (window.innerHeight || 640) * 0.28;
-    if (height > maxH) { height = maxH; base = height * sh.w / sh.h; }
-    W = Math.round(base);
+    var vh = window.innerHeight || 640;
+    var target = SIZES[size] || SIZES.s;
+    // مايزيدش عن ٢٢٪ من ارتفاع الشاشة، ولا عن ١٢٠ بكسل
+    var height = Math.min(target, Math.max(72, vh * 0.24));
+    var width = height * sh.w / sh.h;
+    W = Math.round(width);
     H = Math.round(height);
     if (emoEl) {
       emoEl.style.setProperty('--emo-w', W + 'px');
@@ -224,55 +229,69 @@
   /* ---------------------------------------------------------------- الحركة */
   function stopWalk() {
     walking = false;
-    if (emoEl) emoEl.classList.remove('is-walking');
-    if (walkRAF) { cancelAnimationFrame(walkRAF); walkRAF = 0; }
+    if (emoEl) { emoEl.classList.remove('is-walking'); emoEl.style.transition = ''; }
+    clearTimeout(walkTimer);
+    walkTimer = null;
   }
 
+  // v153: الحركة بقت بـCSS transition (بتشتغل على الـcompositor) بدل حلقة
+  // requestAnimationFrame، عشان تشتغل في WebView أندرويد حتى لو الـrAF اتخنق.
   function walkTo(tx, ty, done) {
     var a = area();
     tx = clamp(tx, a.minX, a.maxX);
     ty = clamp(ty, a.minY, a.maxY);
-    var x0 = pos.x, y0 = pos.y;
-    var dx = tx - x0, dy = ty - y0;
+    var dx = tx - pos.x, dy = ty - pos.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < 14) { setPos(tx, ty); if (done) done(); return; }
-    if (walkRAF) cancelAnimationFrame(walkRAF);
+    stopWalk();
+    walking = true;
+    lastMoveAt = Date.now();
+    var dur = clamp(dist / 0.082, 1000, 4200); // ~82 px في الثانية
     if (emoEl) {
       emoEl.classList.add('is-walking');
       emoEl.classList.toggle('is-flipped', dx < -6);
+      emoEl.style.transition = 'transform ' + Math.round(dur) + 'ms linear';
     }
-    walking = true;
-    var dur = clamp(dist / 0.082, 1000, 4200); // ~82 px في الثانية
-    var t0 = performance.now();
-    function frame(now) {
-      var t = clamp((now - t0) / dur, 0, 1);
-      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOutQuad
-      setPos(x0 + dx * e, y0 + dy * e);
-      if (t < 1) { walkRAF = requestAnimationFrame(frame); return; }
-      walkRAF = 0;
-      stopWalk();
+    setPos(tx, ty);
+    walkTimer = setTimeout(function () {
+      if (emoEl) emoEl.style.transition = '';
+      walking = false;
+      if (emoEl) emoEl.classList.remove('is-walking');
       savePos();
       if (done) done();
+    }, Math.round(dur) + 80);
+  }
+
+  // حركة واحدة: مسافة حقيقية لمكان تاني في الشاشة
+  function doMove() {
+    if (!enabled || !booted) return;
+    if (document.visibilityState === 'hidden') return;
+    if (walking || pointing) return;
+    if (panelEl && panelEl.classList.contains('is-on')) return;
+    var a = area();
+    var tx = rand(a.minX, a.maxX);
+    var ty = rand(a.minY, Math.max(a.minY + 1, a.maxY - (a.maxY - a.minY) * 0.25));
+    if (Math.abs(tx - pos.x) < (window.innerWidth || 360) * 0.18) {
+      tx = pos.x > (window.innerWidth || 360) / 2 ? a.minX + (a.maxX - a.minX) * 0.1 : a.minX + (a.maxX - a.minX) * 0.9;
     }
-    walkRAF = requestAnimationFrame(frame);
+    walkTo(tx, ty, function () { scheduleIdle(); });
   }
 
   // يقف ساكن، وكل 20–35 ثانية يتحرك لمكان تاني فعليًا
   function scheduleIdle() {
     if (!loopsOn) return;
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () {
-      var busy = pointing || walking || (panelEl && panelEl.classList.contains('is-on'));
-      if (document.visibilityState === 'hidden' || !booted || !enabled || busy) { scheduleIdle(); return; }
-      var a = area();
-      var tx = rand(a.minX, a.maxX);
-      var ty = rand(a.minY, Math.max(a.minY + 1, a.maxY - (a.maxY - a.minY) * 0.25));
-      // بلاش يتحرك مسافة صغيرة جدًا (يبان كأنه بيهزّ نفسه)
-      if (Math.abs(tx - pos.x) < (window.innerWidth || 360) * 0.18) {
-        tx = pos.x > (window.innerWidth || 360) / 2 ? a.minX + (a.maxX - a.minX) * 0.1 : a.minX + (a.maxX - a.minX) * 0.9;
-      }
-      walkTo(tx, ty, function () { scheduleIdle(); });
-    }, rand(20000, 35000));
+    idleTimer = setTimeout(doMove, rand(20000, 35000));
+  }
+
+  // حارس: لو مافيش حركة بقالها 45 ثانية لأي سبب، يتحرك بنفسه
+  function watchdog() {
+    if (!loopsOn || !enabled || !booted) return;
+    if (walking || pointing) return;
+    if (panelEl && panelEl.classList.contains('is-on')) return;
+    if (document.visibilityState === 'hidden') return;
+    if (Date.now() - lastMoveAt < 45000) return;
+    doMove();
   }
 
   /* ---------------------------------------------------------------- الكلام */
@@ -310,20 +329,55 @@
   }
 
   /* ---------------------------------------------------------------- الصوت */
-  function playVoice(kind) {
-    if (!kind) return;
+  function voiceFile(kind) {
     var st = settings();
-    if (!st.voiceOn || h('silent', false)) return;
-    var file = './emo/voice/' + kind + '_' + (st.voice === 'm' ? 'm' : 'f') + '.mp3';
-    if (file === lastVoice && Date.now() - lastVoiceAt < 6000) return; // مفيش تكرار ورا بعضه
+    return './emo/voice/' + kind + '_' + (st.voice === 'm' ? 'm' : 'f') + '.mp3';
+  }
+
+  // v153: الصوت في المتصفح/الـWebView بيتقفل قبل أول لمسة من المستخدم، والجملة
+  // اللي بتحاول تشتغل قبل كده بتضيع. بنفتح الصوت على أول تفاعل ونعيد المحاولة.
+  var audioCtx = null, audioUnlocked = false, pendingVoice = null;
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === 'suspended') { var r = audioCtx.resume(); if (r && r.catch) r.catch(function () {}); }
+        var b = audioCtx.createBuffer(1, 1, 22050);
+        var s = audioCtx.createBufferSource();
+        s.buffer = b;
+        s.connect(audioCtx.destination);
+        s.start(0);
+      }
+    } catch (e) {}
+    if (pendingVoice) { var k = pendingVoice; pendingVoice = null; playVoice(k, true); }
+  }
+
+  function playVoice(kind, force) {
+    if (!kind) return false;
+    var st = settings();
+    if (!force && (!st.voiceOn || h('silent', false))) return false;
+    var file = voiceFile(kind);
+    if (!force && file === lastVoice && Date.now() - lastVoiceAt < 6000) return false; // مفيش تكرار ورا بعضه
     lastVoice = file; lastVoiceAt = Date.now();
     try {
       var a = audioCache[file];
-      if (!a) { a = new Audio(file); a.preload = 'auto'; a.volume = 0.85; audioCache[file] = a; }
+      if (!a) {
+        a = new Audio();
+        a.src = file;
+        a.preload = 'auto';
+        a.volume = 0.9;
+        a.setAttribute('playsinline', '');
+        audioCache[file] = a;
+      }
       a.currentTime = 0;
       var p = a.play();
-      if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
+      if (p && p.catch) p.catch(function () { pendingVoice = kind; });
+      return true;
+    } catch (e) { return false; }
   }
 
   /* ---------------------------------------------------------------- الإشارة */
@@ -828,6 +882,11 @@
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
       document.addEventListener(ev, noteActivity, { passive: true, capture: true });
     });
+    // أول لمسة من المستخدم بتفتح الصوت (autoplay policy)
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, unlockAudio, { passive: true, capture: true, once: true });
+    });
+    setInterval(watchdog, 15000);
     idleTicker = setTimeout(idleTick, 5000);
 
     window.addEventListener('resize', function () {
@@ -851,10 +910,10 @@
     voice = st.voice;
     if (layer) layer.style.display = enabled ? '' : 'none';
     if (!enabled) { closePanel(); clearPoint(false); stopWalk(); }
-    if (SHAPES[st.shape] && st.shape !== shape) {
-      shape = st.shape;
-      buildCharacter();
-    }
+    var changed = false;
+    if (SHAPES[st.shape] && st.shape !== shape) { shape = st.shape; changed = true; }
+    if (st.size !== size) { size = st.size; changed = true; }
+    if (changed) { measure(); buildCharacter(); }
   }
 
   function onAppRender() {
@@ -889,6 +948,7 @@
     var st = settings();
     shape = st.shape;
     voice = st.voice;
+    size = st.size;
     enabled = st.on;
     build();
     booted = true;
@@ -909,9 +969,10 @@
     close: function () { try { closePanel(); } catch (e) {} },
     hide: function () { try { if (layer) layer.style.display = 'none'; clearPoint(false); closePanel(); } catch (e) {} },
     show: function () { try { if (layer) layer.style.display = ''; } catch (e) {} },
-    command: function (text) { try { return runCommand(text); } catch (e) { return { ok: false }; } },
-    parse: function (text) { try { return matchIntent(text); } catch (e) { return null; } },
+    command: function (text) { try { return runCommand(text); } catch (e) { return { ok: false }; } },    parse: function (text) { try { return matchIntent(text); } catch (e) { return null; } },
     shapes: SHAPE_IDS.slice(),
+    testVoice: function () { try { unlockAudio(); return playVoice('hello', true); } catch (e) { return false; } },
+    testMove: function () { try { doMove(); return true; } catch (e) { return false; } },
     onAppRender: function () { try { onAppRender(); } catch (e) {} }
   };
   window.FFEmo = api;

@@ -274,11 +274,6 @@
 .ff-emo-chip:active { background: rgba(255, 255, 255, .09); }
 .ff-emo-note { margin: 8px 2px 0; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
 
-/* على الشاشات الكبيرة إيمو أكبر شوية */
-@media (min-width: 900px) {
-  .ff-emo { --emo-w: 118px; --emo-h: 206px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ff-emo-stage, .ff-emo.is-walking .ff-emo-stage,
   .ff-emo.is-walking .p-leg-l, .ff-emo.is-walking .p-leg-r,
