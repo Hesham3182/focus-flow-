@@ -17,6 +17,9 @@ perms = [
     'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
     'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
     'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    # v151: أوامر إيمو الصوتية جوه الـWebView. الكاباسيتور بيسأل الإذن لما الصفحة
+    # تطلب المايك، بس لازم الإذن يكون معلن في المانيفست الأول.
+    'android.permission.RECORD_AUDIO',
 ]
 add = []
 for p in perms:

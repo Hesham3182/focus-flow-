@@ -1614,8 +1614,13 @@ if len(sys.argv) > 2 and sys.argv[1] == '--patch-only':
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 www = os.path.join(root, 'www')
 os.makedirs(www, exist_ok=True)
-for f in ('index.html', 'app.js', 'styles.css', 'prayer-live.js'):
+for f in ('index.html', 'app.js', 'styles.css', 'prayer-live.js', 'emo.js', 'emo.css'):
     shutil.copyfile(os.path.join(root, 'web', f), os.path.join(www, f))
+# v151: إيمو جوه التطبيق — رسمه وأصواته لازم تكون جوه الـAPK كمان، مش من نت
+emo_src = os.path.join(root, 'web', 'emo')
+if os.path.isdir(emo_src):
+    shutil.copytree(emo_src, os.path.join(www, 'emo'), dirs_exist_ok=True)
+    print('emo assets copied:', len(os.listdir(os.path.join(www, 'emo'))))
 shutil.copyfile(os.path.join(root, 'native', 'native.js'), os.path.join(www, 'native.js'))
 
 native = io.open(os.path.join(root, 'native', 'native.js'), encoding='utf-8').read()

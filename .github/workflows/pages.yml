@@ -34,6 +34,9 @@ jobs:
             if [ -f "$f" ]; then cp "$f" dist/; fi
           done
           cp -f web/app.js web/index.html web/prayer-live.js web/styles.css web/sw.js dist/
+          cp -f web/emo.js web/emo.css dist/
+          # v151: إيمو جوه التطبيق — رسمه وأصواته محلية، فبتتنشر مع الموقع كمان
+          cp -r web/emo dist/emo
           # Same fixes the APK gets, so the site and the app behave the same.
           python3 tools/inject.py --patch-only dist/app.js
           # The app asks for ./notify.mp3 but it was never in the repo, and the
@@ -42,7 +45,7 @@ jobs:
           if [ ! -s dist/notify.mp3 ]; then head -c 12000 dist/salawat.mp3 > dist/notify.mp3; fi
           touch dist/.nojekyll
           echo "--- files: $(ls dist | wc -l)"
-          for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js; do
+          for f in adhan.mp3 fajr.mp3 salawat.mp3 notify.mp3 icon-192.png icon-512.png manifest.json welcome.mp4 tour.mp4 app.js index.html prayer-live.js emo.js emo.css emo/rig/zomorod/body.png emo/voice/hello_f.mp3; do
             if [ -s "dist/$f" ]; then echo "ok $f $(wc -c < "dist/$f")"; else echo "MISSING $f"; exit 1; fi
           done
       - uses: actions/configure-pages@v5

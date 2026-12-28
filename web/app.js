@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v112';
+  const APP_BUILD = 'v151';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -1000,7 +1000,7 @@
     if (ok) toast(t('planAiReady'));
   }
   function defaultState() {
-    return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
+    return { uiOwn: null, settings: { lang: 'ar', focus: 25, shortBreak: 5, longBreak: 15, rounds: 4, dailyTarget: 4, autoStart: false, silent: false, salawatReminder: true, salawatInterval: 5, breakTicks: true, adhanEnabled: true, autoPrayerLocation: true, prayerApproachSound: true, prayerApproach: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 15, Isha: 15 }, prayerMethod: 5, prayerLocation: { type: 'city', city: 'Cairo', country: 'Egypt', name: 'Cairo, Egypt' }, ambience: 'none', ambienceRepeat: true, volume: .22, volAmb: 1, volApp: 1, volSalawat: 1, volPrayer: 1, sleepEndAt: 0, ambSpeed: 1, perfMode: false, emoOn: true, emoShape: 'zomorod', emoVoice: 'f', emoVoiceOn: true, fontScale: 100, scene: 'midnight', clockFace: 'digital', theme: { accent: '#dfb85b', accent2: '#65c98e', bg: '#0b100e', panel: '#111815', radius: 22 }, customScene: '' }, timer: { mode: 'focus', remainingMs: 25 * 60_000, deadline: null, running: false, cycle: 0 }, tasks: [], sessions: [], userSubjects: [], hiddenSubjects: [], profile: { name: '', age: '', email: '', dob: '', welcomed: false }, prayerData: null, prayerLastAlert: '', prayerApproachLastAlert: '', studyNotes: '', adhanDefaultApplied: true, playlists: [], playlistTracks: {}, autoPlaylist: '', plMigrated: false, studyPlan: null, todayPlan: null, countdown: { ...CD_DEFAULT }, timetable: null, ttDone: {}, ytVideos: [] };
   }
   // ===== v95: مخرج طوارئ — ?reset=1 بيرجّع شكل الواجهة للافتراضي =====
   function tzResetUi(showToast) {
@@ -2397,7 +2397,7 @@ function ttAgeValue(v){
     const dataCard = `<section class="panel settings-card" data-fx-card="settings:data"><div class="settings-heading"><span>${icon('download')}${t('dataTitle')}</span><div class="card-subtitle">${t('dataDesc')}</div></div><div class="settings-actions"><button class="solid-button" type="button" data-action="export">${icon('download')}${t('exportData')}</button><button class="solid-button danger-button" type="button" data-action="clear-data">${icon('trash')}${t('resetData')}</button></div></section>`;
     const bottomCard = `<section class="panel settings-card danger-zone-card settings-bottom" data-fx-card="settings:bottom"><div class="settings-heading"><span>${icon('trash')}${t('dangerZone')}</span><div class="card-subtitle">${t('dangerZoneDesc')}</div></div><div class="settings-actions settings-bottom-actions"><button class="solid-button signout-button" type="button" data-auth="signout">${icon('user')}${t('signOut')}</button><button class="solid-button danger-button delete-account-button" type="button" data-action="delete-account">${icon('trash')}${t('deleteAccount')}</button></div></section>`;
     const cards = { account: accountCard, timer: timerCard, appearance: appearanceCard, countdown: fxCard('settings', 'countdown', renderCountdownSettings()), sound: soundCard, alerts: fxCard('settings', 'alerts', renderAlertSettings()), share: shareCard, suggestions: fxCard('settings', 'suggestions', renderSuggestionCard()), data: dataCard, bottom: bottomCard };
-    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${uiCardList(cards)}</div>`;
+    return `${pageHead(t('settings'),t('settingsDesc'),false)}<div class="settings-layout">${uiCardList(cards)}${emoSettingsCard()}</div>`;
   }
   function renderAlertSettings() {
     const effects=[['focusStart',t('focusStartSound')],['focusEnd',t('focusEndSound')],['longBreak',t('longBreakSound')]];
@@ -2501,6 +2501,18 @@ function ttAgeValue(v){
         <button class="secondary-control prayer-preview" type="button" data-action="salawat-preview">${icon(salawatIsPlaying?'pause':'play')}${salawatIsPlaying?t('stopSalawatPreview'):t('salawatPreview')}</button>
         <p class="prayer-note">${t('muslimCornerNotice')}</p>${pushCardHtml()}
       </section></div>`;
+  }
+  function emoSettingsCard() {
+    const shapes = [['zomorod','زمرد'],['qatna','قطنة'],['leil','ليل'],['cat','قط'],['robot','روبوت'],['blob','بلوب']];
+    const on = state.settings.emoOn !== false;
+    const cur = shapes.some(([id]) => id === state.settings.emoShape) ? state.settings.emoShape : 'zomorod';
+    const voice = state.settings.emoVoice === 'm' ? 'm' : 'f';
+    return `<section class="panel settings-card full" data-fx-card="settings:emo"><div class="settings-heading"><span>${icon('spark')}${isAr() ? 'إيمو جوه التطبيق' : 'Emo inside the app'}</span><div class="card-subtitle">${isAr() ? 'إيمو يقعد معاك على الشاشة، يشاور على اللي بعده، وينفّذ أوامرك — كله من غير نت.' : 'Emo sits on the screen, points at what is next, and runs your commands — all offline.'}</div></div>
+      ${settingRow(isAr() ? 'خلّي إيمو يظهر' : 'Show Emo', ' ', `<input class="switch" data-setting="emoOn" type="checkbox" ${on ? 'checked' : ''} aria-label="${isAr() ? 'خلّي إيمو يظهر' : 'Show Emo'}"/>`)}
+      ${settingRow(isAr() ? 'شكل إيمو' : 'Emo shape', ' ', `<div class="ff-emo-shapes">${shapes.map(([id, label]) => `<button class="ff-emo-shape ${cur === id ? 'active' : ''}" type="button" data-action="emo-shape" data-shape="${id}"><img src="./emo/rig/${id}/body.png" alt="" width="26" height="26"/><span>${label}</span></button>`).join('')}</div>`)}
+      ${settingRow(isAr() ? 'صوت إيمو' : 'Emo voice', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${voice === 'f' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="f">${isAr() ? 'صوت بنت' : 'Girl voice'}</button><button class="ff-emo-voice ${voice === 'm' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="m">${isAr() ? 'صوت راجل' : 'Boy voice'}</button></div>`)}
+      ${settingRow(isAr() ? 'إيمو يتكلم' : 'Emo speaks', ' ', `<input class="switch" data-setting="emoVoiceOn" type="checkbox" ${state.settings.emoVoiceOn !== false ? 'checked' : ''} aria-label="${isAr() ? 'إيمو يتكلم' : 'Emo speaks'}"/>`)}
+      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button></div></section>`;
   }
   function renderClockFaceSwitch() {
     const options=[['digital','chart'],['analog','timer'],['tree','spark']];
@@ -3607,6 +3619,8 @@ function ttAgeValue(v){
     fxRangeFillAll();
     if (activeView === 'timetable') requestAnimationFrame(ttAfterRender);
     if (activeView === 'ambience' && ytActiveId) setTimeout(() => { void mountYtPlayer(); }, 0);
+    // v151: إيمو بيعرف إن الشاشة اتغيرت (طبقة إيمو برّه root فمابتتمسحش مع الـrender)
+    try { if (window.FFEmo && window.FFEmo.onAppRender) window.FFEmo.onAppRender(); } catch (e) {}
   }
   function ttAfterRender(){
     const scroller = document.querySelector('.tt-scroll'); if (!scroller) return;
@@ -6852,6 +6866,10 @@ function ttAgeValue(v){
     else if(action==='mode')setMode(button.dataset.mode);
     else if(action==='clock-face'){if(['digital','analog','tree'].includes(button.dataset.face)){state.settings.clockFace=button.dataset.face;persist();render();}}
     else if(action==='timer-toggle')state.timer.running?pauseTimer():beginTimer();
+    else if(action==='emo-shape'){const id=button.dataset.shape;if(['zomorod','qatna','leil','cat','robot','blob'].indexOf(id)>=0){state.settings.emoShape=id;state.settings.emoOn=true;persist();render();}}
+    else if(action==='emo-voice'){state.settings.emoVoice=button.dataset.voice==='m'?'m':'f';state.settings.emoVoiceOn=true;persist();render();}
+    else if(action==='emo-try'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
+    else if(action==='emo-commands'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
     else if(action==='timer-reset')resetTimer();
     else if(action==='push-enable')void pushEnable();
     else if(action==='push-disable')void pushDisable();
@@ -6975,7 +6993,7 @@ function ttAgeValue(v){
     if(control.matches('[data-prayer-lead]')){const prayer=control.dataset.prayerLead;if(PRAYERS.some(([key])=>key===prayer)){state.settings.prayerApproach[prayer]=[0,5,10,15,20,30].includes(Number(control.value))?Number(control.value):15;persist();}return;}
     if(control.matches('[data-duration]')){const key=control.dataset.duration,max=key==='longBreak'?120:key==='shortBreak'?60:100;state.settings[key]=clamp(parseInt(control.value,10)||1,1,max);if(!state.timer.running&&state.timer.mode===key)state.timer.remainingMs=durationFor(key,state.settings);}
     else if(control.matches('[data-setting]')){const key=control.dataset.setting;
-      if(key==='autoStart'||key==='silent'||key==='salawatReminder'||key==='breakTicks'||key==='adhanEnabled'||key==='autoPrayerLocation'||key==='prayerApproachSound'||key==='ambienceRepeat'||key==='perfMode'){state.settings[key]=control.checked;if(key==='silent'){if(customAudioElement)customAudioElement.muted=control.checked;customEffectPlayers.forEach(player=>player.muted=control.checked);}}
+      if(key==='autoStart'||key==='silent'||key==='salawatReminder'||key==='breakTicks'||key==='adhanEnabled'||key==='autoPrayerLocation'||key==='prayerApproachSound'||key==='ambienceRepeat'||key==='perfMode'||key==='emoOn'||key==='emoVoiceOn'){state.settings[key]=control.checked;if(key==='silent'){if(customAudioElement)customAudioElement.muted=control.checked;customEffectPlayers.forEach(player=>player.muted=control.checked);}}
       else if(key==='salawatInterval'){state.settings.salawatInterval=[1,2,3,5,10,15,30,60].includes(Number(control.value))?Number(control.value):5;updateSalawatTimer();}
       else if(key==='rounds'){state.settings.rounds=clamp(parseInt(control.value,10)||4,2,8);state.timer.cycle%=state.settings.rounds;}
       else if(key==='dailyTarget')state.settings.dailyTarget=clamp(parseInt(control.value,10)||4,1,16);
@@ -7378,6 +7396,40 @@ function ttAgeValue(v){
     navigator.serviceWorker.register('./sw.js').then(()=>{navigator.serviceWorker.ready.then(registration=>{try{registration.active&&registration.active.postMessage({type:'focus-flow-warm-videos'});}catch(e){}}).catch(()=>{});}).catch(()=>{});
   }
   if(state.settings.sleepEndAt){if(sleepRemaining()>0)armSleepTimer();else{state.settings.sleepEndAt=0;persist();}}
+  // ===== v151: إيمو جوه التطبيق — البوابة اللي emo.js بيكلم بيها التطبيق =====
+  // كل اللي إيمو محتاجه من التطبيق من غير ما يلمس الـstate مباشرة.
+  window.__ffEmoHost = {
+    build: APP_BUILD,
+    ar: function () { return isAr(); },
+    view: function () { return activeView; },
+    gated: function () { try { return authGateActive() === true; } catch (e) { return false; } },
+    running: function () { return !!state.timer.running; },
+    timerText: function () { try { return fmtTime(currentRemaining()); } catch (e) { return ''; } },
+    silent: function () { return !!state.settings.silent; },
+    go: function (view) { if (VIEW_ORDER.indexOf(view) < 0) return false; goToView(view); return true; },
+    start: function () { if (!state.timer.running) beginTimer(); return true; },
+    pause: function () { if (state.timer.running) pauseTimer(); return true; },
+    addTask: function (title, subject) {
+      var clean = String(title || '').trim().slice(0, 120);
+      if (!clean) return null;
+      var task = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), title: clean, subject: String(subject || 'general'), priority: 'low', done: false, createdAt: new Date().toISOString() };
+      state.tasks.unshift(task);
+      persist(); render();
+      try { toast(t('taskAdded')); } catch (e) {}
+      return task;
+    },
+    emo: function () { return { on: state.settings.emoOn !== false, shape: state.settings.emoShape || 'zomorod', voice: state.settings.emoVoice === 'm' ? 'm' : 'f', voiceOn: state.settings.emoVoiceOn !== false }; },
+    setEmo: function (patch) {
+      if (!patch || typeof patch !== 'object') return;
+      if ('on' in patch) state.settings.emoOn = !!patch.on;
+      if ('voiceOn' in patch) state.settings.emoVoiceOn = !!patch.voiceOn;
+      if (patch.shape) state.settings.emoShape = String(patch.shape);
+      if (patch.voice) state.settings.emoVoice = patch.voice === 'm' ? 'm' : 'f';
+      persist(); render();
+    },
+    persist: function () { try { persist(); } catch (e) {} },
+    render: function () { try { render(); } catch (e) {} }
+  };
   initAuth();
   startPrayerCountdownTicker();
   setTimeout(()=>{try{maybeShowWelcomeVideo();}catch(e){}},1400);
