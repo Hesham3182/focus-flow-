@@ -22,7 +22,7 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v151';
+  var VERSION = 'v152';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
@@ -59,6 +59,14 @@
     voiceUnsupported: 'الصوت مش متاح على الجهاز ده. اكتب الأمر وأنا أنفذه.',
     voiceOffline: 'التعرف على الصوت في المتصفح محتاج نت. الكتابة والأزرار شغالة أوفلاين.',
     voiceFail: 'مسمعتش. جرّب تاني أو اكتب.',
+    noTimer: 'مفيش جلسة شغالة. تحب نبدأ ٢٥ دقيقة؟',
+    prayerNone: 'مش لاقي مواقيت الصلاة محفوظة. افتح الركن المسلم وأنا هجيبها.',
+    sounds: 'إعدادات الأصوات في الإعدادات، تحت «الصوت» و«أصوات التنبيه».',
+    idleFocus: 'دوس على «ابدأ التركيز» وخلص اللي وراك.',
+    idleTasks: 'اكتب مهمة واحدة صغيرة واضغط إضافة.',
+    idleMuslim: 'المواقيت والتذكير كلها هنا.',
+    idleAmbience: 'شغّل صوت هادي وابدأ.',
+    idleSettings: 'أي حاجة تحب تظبطها؟ أنا هنا.',
     listening: 'سامعك…'
   };
 
@@ -467,6 +475,9 @@
 
   var INTENTS = [
     { id: 'time', any: ['ايه الوقت', 'الوقت كام', 'الساعه كام', 'كام الساعه', 'الساعه', 'الوقت'] },
+    { id: 'remaining', any: ['فاضل قد ايه', 'فاضل كام', 'باقي قد ايه', 'الوقت الباقي', 'فاضل اد ايه', 'فاضل قد ايش'] },
+    { id: 'prayer', any: ['الصلاه الجايه امتي', 'الصلاه الجايه', 'امتي الصلاه', 'مواقيت الصلاه الجايه', 'الصلاة الجاية', 'صلي', 'صلّي'] },
+    { id: 'sounds', any: ['اعدادات الاصوات', 'صوت الاذان', 'اعدادات الصوت', 'افتح صوت الاذان'] },
     { id: 'help', any: ['بتعرف تعمل ايه', 'تقدر تعمل ايه', 'بتعمل ايه', 'مساعده', 'ساعدني', 'انت مين', 'الاوامر', 'اوامر'] },
     { id: 'start', any: ['ابدأ المذاكره', 'ابدا المذاكره', 'ابدأ التركيز', 'ابدا التركيز', 'شغل التايمر', 'شغل المؤقت', 'يلا نذاكر', 'نبدأ', 'ابدأ', 'ابدا'] },
     { id: 'pause', any: ['وقف الجلسه', 'اقفل التايمر', 'خلص الجلسه', 'استراحه', 'بريك', 'وقف', 'اوقف', 'اقف', 'بطل'] },
@@ -534,7 +545,22 @@
     return out;
   }
 
+  function minutesFrom(text) {
+    var m = String(text || '').match(/(\d{1,3})\s*(دقيق|دقايق|دقيقه|دقائق|min|minute)/);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    return n >= 1 && n <= 180 ? n : 0;
+  }
+
   function runCommand(raw) {
+    // «ابدأ ٢٥ دقيقة» / «٢٥ دقيقة» — نضبط مدة التركيز ونبدأ
+    var pre = norm(raw);
+    var mins = minutesFrom(pre);
+    if (mins && /^(ابدأ|ابدا|شغل|نبدا|يلا|خليها|خلي|حط)/.test(pre) || (mins && pre.replace(/دقايق|دقيقه|دقائق|دقيق|minute|min|\d+|\s/g, '') === '')) {
+      try { getHost() && getHost().setFocusMinutes(mins); getHost() && getHost().start(); } catch (e) {}
+      say('تمام، ' + arDigits(mins) + ' دقيقة. يلا بينا.', { voice: 'study' });
+      return { ok: true, id: 'startMinutes', minutes: mins };
+    }
     var m = matchIntent(raw);
     if (!m) {
       say(LINES.notUnderstood);
@@ -542,6 +568,22 @@
     }
     var id = m.id;
     if (id === 'time') { say(nowText()); return { ok: true, id: id }; }
+    if (id === 'remaining') {
+      if (!h('running', false)) { say(LINES.noTimer); return { ok: true, id: id }; }
+      say('فاضل ' + (h('timerText', '') || 'شوية') + ' في الجلسة. كمّل.');
+      return { ok: true, id: id };
+    }
+    if (id === 'prayer') {
+      var pr = h('nextPrayer', null);
+      if (!pr) { say(LINES.prayerNone); try { getHost() && getHost().go('muslim'); } catch (e) {} return { ok: true, id: id }; }
+      say('الصلاة الجاية ' + pr.label + (pr.tomorrow ? ' بكرة' : '') + ' الساعة ' + pr.time + '.');
+      return { ok: true, id: id };
+    }
+    if (id === 'sounds') {
+      try { getHost() && getHost().go('settings'); } catch (e) {}
+      setTimeout(function () { pointTo('main .settings-card, main', LINES.sounds); }, 120);
+      return { ok: true, id: id };
+    }
     if (id === 'help') { say(LINES.help); return { ok: true, id: id }; }
     if (id === 'thanks') { say(LINES.thanks); return { ok: true, id: id }; }
     if (id === 'bye') { closePanel(); clearPoint(true); say(LINES.bye); setTimeout(hideBubble, 2600); return { ok: true, id: id }; }
@@ -658,7 +700,10 @@
   function listen() {
     // لو فيه جسر أندرويد أوفلاين (SpeechRecognizer) نستخدمه الأول
     var native = null;
-    try { native = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.EmoSpeech; } catch (e) { native = null; }
+    try {
+      var pl = window.Capacitor && window.Capacitor.Plugins;
+      native = pl && (pl.FFEmoSpeech || pl.EmoSpeech);
+    } catch (e) { native = null; }
     if (native && typeof native.listen === 'function') {
       note('سامعك…');
       try {
@@ -702,6 +747,31 @@
     try { if (rec) rec.abort(); } catch (e) {}
     rec = null; listening = false;
     if (micEl) micEl.classList.remove('is-live');
+  }
+
+  /* ---------------------------------------------------------------- إرشاد السكون */
+  var lastAct = Date.now(), idleGuide = {}, idleTicker = null;
+  function noteActivity() { lastAct = Date.now(); }
+  function idleLine(v) {
+    return v === 'tasks' ? LINES.idleTasks : v === 'muslim' ? LINES.idleMuslim : v === 'ambience' ? LINES.idleAmbience : v === 'settings' ? LINES.idleSettings : LINES.idleFocus;
+  }
+  // لو المستخدم قعد ٣٠ ثانية من غير أي فعل، إيمو يشاور على أهم زرار في الشاشة ويقول سطر واحد.
+  // مرة كل ٣ دقايق للشاشة الواحدة، ومش بيقاطع لو فيه فقاعة أو لوحة أو إشارة شغالة.
+  function idleTick() {
+    idleTicker = setTimeout(idleTick, 5000);
+    if (!enabled || !booted || gated) return;
+    if (h('running', false)) return;
+    if (pointing || walking) return;
+    if (panelEl && panelEl.classList.contains('is-on')) return;
+    if (bubbleEl && bubbleEl.classList.contains('is-on')) return;
+    if (document.visibilityState === 'hidden') return;
+    if (Date.now() - lastAct < 30000) return;
+    var v = h('view', 'focus');
+    if (idleGuide[v] && Date.now() - idleGuide[v] < 180000) return;
+    var g = guideFor(v);
+    if (!g || !g.sel) return;
+    idleGuide[v] = Date.now();
+    pointTo(g.sel, idleLine(v));
   }
 
   /* ---------------------------------------------------------------- التركيب */
@@ -755,6 +825,10 @@
     loopsOn = true;
     scheduleBlink();
     scheduleIdle();
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+      document.addEventListener(ev, noteActivity, { passive: true, capture: true });
+    });
+    idleTicker = setTimeout(idleTick, 5000);
 
     window.addEventListener('resize', function () {
       measure();

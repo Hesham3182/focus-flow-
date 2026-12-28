@@ -7,7 +7,7 @@ dst = os.path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'hesham
 if not os.path.isdir(dst):
     sys.exit('MISSING generated java dir: ' + dst)
 
-for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'MediaPlugin.java', 'UpdatePlugin.java'):
+for name in ('MainActivity.java', 'FloatingTimerPlugin.java', 'FloatingTimerService.java', 'PrayerAlarmsPlugin.java', 'AdhanReceiver.java', 'AdhanService.java', 'BootReceiver.java', 'AmbiencePlugin.java', 'AmbienceService.java', 'MediaPlugin.java', 'UpdatePlugin.java', 'EmoSpeechPlugin.java'):
     shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
     print('copied', name, os.path.getsize(os.path.join(dst, name)), 'bytes ->', dst)
 
@@ -28,6 +28,7 @@ entries = [
     {"pkg": "com.hesham.focusflow", "classpath": "com.hesham.focusflow.AmbiencePlugin"},
     {"pkg": "com.hesham.focusflow", "classpath": "com.hesham.focusflow.MediaPlugin"},
     {"pkg": "com.hesham.focusflow", "classpath": "com.hesham.focusflow.UpdatePlugin"},
+    {"pkg": "com.hesham.focusflow", "classpath": "com.hesham.focusflow.EmoSpeechPlugin"},
 ]
 if os.path.exists(pj):
     data = json.loads(io.open(pj, encoding='utf-8').read() or '[]')

@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v151';
+  const APP_BUILD = 'v152';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -7405,6 +7405,22 @@ function ttAgeValue(v){
     gated: function () { try { return authGateActive() === true; } catch (e) { return false; } },
     running: function () { return !!state.timer.running; },
     timerText: function () { try { return fmtTime(currentRemaining()); } catch (e) { return ''; } },
+    focusMinutes: function () { return Number(state.settings.focus) || 25; },
+    setFocusMinutes: function (n) {
+      var m = Math.round(Number(n));
+      if (!(m >= 1 && m <= 120)) return false;
+      state.settings.focus = m;
+      if (!state.timer.running) { state.timer.mode = 'focus'; state.timer.remainingMs = durationFor('focus', state.settings); }
+      persist(); render();
+      return true;
+    },
+    nextPrayer: function () {
+      try {
+        var up = upcomingPrayer();
+        if (!up) return null;
+        return { key: up.key, label: t(up.label), time: formatPrayerTime(up.time), tomorrow: !!up.tomorrow };
+      } catch (e) { return null; }
+    },
     silent: function () { return !!state.settings.silent; },
     go: function (view) { if (VIEW_ORDER.indexOf(view) < 0) return false; goToView(view); return true; },
     start: function () { if (!state.timer.running) beginTimer(); return true; },
