@@ -25,7 +25,7 @@
 
 .ff-emo-hit {
   position: absolute;
-  inset: 0 12% 40% 12%;
+  inset: 30% 16% 32% 16%; /* الجسم بس، عشان مايمنعش لمس الزراير اللي حواليه */
   pointer-events: auto;
   cursor: pointer;
   background: transparent;

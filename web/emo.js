@@ -22,7 +22,7 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v154';
+  var VERSION = 'v155';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
@@ -169,6 +169,7 @@
     };
   }
   var POSLOG = [];
+  var WALK_TICKS = 0, MOVE_COUNT = 0;
   function logPos(tag) {
     try {
       POSLOG.push({ s: Math.round((Date.now() - bootAt) / 1000), x: Math.round(pos.x), y: Math.round(pos.y), tag: String(tag || '') });
@@ -283,8 +284,10 @@
       logPos('start');
       var dur = clamp(dist / 0.082, 900, 4200); // ~82 px في الثانية
       var t0 = Date.now();
+      MOVE_COUNT++;
       walkTimer = setInterval(function () {
         try {
+          WALK_TICKS++;
           var t = clamp((Date.now() - t0) / dur, 0, 1);
           var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOutQuad
           setPos(x0 + dx * e, y0 + dy * e);
@@ -960,6 +963,7 @@
     }
     out.push('الشكل/الحجم/الصوت: ' + shape + ' / ' + size + ' / ' + voice + ' · إيمو مفعّل: ' + (enabled ? 'أيوه' : 'لأ'));
     out.push('آخر حركة: قبل ' + Math.round((Date.now() - lastMoveAt) / 1000) + ' ثانية · مكانه: ' + Math.round(pos.x) + ',' + Math.round(pos.y));
+    out.push('المؤقّت الداخلي: ' + (walkTimer ? 'شغال' : 'واقف') + ' · نبضات المشي=' + WALK_TICKS + ' · عدد الحركات=' + MOVE_COUNT + ' · الحركة الجاية بعد ' + (idleTimer ? 'مجدولة' : 'مش مجدولة'));
     out.push('المواضع: ' + (POSLOG.length ? POSLOG.map(function (q) { return q.s + 's ' + q.x + ',' + q.y + (q.tag ? ' ' + q.tag : ''); }).join(' | ') : 'مفيش'));
     out.push('الصوت: ctx=' + (AUDIO.ctx ? AUDIO.ctx.state : 'مفيش') + ' · اتفتح=' + (AUDIO.unlocked ? 'أيوه' : 'لأ') + ' · محاولات=' + AUDIO.attempts + ' · نجح=' + AUDIO.ok);
     if (AUDIO.lastErr) out.push('آخر خطأ صوت: ' + AUDIO.lastErr);

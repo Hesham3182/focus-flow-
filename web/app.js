@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v154';
+  const APP_BUILD = 'v155';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
