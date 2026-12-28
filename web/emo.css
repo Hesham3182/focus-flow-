@@ -318,3 +318,44 @@
   color: var(--gold);
 }
 .ff-emo-try { margin-top: 12px; }
+
+/* ------------------------------ شاشة التشخيص (v154) ------------------------------ */
+.ff-emo-diag {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background: #070a08;
+  color: #e7efe8;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.ff-emo-diag.is-on { display: flex; }
+.ff-emo-diag-head { display: flex; align-items: center; justify-content: space-between; }
+.ff-emo-diag-head strong { font-size: 15px; color: var(--gold); }
+.ff-emo-diag-x {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06); color: #e7efe8; font-size: 15px;
+}
+.ff-emo-diag-text {
+  flex: 1 1 auto;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #0d1310;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+.ff-emo-diag-actions { display: flex; gap: 8px; }
+.ff-emo-diag-actions .ff-emo-btn { flex: 1 1 0; }
+.ff-emo-diag-hint { margin: 0; font-size: 11px; color: var(--muted); text-align: center; }

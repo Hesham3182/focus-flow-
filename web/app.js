@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v153';
+  const APP_BUILD = 'v154';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -2514,7 +2514,7 @@ function ttAgeValue(v){
       ${settingRow(isAr() ? 'صوت إيمو' : 'Emo voice', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${voice === 'f' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="f">${isAr() ? 'صوت بنت' : 'Girl voice'}</button><button class="ff-emo-voice ${voice === 'm' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="m">${isAr() ? 'صوت راجل' : 'Boy voice'}</button></div>`)}
       ${settingRow(isAr() ? 'إيمو يتكلم' : 'Emo speaks', ' ', `<input class="switch" data-setting="emoVoiceOn" type="checkbox" ${state.settings.emoVoiceOn !== false ? 'checked' : ''} aria-label="${isAr() ? 'إيمو يتكلم' : 'Emo speaks'}"/>`)}
       ${state.settings.silent ? `<div class="setting-note" style="margin-top:8px">${isAr() ? 'الوضع الصامت شغال — إيمو مش هيتكلم لحد ما تقفله من كارت «الصوت».' : 'Silent mode is on — Emo stays quiet until you turn it off in the Sound card.'}</div>` : ''}
-      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button><button class="secondary-control" type="button" data-action="emo-voice-test">${icon('sound')}${isAr() ? 'جرّب الصوت' : 'Test the voice'}</button><button class="secondary-control" type="button" data-action="emo-move-test">${icon('skip')}${isAr() ? 'حرّكه' : 'Move Emo'}</button></div></section>`;
+      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button><button class="secondary-control" type="button" data-action="emo-voice-test">${icon('sound')}${isAr() ? 'جرّب الصوت' : 'Test the voice'}</button><button class="secondary-control" type="button" data-action="emo-move-test">${icon('skip')}${isAr() ? 'حرّكه' : 'Move Emo'}</button><button class="secondary-control" type="button" data-action="emo-diag">${icon('list')}${isAr() ? 'تشخيص إيمو' : 'Emo diagnostics'}</button></div></section>`;
   }
   function renderClockFaceSwitch() {
     const options=[['digital','chart'],['analog','timer'],['tree','spark']];
@@ -6873,6 +6873,7 @@ function ttAgeValue(v){
     else if(action==='emo-size'){const sz=button.dataset.size;if(['s','m','l'].indexOf(sz)>=0){state.settings.emoSize=sz;persist();render();}}
     else if(action==='emo-voice-test'){try{const ok=window.FFEmo&&window.FFEmo.testVoice&&window.FFEmo.testVoice();toast(ok?(isAr()?'بصوت إيمو':'Emo voice'):(isAr()?'الصوت مش جاهز — دوس تاني':'Voice not ready — tap again'));}catch(e){}}
     else if(action==='emo-move-test'){try{if(window.FFEmo&&window.FFEmo.testMove)window.FFEmo.testMove();}catch(e){}}
+    else if(action==='emo-diag'){try{if(window.FFEmo&&window.FFEmo.diag)window.FFEmo.diag();}catch(e){}}
     else if(action==='emo-try'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
     else if(action==='emo-commands'){try{if(window.FFEmo)window.FFEmo.open();}catch(e){}}
     else if(action==='timer-reset')resetTimer();

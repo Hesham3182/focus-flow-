@@ -22,7 +22,7 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v153';
+  var VERSION = 'v154';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
@@ -73,6 +73,26 @@
     idleSettings: 'أي حاجة تحب تظبطها؟ أنا هنا.',
     listening: 'سامعك…'
   };
+
+  /* ---------------------------------------------------------------- تشخيص */
+  // v154: بنسجّل أي خطأ بنفسنا، عشان شاشة التشخيص تعرضه من غير console.
+  var ERRORS = [];
+  var bootAt = Date.now();
+  function pushErr(where, e) {
+    try {
+      var msg = String((e && (e.stack || e.message)) || e || '');
+      ERRORS.push({ t: new Date().toTimeString().slice(0, 8), where: String(where), msg: msg.slice(0, 400) });
+      if (ERRORS.length > 10) ERRORS.shift();
+    } catch (x) {}
+  }
+  try {
+    window.addEventListener('error', function (ev) {
+      pushErr('window.onerror', String((ev && ev.message) || '') + ' @ ' + String((ev && ev.filename) || '').split('/').pop() + ':' + ((ev && ev.lineno) || 0));
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      pushErr('promise', ev && ev.reason);
+    });
+  } catch (e) {}
 
   /* ---------------------------------------------------------------- أدوات */
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -147,6 +167,13 @@
       minX: W / 2 + 8, maxX: Math.max(W / 2 + 8, vw - W / 2 - 8),
       minY: 92 + H, maxY: Math.max(92 + H, vh - 104)
     };
+  }
+  var POSLOG = [];
+  function logPos(tag) {
+    try {
+      POSLOG.push({ s: Math.round((Date.now() - bootAt) / 1000), x: Math.round(pos.x), y: Math.round(pos.y), tag: String(tag || '') });
+      if (POSLOG.length > 8) POSLOG.shift();
+    } catch (e) {}
   }
   function setPos(x, y) {
     var a = area();
@@ -229,45 +256,72 @@
   /* ---------------------------------------------------------------- الحركة */
   function stopWalk() {
     walking = false;
-    if (emoEl) { emoEl.classList.remove('is-walking'); emoEl.style.transition = ''; }
-    clearTimeout(walkTimer);
+    if (emoEl) emoEl.classList.remove('is-walking');
+    try { clearInterval(walkTimer); } catch (e) {}
+    try { clearTimeout(walkTimer); } catch (e) {}
     walkTimer = null;
   }
 
-  // v153: الحركة بقت بـCSS transition (بتشتغل على الـcompositor) بدل حلقة
-  // requestAnimationFrame، عشان تشتغل في WebView أندرويد حتى لو الـrAF اتخنق.
+  // v154: الحركة بتتكتب على style.transform مباشرة كل 90 مللي عن طريق setInterval.
+  // مفيش CSS transition ولا requestAnimationFrame — أضمن حاجة في WebView أندرويد.
   function walkTo(tx, ty, done) {
-    var a = area();
-    tx = clamp(tx, a.minX, a.maxX);
-    ty = clamp(ty, a.minY, a.maxY);
-    var dx = tx - pos.x, dy = ty - pos.y;
-    var dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < 14) { setPos(tx, ty); if (done) done(); return; }
-    stopWalk();
-    walking = true;
-    lastMoveAt = Date.now();
-    var dur = clamp(dist / 0.082, 1000, 4200); // ~82 px في الثانية
-    if (emoEl) {
-      emoEl.classList.add('is-walking');
-      emoEl.classList.toggle('is-flipped', dx < -6);
-      emoEl.style.transition = 'transform ' + Math.round(dur) + 'ms linear';
-    }
-    setPos(tx, ty);
-    walkTimer = setTimeout(function () {
-      if (emoEl) emoEl.style.transition = '';
+    try {
+      var a = area();
+      tx = clamp(tx, a.minX, a.maxX);
+      ty = clamp(ty, a.minY, a.maxY);
+      var x0 = pos.x, y0 = pos.y;
+      var dx = tx - x0, dy = ty - y0;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (!isFinite(dist) || dist < 12) { setPos(tx, ty); logPos('short'); if (done) done(); return; }
+      stopWalk();
+      walking = true;
+      lastMoveAt = Date.now();
+      if (emoEl) {
+        emoEl.classList.add('is-walking');
+        emoEl.classList.toggle('is-flipped', dx < -6);
+      }
+      logPos('start');
+      var dur = clamp(dist / 0.082, 900, 4200); // ~82 px في الثانية
+      var t0 = Date.now();
+      walkTimer = setInterval(function () {
+        try {
+          var t = clamp((Date.now() - t0) / dur, 0, 1);
+          var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOutQuad
+          setPos(x0 + dx * e, y0 + dy * e);
+          if (t >= 1) {
+            clearInterval(walkTimer); walkTimer = null;
+            walking = false;
+            if (emoEl) emoEl.classList.remove('is-walking');
+            logPos('end');
+            savePos();
+            if (done) done();
+          }
+        } catch (err) {
+          pushErr('walk-tick', err);
+          try { clearInterval(walkTimer); } catch (x) {}
+          walkTimer = null;
+          walking = false;
+          if (done) done();
+        }
+      }, 90);
+    } catch (err) {
+      pushErr('walkTo', err);
       walking = false;
-      if (emoEl) emoEl.classList.remove('is-walking');
-      savePos();
       if (done) done();
-    }, Math.round(dur) + 80);
+    }
   }
 
   // حركة واحدة: مسافة حقيقية لمكان تاني في الشاشة
   function doMove() {
     if (!enabled || !booted) return;
-    if (document.visibilityState === 'hidden') return;
-    if (walking || pointing) return;
-    if (panelEl && panelEl.classList.contains('is-on')) return;
+    var busy = walking || pointing || document.visibilityState === 'hidden' ||
+      (panelEl && panelEl.classList.contains('is-on'));
+    if (busy) {
+      // مشغول دلوقتي؟ نعيد المحاولة بعد شوية — مش نسيب السلسلة تموت
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(doMove, 9000);
+      return;
+    }
     var a = area();
     var tx = rand(a.minX, a.maxX);
     var ty = rand(a.minY, Math.max(a.minY + 1, a.maxY - (a.maxY - a.minY) * 0.25));
@@ -290,7 +344,7 @@
     if (walking || pointing) return;
     if (panelEl && panelEl.classList.contains('is-on')) return;
     if (document.visibilityState === 'hidden') return;
-    if (Date.now() - lastMoveAt < 45000) return;
+    if (Date.now() - lastMoveAt < 40000) return;
     doMove();
   }
 
@@ -334,26 +388,61 @@
     return './emo/voice/' + kind + '_' + (st.voice === 'm' ? 'm' : 'f') + '.mp3';
   }
 
-  // v153: الصوت في المتصفح/الـWebView بيتقفل قبل أول لمسة من المستخدم، والجملة
-  // اللي بتحاول تشتغل قبل كده بتضيع. بنفتح الصوت على أول تفاعل ونعيد المحاولة.
-  var audioCtx = null, audioUnlocked = false, pendingVoice = null;
+  // v154: الصوت بيحاول بمسارين: <audio> الأول، ولو الأوتوبلاي رفضه بنروح
+  // Web Audio (fetch + decodeAudioData + BufferSource) اللي بيتخطى الرفض بعد
+  // AudioContext.resume() على أول لمسة. وكل محاولة/خطأ بيتسجل للتشخيص.
+  var AUDIO = { ctx: null, unlocked: false, attempts: 0, ok: 0, lastErr: '', pending: null };
+
+  function ensureCtx() {
+    try {
+      if (AUDIO.ctx) return AUDIO.ctx;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      AUDIO.ctx = new Ctx();
+      return AUDIO.ctx;
+    } catch (e) {
+      AUDIO.lastErr = 'AudioContext: ' + String((e && e.message) || e);
+      return null;
+    }
+  }
 
   function unlockAudio() {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
+    if (AUDIO.unlocked) return;
+    AUDIO.unlocked = true;
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) {
-        audioCtx = audioCtx || new Ctx();
-        if (audioCtx.state === 'suspended') { var r = audioCtx.resume(); if (r && r.catch) r.catch(function () {}); }
-        var b = audioCtx.createBuffer(1, 1, 22050);
-        var s = audioCtx.createBufferSource();
-        s.buffer = b;
-        s.connect(audioCtx.destination);
-        s.start(0);
+      var ctx = ensureCtx();
+      if (ctx) {
+        if (ctx.state === 'suspended') { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); }
+        var b = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = b;
+        src.connect(ctx.destination);
+        src.start(0);
       }
-    } catch (e) {}
-    if (pendingVoice) { var k = pendingVoice; pendingVoice = null; playVoice(k, true); }
+    } catch (e) { pushErr('unlock', e); }
+    if (AUDIO.pending) { var k = AUDIO.pending; AUDIO.pending = null; playVoice(k, true); }
+  }
+
+  function webAudioPlay(file) {
+    try {
+      var ctx = ensureCtx();
+      if (!ctx) { AUDIO.lastErr += ' | no AudioContext'; return; }
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      fetch(file).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        return new Promise(function (res, rej) { ctx.decodeAudioData(buf, res, rej); });
+      }).then(function (decoded) {
+        var src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(ctx.destination);
+        src.start(0);
+        AUDIO.ok++;
+        AUDIO.lastErr = '';
+      }).catch(function (e) {
+        AUDIO.lastErr = (AUDIO.lastErr ? AUDIO.lastErr + ' | ' : '') + 'webaudio: ' + String((e && e.message) || e);
+      });
+    } catch (e) {
+      AUDIO.lastErr = (AUDIO.lastErr ? AUDIO.lastErr + ' | ' : '') + 'webaudio: ' + String((e && e.message) || e);
+    }
   }
 
   function playVoice(kind, force) {
@@ -363,21 +452,36 @@
     var file = voiceFile(kind);
     if (!force && file === lastVoice && Date.now() - lastVoiceAt < 6000) return false; // مفيش تكرار ورا بعضه
     lastVoice = file; lastVoiceAt = Date.now();
+    AUDIO.attempts++;
     try {
       var a = audioCache[file];
       if (!a) {
         a = new Audio();
-        a.src = file;
+        a.setAttribute('playsinline', '');
+        a.setAttribute('webkit-playsinline', '');
         a.preload = 'auto';
         a.volume = 0.9;
-        a.setAttribute('playsinline', '');
+        a.src = file;
         audioCache[file] = a;
       }
-      a.currentTime = 0;
+      try { a.currentTime = 0; } catch (e) {}
       var p = a.play();
-      if (p && p.catch) p.catch(function () { pendingVoice = kind; });
+      if (p && p.then) {
+        p.then(function () { AUDIO.ok++; AUDIO.lastErr = ''; })
+         .catch(function (err) {
+           AUDIO.lastErr = 'audio.play: ' + String((err && (err.name + ' ' + err.message)) || err);
+           AUDIO.pending = kind;
+           webAudioPlay(file);
+         });
+      } else {
+        AUDIO.ok++;
+      }
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      AUDIO.lastErr = 'audio: ' + String((e && e.message) || e);
+      webAudioPlay(file);
+      return false;
+    }
   }
 
   /* ---------------------------------------------------------------- الإشارة */
@@ -478,6 +582,7 @@
   }
 
   function clearPoint(keepBubble) {
+    var wasPointing = pointing;
     pointing = false;
     pointEl = null;
     clearTimeout(pointTimer);
@@ -486,6 +591,7 @@
     if (arrowEl) arrowEl.classList.remove('is-on');
     if (emoEl) emoEl.classList.remove('is-pointing');
     if (!keepBubble) hideBubble();
+    if (wasPointing && loopsOn && enabled) scheduleIdle();
   }
 
   /* ---------------------------------------------------------------- الأوامر */
@@ -828,6 +934,134 @@
     pointTo(g.sel, idleLine(v));
   }
 
+  /* ---------------------------------------------------------------- التشخيص */
+  var diagEl = null, diagTextEl = null, DIAGNOTE = '', cacheName = '؟';
+
+  function reduceMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return '؟'; }
+  }
+
+  function diagText() {
+    var out = [];
+    var host = getHost();
+    out.push('إيمو ' + VERSION + ' · التطبيق ' + ((host && host.build) || '؟') + ' · الكاش ' + cacheName);
+    out.push('emo.js اتحمّل: ' + (window.FFEmo ? 'أيوه' : 'لأ') + ' · الطبقة في الصفحة: ' + (document.getElementById('ff-emo-layer') ? 'أيوه' : 'لأ'));
+    var e = emoEl;
+    if (e) {
+      var cs = null;
+      try { cs = getComputedStyle(e); } catch (err) {}
+      var r = e.getBoundingClientRect();
+      out.push('العنصر: ' + e.offsetWidth + '×' + e.offsetHeight + ' · على الشاشة ' + Math.round(r.left) + ',' + Math.round(r.top) + ' · ' + Math.round(r.width) + '×' + Math.round(r.height));
+      if (cs) out.push('display=' + cs.display + ' opacity=' + cs.opacity + ' visibility=' + cs.visibility);
+      out.push('transform=' + String(cs && cs.transform || '').slice(0, 70));
+      out.push('الرسم جاهز: ' + e.classList.contains('is-ready') + ' · بيمشي دلوقتي: ' + (walking ? 'أيوه' : 'لأ') + ' · بيشاور: ' + (pointing ? 'أيوه' : 'لأ'));
+    } else {
+      out.push('العنصر: مش موجود في الصفحة');
+    }
+    out.push('الشكل/الحجم/الصوت: ' + shape + ' / ' + size + ' / ' + voice + ' · إيمو مفعّل: ' + (enabled ? 'أيوه' : 'لأ'));
+    out.push('آخر حركة: قبل ' + Math.round((Date.now() - lastMoveAt) / 1000) + ' ثانية · مكانه: ' + Math.round(pos.x) + ',' + Math.round(pos.y));
+    out.push('المواضع: ' + (POSLOG.length ? POSLOG.map(function (q) { return q.s + 's ' + q.x + ',' + q.y + (q.tag ? ' ' + q.tag : ''); }).join(' | ') : 'مفيش'));
+    out.push('الصوت: ctx=' + (AUDIO.ctx ? AUDIO.ctx.state : 'مفيش') + ' · اتفتح=' + (AUDIO.unlocked ? 'أيوه' : 'لأ') + ' · محاولات=' + AUDIO.attempts + ' · نجح=' + AUDIO.ok);
+    if (AUDIO.lastErr) out.push('آخر خطأ صوت: ' + AUDIO.lastErr);
+    out.push('reduce-motion=' + reduceMotion() + ' · الصفحة مخفية=' + document.hidden + ' · الشاشة ' + window.innerWidth + '×' + window.innerHeight + ' dpr=' + (window.devicePixelRatio || 1));
+    out.push('UA: ' + String(navigator.userAgent || '').slice(0, 160));
+    out.push('أخطاء JS (' + ERRORS.length + '):' + (ERRORS.length ? '' : ' مفيش'));
+    for (var i = 0; i < ERRORS.length; i++) out.push('  ' + ERRORS[i].t + ' [' + ERRORS[i].where + '] ' + ERRORS[i].msg);
+    if (DIAGNOTE) out.push('آخر اختبار: ' + DIAGNOTE);
+    return out.join('\n');
+  }
+
+  function renderDiag() {
+    try {
+      if (diagTextEl) diagTextEl.textContent = diagText();
+    } catch (e) { pushErr('renderDiag', e); }
+  }
+
+  function diagMove() {
+    try {
+      var a = area();
+      var x0 = pos.x, y0 = pos.y;
+      var tx = clamp(pos.x + (pos.x < (window.innerWidth || 360) / 2 ? 70 : -70), a.minX, a.maxX);
+      var ty = clamp(pos.y - 50, a.minY, a.maxY);
+      DIAGNOTE = 'بيتحرك…';
+      renderDiag();
+      walkTo(tx, ty, function () {
+        DIAGNOTE = 'اتحرك من ' + Math.round(x0) + ',' + Math.round(y0) + ' لـ ' + Math.round(pos.x) + ',' + Math.round(pos.y);
+        renderDiag();
+      });
+    } catch (e) {
+      DIAGNOTE = 'فشل التحريك: ' + String((e && e.message) || e);
+      pushErr('diagMove', e);
+      renderDiag();
+    }
+  }
+
+  function diagVoice() {
+    try {
+      unlockAudio();
+      var before = AUDIO.ok;
+      playVoice('hello', true);
+      DIAGNOTE = 'بيجرّب الصوت…';
+      renderDiag();
+      setTimeout(function () {
+        DIAGNOTE = AUDIO.ok > before
+          ? 'الصوت اتشغل (' + AUDIO.ok + '/' + AUDIO.attempts + ')'
+          : ('الصوت فشل: ' + (AUDIO.lastErr || 'مفيش استجابة') + ' (' + AUDIO.ok + '/' + AUDIO.attempts + ')');
+        renderDiag();
+      }, 1200);
+    } catch (e) {
+      DIAGNOTE = 'فشل الصوت: ' + String((e && e.message) || e);
+      pushErr('diagVoice', e);
+      renderDiag();
+    }
+  }
+
+  function buildDiag() {
+    diagEl = el('div', 'ff-emo-diag', layer);
+    diagEl.innerHTML = '<div class="ff-emo-diag-head"><strong>تشخيص إيمو</strong>' +
+      '<button class="ff-emo-diag-x" type="button" data-diag="close" aria-label="إغلاق">✕</button></div>' +
+      '<pre class="ff-emo-diag-text" dir="auto"></pre>' +
+      '<div class="ff-emo-diag-actions">' +
+      '<button class="ff-emo-btn" type="button" data-diag="move">حرّكه الآن</button>' +
+      '<button class="ff-emo-btn" type="button" data-diag="voice">جرّب الصوت</button>' +
+      '<button class="ff-emo-btn" type="button" data-diag="refresh">تحديث</button>' +
+      '</div>' +
+      '<p class="ff-emo-diag-hint">صوّر الشاشة دي وابعتها لو فيه حاجة مش شغالة.</p>';
+    diagTextEl = diagEl.querySelector('.ff-emo-diag-text');
+    diagEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-diag]');
+      if (!b) return;
+      var act = b.dataset.diag;
+      if (act === 'close') diagEl.classList.remove('is-on');
+      else if (act === 'move') diagMove();
+      else if (act === 'voice') diagVoice();
+      else renderDiag();
+    });
+    try {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          cacheName = (ks || []).filter(function (k) { return k.indexOf('focus-flow') === 0; }).join(',') || 'مفيش';
+          renderDiag();
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function diag() {
+    try {
+      if (!layer) return false;
+      if (!diagEl) buildDiag();
+      if (layer) layer.style.display = '';
+      renderDiag();
+      diagEl.classList.add('is-on');
+      diagEl.style.display = '';
+      return true;
+    } catch (e) {
+      pushErr('diag', e);
+      return false;
+    }
+  }
+
   /* ---------------------------------------------------------------- التركيب */
   function build() {
     layer = el('div', 'ff-emo-layer');
@@ -886,7 +1120,7 @@
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
       document.addEventListener(ev, unlockAudio, { passive: true, capture: true, once: true });
     });
-    setInterval(watchdog, 15000);
+    setInterval(watchdog, 10000);
     idleTicker = setTimeout(idleTick, 5000);
 
     window.addEventListener('resize', function () {
@@ -918,6 +1152,7 @@
 
   function onAppRender() {
     if (!booted) { return; }
+    if (diagEl && diagEl.classList.contains('is-on')) return;
     var v = h('view', 'focus');
     var wasGated = gated;
     gated = h('gated', false) === true;
@@ -971,6 +1206,7 @@
     show: function () { try { if (layer) layer.style.display = ''; } catch (e) {} },
     command: function (text) { try { return runCommand(text); } catch (e) { return { ok: false }; } },    parse: function (text) { try { return matchIntent(text); } catch (e) { return null; } },
     shapes: SHAPE_IDS.slice(),
+    diag: function () { try { return diag(); } catch (e) { return false; } },
     testVoice: function () { try { unlockAudio(); return playVoice('hello', true); } catch (e) { return false; } },
     testMove: function () { try { doMove(); return true; } catch (e) { return false; } },
     onAppRender: function () { try { onAppRender(); } catch (e) {} }
