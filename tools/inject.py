@@ -1593,6 +1593,117 @@ V119 = [
         1,
     ),
 
+
+    # v156: the phone library could show a row that never plays. The page handed the
+    # plugin one thing - a numeric MediaStore id - and the plugin answered "missing id"
+    # when that id was not a number, which is exactly what the row showed. Now the row
+    # carries the file name as well, the plugin finds the file by name when the id is
+    # gone, a row that really cannot play is not drawn as playable, and every failure
+    # says in Arabic what happened instead of printing the plugin's English error.
+    (
+        "  let ffMediaItems = null, ffMediaBusy = false, ffMediaDiag = '';",
+        """  let ffMediaItems = null, ffMediaBusy = false, ffMediaDiag = '', ffMediaBroken = {};
+  function ffMediaKey(it) { return String((it && it.kind) || 'audio') + '|' + String((it && it.name) || '') + '|' + ((it && it.id == null) ? '' : String(it.id)); }""",
+        1,
+    ),
+    (
+        """    const row = function (it, i) {
+      const mins = Math.round((Number(it.duration) || 0) / 60000);
+      return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || '')}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}</small></div><div class="playlist-track-actions"><button class="playlist-play-button" type="button" data-ff-media="${fxEsc(String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}">${icon('play')}</button></div></div>`;
+    };""",
+        """    const row = function (it, i) {
+      const mins = Math.round((Number(it.duration) || 0) / 60000);
+      // v156: a row is playable only if its file can be opened. The id is no longer the
+      // only handle (the plugin can find the file by name), and a row that failed is
+      // drawn as unavailable instead of offering the same dead button again.
+      const why = ffMediaBroken[ffMediaKey(it)] || (it.playable === false ? 'format' : '');
+      const note = why === 'format'
+        ? (isAr() ? 'الصيغة دي مش بتشتغل جوه التطبيق' : 'This format does not play in the app')
+        : (why ? (isAr() ? 'مش متاح — افحص المكتبة تاني' : 'Not available - scan again') : '');
+      const btn = why
+        ? `<button class="playlist-play-button" type="button" disabled aria-disabled="true" title="${fxEsc(note)}" style="opacity:.35">${icon('play')}</button>`
+        : `<button class="playlist-play-button" type="button" data-ff-media="${fxEsc(it.id == null ? '' : String(it.id))}" data-ff-kind="${fxEsc(it.kind || 'audio')}" data-ff-name="${fxEsc(it.name || '')}">${icon('play')}</button>`;
+      return `<div class="playlist-track"><span class="playlist-track-index">${i + 1}</span><div class="playlist-track-copy"><strong>${fxEsc(it.name || '')}</strong><small>${fxEsc(it.artist || '')}${mins ? ' · ' + mins + (isAr() ? ' د' : ' min') : ''}${note ? ' · ' + note : ''}</small></div><div class="playlist-track-actions">${btn}</div></div>`;
+    };""",
+        1,
+    ),
+    (
+        """        ffMediaDiag = isAr()
+          ? ('صلاحيات: صوت ' + (a ? 'ممنوح' : 'مرفوض') + ' · فيديو ' + (v ? 'ممنوح' : 'مرفوض') + (sdk ? ' · أندرويد ' + sdk : '') + ' · الملفات: ' + ffMediaItems.length + (err ? ' · ' + err : ''))
+          : ('permissions: audio ' + (a ? 'granted' : 'denied') + ' · video ' + (v ? 'granted' : 'denied') + (sdk ? ' · Android ' + sdk : '') + ' · files: ' + ffMediaItems.length + (err ? ' · ' + err : ''));""",
+        """        ffMediaBroken = {};
+        const badId = ffMediaItems.filter(function (x) { return !(Number(x.id) > 0); }).length;
+        const badFmt = ffMediaItems.filter(function (x) { return x.playable === false; }).length;
+        ffMediaDiag = isAr()
+          ? ('صلاحيات: صوت ' + (a ? 'ممنوح' : 'مرفوض') + ' · فيديو ' + (v ? 'ممنوح' : 'مرفوض') + (sdk ? ' · أندرويد ' + sdk : '') + ' · الملفات: ' + ffMediaItems.length + (badId ? ' · بدون id: ' + badId : '') + (badFmt ? ' · صيغة مش مدعومة: ' + badFmt : '') + (err ? ' · ' + err : ''))
+          : ('permissions: audio ' + (a ? 'granted' : 'denied') + ' · video ' + (v ? 'granted' : 'denied') + (sdk ? ' · Android ' + sdk : '') + ' · files: ' + ffMediaItems.length + (badId ? ' · no id: ' + badId : '') + (badFmt ? ' · unsupported: ' + badFmt : '') + (err ? ' · ' + err : ''));""",
+        1,
+    ),
+    (
+        """  function ffMediaPlay(id, kind) {
+    const plugin = ffMediaPlugin();
+    if (!plugin || !plugin.open) return;
+    plugin.open({ id: Number(id), kind: kind || 'audio' }).then(function (res) {
+      const url = res && res.url;
+      if (!url) return;
+      if ((kind || 'audio') === 'video') { ffVideoOverlay(url); return; }
+      try {
+        if (ffShareAudio) { ffShareAudio.pause(); ffShareAudio = null; }
+        ffShareAudio = new Audio(url);
+        const p = ffShareAudio.play();
+        if (p && p.catch) p.catch(function () { toast(isAr() ? 'مش قادر يشغّل الملف' : 'Could not play that file'); });
+      } catch (e) {}
+    }).catch(function (e) { toast((isAr() ? 'مش قادر أفتح الملف — ' : 'Could not open the file - ') + String((e && e.message) || e).slice(0, 90)); });
+  }""",
+        """  function ffMediaPlay(id, kind, name) {
+    const plugin = ffMediaPlugin();
+    if (!plugin || !plugin.open) { toast(isAr() ? 'التشغيل شغال في التطبيق بس' : 'Playback works in the app only'); return; }
+    const k = kind || 'audio';
+    const nm = String(name || '');
+    const num = Number(id);
+    const opts = { kind: k, name: nm };
+    // v156: the id goes out only when it is a real MediaStore id. Number('') is 0 and
+    // Number(undefined) is NaN, and both used to reach the plugin as null - that is
+    // where "missing id" came from. With no id the plugin finds the file by its name.
+    if (isFinite(num) && num > 0) opts.id = num;
+    const fail = function (e) {
+      const raw = String((e && e.message) || e || '').toLowerCase();
+      let why;
+      if (raw.indexOf('gone') >= 0) why = isAr() ? 'الملف ده مش موجود على التليفون خلاص' : 'That file is no longer on the phone';
+      else if (raw.indexOf('missing id') >= 0) why = isAr() ? 'مش لاقي الملف — افحص مكتبة الموبايل تاني' : 'Could not find that file - scan the library again';
+      else if (raw.indexOf('no server') >= 0) why = isAr() ? 'مش قادر أشغّل الملف — جرّب تاني' : 'Could not start playback - try again';
+      else why = isAr() ? 'مش قادر أفتح الملف ده' : 'Could not open that file';
+      ffMediaBroken[ffMediaKey({ id: id, kind: k, name: nm })] = raw.slice(0, 40) || 'fail';
+      try { ffMediaRender(); } catch (e2) {}
+      toast(why);
+    };
+    plugin.open(opts).then(function (res) {
+      const url = res && res.url;
+      if (!url) { fail(new Error('gone')); return; }
+      if (k === 'video') { ffVideoOverlay(url); return; }
+      try {
+        if (ffShareAudio) { ffShareAudio.pause(); ffShareAudio = null; }
+        ffShareAudio = new Audio(url);
+        // the file can be reachable and still not decodable; silence looked like a
+        // dead button, so the failure gets its own line.
+        ffShareAudio.onerror = function () {
+          ffMediaBroken[ffMediaKey({ id: id, kind: k, name: nm })] = 'format';
+          try { ffMediaRender(); } catch (e2) {}
+          toast(isAr() ? 'الصيغة دي مش بتشتغل جوه التطبيق' : 'This format does not play in the app');
+        };
+        const p = ffShareAudio.play();
+        if (p && p.catch) p.catch(function () { toast(isAr() ? 'مش قادر يشغّل الملف' : 'Could not play that file'); });
+      } catch (e) {}
+    }).catch(fail);
+  }""",
+        1,
+    ),
+    (
+        """      if (play) { ev.preventDefault(); ffMediaPlay(play.getAttribute('data-ff-media'), play.getAttribute('data-ff-kind')); return; }""",
+        """      if (play) { ev.preventDefault(); ffMediaPlay(play.getAttribute('data-ff-media'), play.getAttribute('data-ff-kind'), play.getAttribute('data-ff-name')); return; }""",
+        1,
+    ),
+
 ]
 
 def patch_v118(path):

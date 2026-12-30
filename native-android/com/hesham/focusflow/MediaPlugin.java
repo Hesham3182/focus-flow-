@@ -24,7 +24,10 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 // v121: the phone's own music and video, read straight from MediaStore, plus a
 // loopback server so the WebView can actually play a content:// file.
@@ -40,6 +43,11 @@ public class MediaPlugin extends Plugin {
     private static ServerSocket server;
     private static int port = 0;
     private static final Map<String, Uri> served = new HashMap<String, Uri>();
+    // v156: the type the loopback server answers with has to be one the WebView can
+    // actually decode. The provider's own type is not always it (WhatsApp voice notes
+    // come back as audio/opus, which the media pipeline will not open), so the type is
+    // decided once, from the file name, and reused for every request of that file.
+    private static final Map<String, String> servedType = new HashMap<String, String>();
     private String lastErr = "";
 
     // v127: each permission is checked on its own, by Android version. The alias
@@ -145,16 +153,27 @@ public class MediaPlugin extends Plugin {
             int musCol = audio ? c.getColumnIndex(MediaStore.Audio.Media.IS_MUSIC) : -1;
             int n = 0;
             while (c.moveToNext() && n < 800) {
+                long rowId = c.getLong(idCol);
+                // v156: a row without a usable id can never be opened, so it never
+                // reaches the page. Showing it was what put dead play buttons on screen.
+                if (rowId <= 0) continue;
+                String rowName = nameCol >= 0 ? String.valueOf(c.getString(nameCol)) : "";
+                if ("null".equals(rowName)) rowName = "";
                 JSObject item = new JSObject();
-                item.put("id", c.getLong(idCol));
+                item.put("id", rowId);
                 item.put("kind", audio ? "audio" : "video");
-                item.put("name", nameCol >= 0 ? String.valueOf(c.getString(nameCol)) : "");
+                item.put("name", rowName);
                 item.put("artist", artCol >= 0 ? String.valueOf(c.getString(artCol)) : "");
                 item.put("duration", durCol >= 0 ? c.getLong(durCol) : 0);
                 item.put("mime", mimeCol >= 0 ? String.valueOf(c.getString(mimeCol)) : "");
                 // v132: IS_MUSIC tells songs apart from recordings, so the card can
                 // show them in two sections instead of one mixed list.
                 item.put("music", musCol >= 0 && c.getInt(musCol) == 1);
+                // v156: say up front whether this file can play at all, and with which
+                // type it will be served. A .opus is fine as audio/ogg; a .wma is not
+                // something the WebView decodes, and listing it as playable is a lie.
+                item.put("playable", playableName(rowName, !audio));
+                item.put("playMime", mimeFor(rowName, !audio));
                 out.put(item);
                 n++;
             }
@@ -202,6 +221,11 @@ public class MediaPlugin extends Plugin {
                 lastErr = "share copy: " + e.getClass().getSimpleName();
             }
             served.put(key, use);
+            // v156: a shared .opus was served as octet-stream (the cached copy is a
+            // plain file with no type), so the WebView would not open it either.
+            String t = null;
+            try { t = getContext().getContentResolver().getType(Uri.parse(raw)); } catch (Exception e) {}
+            if (t != null && t.length() > 0) servedType.put(key, mapType(t));
             JSObject ret = new JSObject();
             ret.put("url", "http://127.0.0.1:" + port + "/m/" + key);
             call.resolve(ret);
@@ -210,28 +234,84 @@ public class MediaPlugin extends Plugin {
         }
     }
 
+    // v156: the page used to hand over one thing - a numeric MediaStore id - and a row
+    // whose id was missing or stale could never play: the id arrived empty, the page
+    // sent it as null, and this method answered "missing id" while the row sat there
+    // looking playable. The name is the thing the row always has, so the name is what
+    // the lookup falls back to, and every failure now says which failure it was.
     @PluginMethod
     public void open(PluginCall call) {
-        Long id = call.getLong("id");
         String kind = call.getString("kind", "audio");
-        if (id == null) { call.reject("missing id"); return; }
-        Uri uri;
-        if ("video".equals(kind)) {
-            uri = Uri.withAppendedPath(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, String.valueOf(id));
-        } else {
-            uri = Uri.withAppendedPath(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, String.valueOf(id));
+        boolean video = "video".equals(kind);
+        String name = call.getString("name", "");
+        if (name == null) name = "";
+        Long id = null;
+        String raw = call.getString("id");
+        if (raw != null) {
+            try { id = Long.valueOf(raw.trim()); } catch (Exception e) { id = null; }
+        }
+        if (id == null) { try { id = call.getLong("id"); } catch (Exception e) { id = null; } }
+        Uri uri = null;
+        if (id != null && id > 0) {
+            Uri byId = Uri.withAppendedPath(video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, String.valueOf(id));
+            if (readable(byId)) uri = byId;
+        }
+        if (uri == null && name.length() > 0) {
+            Uri byName = findByDisplayName(name, video);
+            if (byName != null && readable(byName)) uri = byName;
+        }
+        if (uri == null) {
+            call.reject(id == null && name.length() == 0 ? "missing id" : "gone");
+            return;
         }
         try {
             startServer();
             if (port == 0) { call.reject("no server"); return; }
-            String key = kind + "-" + id;
+            String key = video ? "video-" : "audio-";
+            key = key + (id != null ? String.valueOf(id) : "n" + Math.abs(name.hashCode()));
             served.put(key, uri);
+            servedType.put(key, mimeFor(name, video));
             JSObject ret = new JSObject();
             ret.put("url", "http://127.0.0.1:" + port + "/m/" + key);
+            ret.put("mime", mimeFor(name, video));
+            ret.put("playable", playableName(name, video));
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("open failed: " + e.getMessage());
         }
+    }
+
+    private boolean readable(Uri uri) {
+        try {
+            android.content.res.AssetFileDescriptor fd = getContext().getContentResolver().openAssetFileDescriptor(uri, "r");
+            if (fd == null) return false;
+            long len = fd.getLength();
+            fd.close();
+            return len != 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // A row can lose its id (an older scan, a provider that renumbered the file) but it
+    // never loses its name. Same name, same kind, same file.
+    private Uri findByDisplayName(String name, boolean video) {
+        ContentResolver cr = getContext().getContentResolver();
+        Uri base = video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        String idCol = video ? MediaStore.Video.Media._ID : MediaStore.Audio.Media._ID;
+        Cursor c = null;
+        try {
+            c = cr.query(base, new String[]{idCol}, MediaStore.MediaColumns.DISPLAY_NAME + " = ?", new String[]{name}, null);
+            if (c != null && c.moveToFirst()) {
+                return Uri.withAppendedPath(base, String.valueOf(c.getLong(0)));
+            }
+        } catch (Exception e) {
+            lastErr = "lookup: " + e.getClass().getSimpleName();
+        } finally {
+            if (c != null) { try { c.close(); } catch (Exception e) {} }
+        }
+        return null;
     }
 
     private synchronized void startServer() throws Exception {
@@ -318,7 +398,9 @@ public class MediaPlugin extends Plugin {
             } else {
                 h.append("HTTP/1.1 200 OK\r\n");
             }
-            h.append("Content-Type: ").append(guessType(uri)).append("\r\n");
+            String ctype = servedType.get(key);
+            if (ctype == null) ctype = guessType(uri);
+            h.append("Content-Type: ").append(ctype).append("\r\n");
             if (len >= 0) h.append("Content-Length: ").append(len).append("\r\n");
             h.append("Accept-Ranges: bytes\r\n");
             h.append("Access-Control-Allow-Origin: *\r\n");
@@ -347,8 +429,54 @@ public class MediaPlugin extends Plugin {
     private String guessType(Uri uri) {
         try {
             String t = getContext().getContentResolver().getType(uri);
-            if (t != null && !t.isEmpty()) return t;
+            if (t != null && !t.isEmpty()) return mapType(t);
         } catch (Exception e) {}
         return "application/octet-stream";
+    }
+
+    // v156: what the provider calls a file and what the WebView can open are not the
+    // same thing. audio/opus is a codec name, not a container, and the media pipeline
+    // refuses it; the same bytes as audio/ogg play.
+    private String mapType(String t) {
+        String m = t.toLowerCase(Locale.US);
+        if (m.equals("audio/opus") || m.equals("audio/x-opus+ogg") || m.equals("application/ogg")
+                || m.equals("audio/x-ogg") || m.equals("audio/vorbis")) return "audio/ogg";
+        if (m.equals("audio/x-m4a") || m.equals("audio/m4a") || m.equals("audio/aac")) return "audio/mp4";
+        if (m.equals("audio/x-wav") || m.equals("audio/wave")) return "audio/wav";
+        if (m.equals("audio/x-flac")) return "audio/flac";
+        return m;
+    }
+
+    private String extOf(String name) {
+        if (name == null) return "";
+        int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot == name.length() - 1) return "";
+        return name.substring(dot + 1).toLowerCase(Locale.US);
+    }
+
+    private static final Set<String> AUDIO_OK = new HashSet<String>(java.util.Arrays.asList(
+            "mp3", "m4a", "m4b", "aac", "wav", "flac", "ogg", "oga", "opus", "weba", "webm", "mp4", "m4v", "3gp"));
+    private static final Set<String> VIDEO_OK = new HashSet<String>(java.util.Arrays.asList(
+            "mp4", "m4v", "webm", "ogv"));
+
+    private boolean playableName(String name, boolean video) {
+        String e = extOf(name);
+        if (e.length() == 0) return true;
+        return video ? VIDEO_OK.contains(e) : AUDIO_OK.contains(e);
+    }
+
+    private String mimeFor(String name, boolean video) {
+        String e = extOf(name);
+        if (e.equals("mp3")) return "audio/mpeg";
+        if (e.equals("m4a") || e.equals("m4b") || e.equals("aac") || e.equals("m4v")) return "audio/mp4";
+        if (e.equals("wav")) return "audio/wav";
+        if (e.equals("flac")) return "audio/flac";
+        if (e.equals("opus") || e.equals("ogg") || e.equals("oga")) return "audio/ogg";
+        if (e.equals("weba")) return "audio/webm";
+        if (e.equals("webm")) return video ? "video/webm" : "audio/webm";
+        if (e.equals("ogv")) return "video/ogg";
+        if (e.equals("mp4")) return video ? "video/mp4" : "audio/mp4";
+        if (e.equals("3gp")) return "video/3gpp";
+        return video ? "video/mp4" : "audio/mpeg";
     }
 }

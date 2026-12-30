@@ -12,6 +12,8 @@
 }
 
 /* ------------------------------ الشخصية ------------------------------ */
+.ff-emo.is-dragging { z-index: 3; }
+.ff-emo.is-dragging .ff-emo-stage { transform: scale(1.04) translateY(-2px); }
 .ff-emo {
   position: absolute;
   left: 0;
@@ -27,7 +29,8 @@
   position: absolute;
   inset: 30% 16% 32% 16%; /* الجسم بس، عشان مايمنعش لمس الزراير اللي حواليه */
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none; /* السحب بالإصبع بدل ما الصفحة تتزحلق */
   background: transparent;
   border: 0;
   padding: 0;
@@ -228,6 +231,41 @@
   font-size: 15px;
   line-height: 1;
 }
+/* v156: المايك هو الباب الأساسي، والكتابة بقت الخطة ب */
+.ff-emo-voicebar { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.ff-emo-mic {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(101, 201, 142, .45);
+  background: linear-gradient(180deg, rgba(101, 201, 142, .22), rgba(101, 201, 142, .1));
+  color: #b9f0cd;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ff-emo-mic-glyph { font-size: 18px; line-height: 1; }
+.ff-emo-mic.is-live {
+  border-color: rgba(237, 142, 120, .6);
+  background: rgba(237, 142, 120, .2);
+  color: #ffc0ae;
+  animation: ff-emo-pulse-mic 1.2s ease-in-out infinite;
+}
+.ff-emo-heard {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ff-emo-heard.is-on { color: #cfe9db; }
 .ff-emo-form { display: flex; align-items: center; gap: 8px; }
 .ff-emo-input {
   flex: 1 1 auto;
@@ -272,6 +310,12 @@
   cursor: pointer;
 }
 .ff-emo-chip:active { background: rgba(255, 255, 255, .09); }
+.ff-emo-chip.is-suggest {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  color: #f0dfae;
+  font-weight: 700;
+}
 .ff-emo-note { margin: 8px 2px 0; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
 
 @media (prefers-reduced-motion: reduce) {

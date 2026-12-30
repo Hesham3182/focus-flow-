@@ -22,10 +22,11 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v155';
+  var VERSION = 'v156';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
+  var PIN_KEY = 'ff.emo.pin';
 
   /* ---------------------------------------------------------------- الرسم */
   // كل شكل أجزاؤه مرسومة على نفس الكانفس، فبنتطابق بالكومة (stack) فوق بعض.
@@ -111,7 +112,7 @@
   /* ---------------------------------------------------------------- الحالة */
   var host = null;          // بوابة التطبيق (app.js)
   var layer = null, emoEl = null, stageEl = null, artEl = null, shadowEl = null, hitEl = null;
-  var bubbleEl = null, ringEl = null, arrowEl = null, arrowPath = null, panelEl = null, inputEl = null, micEl = null;
+  var bubbleEl = null, ringEl = null, arrowEl = null, arrowPath = null, panelEl = null, inputEl = null, micEl = null, heardEl = null;
   var W = 96, H = 168;
   var pos = { x: 0, y: 0 };
   var shape = 'zomorod', voice = 'f';
@@ -161,8 +162,16 @@
       emoEl.style.setProperty('--emo-h', H + 'px');
     }
   }
-  function area() {
+  // v156: مكانين مختلفين. الحركة الذاتية بتفضل بعيدة عن الشريط العلوي والشريط
+  // السفلي، لكن لما هو يسحبه بإيده يقدر يسيبه في أي حتة في الشاشة (ده اختياره).
+  function area(anywhere) {
     var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+    if (anywhere) {
+      return {
+        minX: W / 2 + 4, maxX: Math.max(W / 2 + 4, vw - W / 2 - 4),
+        minY: H + 4, maxY: Math.max(H + 4, vh - 4)
+      };
+    }
     return {
       minX: W / 2 + 8, maxX: Math.max(W / 2 + 8, vw - W / 2 - 8),
       minY: 92 + H, maxY: Math.max(92 + H, vh - 104)
@@ -176,28 +185,79 @@
       if (POSLOG.length > 8) POSLOG.shift();
     } catch (e) {}
   }
-  function setPos(x, y) {
-    var a = area();
+  function setPos(x, y, anywhere) {
+    var a = area(anywhere);
     pos.x = clamp(x, a.minX, a.maxX);
     pos.y = clamp(y, a.minY, a.maxY);
     if (emoEl) emoEl.style.transform = 'translate3d(' + Math.round(pos.x - W / 2) + 'px,' + Math.round(pos.y - H) + 'px,0)';
     if (bubbleEl && bubbleEl.classList.contains('is-on')) placeBubble();
   }
+  // v156: المكان بيتحفظ بالبكسل مع مقاس الشاشة اللي اتحط عليه، فلو حطه فوق خالص
+  // أو تحت خالص بيرجع لنفس النقطة بالظبط بعد ما يقفل التطبيق ويفتحه.
   function savePos() {
-    var a = area();
-    var fx = (pos.x - a.minX) / Math.max(1, a.maxX - a.minX);
-    var fy = (pos.y - a.minY) / Math.max(1, a.maxY - a.minY);
-    store(POS_KEY, JSON.stringify({ fx: Math.round(fx * 1000) / 1000, fy: Math.round(fy * 1000) / 1000 }));
+    store(POS_KEY, JSON.stringify({
+      x: Math.round(pos.x), y: Math.round(pos.y),
+      vw: window.innerWidth || 360, vh: window.innerHeight || 640
+    }));
   }
   function restorePos() {
-    var a = area(), p = null;
+    var p = null;
     try { p = JSON.parse(store(POS_KEY) || 'null'); } catch (e) { p = null; }
-    if (p && typeof p.fx === 'number' && typeof p.fy === 'number') {
-      setPos(a.minX + p.fx * (a.maxX - a.minX), a.minY + p.fy * (a.maxY - a.minY));
-    } else {
-      // أول مرة: النص التاني من الشاشة، تحت شوية، بعيد عن المؤقت والزرار
-      setPos((window.innerWidth || 360) * 0.66, (window.innerHeight || 640) * 0.62);
+    var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+    if (p && typeof p.x === 'number' && typeof p.y === 'number') {
+      var sx = vw / (Number(p.vw) || vw), sy = vh / (Number(p.vh) || vh);
+      setPos(p.x * sx, p.y * sy, true);
+      return;
     }
+    if (p && typeof p.fx === 'number' && typeof p.fy === 'number') {
+      var a = area();
+      setPos(a.minX + p.fx * (a.maxX - a.minX), a.minY + p.fy * (a.maxY - a.minY));
+      return;
+    }
+    // أول مرة: النص التاني من الشاشة، تحت شوية، بعيد عن المؤقت والزرار
+    setPos(vw * 0.66, vh * 0.62);
+  }
+
+  /* --------------------------------------------------- السحب بالإيد (v156) */
+  // لمسة واحدة تسحب: السحب بإصبع واحد، والإفلات في أي مكان، وبعدها يقف مكانه.
+  // اللمس من غير سحب بيفتح لوحة الأوامر زي الأول.
+  var drag = null, dragEndedAt = 0;
+  function pinned() { return store(PIN_KEY) === '1'; }
+  function setPinned(v) { store(PIN_KEY, v ? '1' : '0'); }
+  function onDragStart(ev) {
+    try {
+      if (!enabled || !emoEl) return;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      stopWalk();
+      drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, px: pos.x, py: pos.y, moved: false };
+      try { hitEl.setPointerCapture(ev.pointerId); } catch (e) {}
+      emoEl.classList.add('is-dragging');
+    } catch (e) { pushErr('dragStart', e); }
+  }
+  function onDragMove(ev) {
+    try {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return; // دي لمسة، مش سحب
+      drag.moved = true;
+      setPos(drag.px + dx, drag.py + dy, true);
+      if (ev.cancelable) ev.preventDefault();
+    } catch (e) { pushErr('dragMove', e); }
+  }
+  function onDragEnd(ev) {
+    try {
+      if (!drag || (ev.pointerId != null && ev.pointerId !== drag.id)) return;
+      var moved = drag.moved;
+      drag = null;
+      if (emoEl) emoEl.classList.remove('is-dragging');
+      try { hitEl.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (!moved) return; // اللمسة العادية بتفتح اللوحة من معالج الضغط
+      dragEndedAt = Date.now();
+      setPinned(true);   // هو اختار المكان ده، فمش هيتحرك لوحده تاني
+      savePos();
+      logPos('drop');
+      say('قعدت هنا. هفضل مكاني.', { ms: 2000 });
+    } catch (e) { pushErr('dragEnd', e); }
   }
 
   /* ---------------------------------------------------------------- الرسم */
@@ -317,6 +377,7 @@
   // حركة واحدة: مسافة حقيقية لمكان تاني في الشاشة
   function doMove() {
     if (!enabled || !booted) return;
+    if (pinned()) return; // هو حطه بإيده: يفضل مكانه
     var busy = walking || pointing || document.visibilityState === 'hidden' ||
       (panelEl && panelEl.classList.contains('is-on'));
     if (busy) {
@@ -337,6 +398,7 @@
   // يقف ساكن، وكل 20–35 ثانية يتحرك لمكان تاني فعليًا
   function scheduleIdle() {
     if (!loopsOn) return;
+    if (pinned()) return;
     clearTimeout(idleTimer);
     idleTimer = setTimeout(doMove, rand(20000, 35000));
   }
@@ -344,6 +406,7 @@
   // حارس: لو مافيش حركة بقالها 45 ثانية لأي سبب، يتحرك بنفسه
   function watchdog() {
     if (!loopsOn || !enabled || !booted) return;
+    if (pinned()) return;
     if (walking || pointing) return;
     if (panelEl && panelEl.classList.contains('is-on')) return;
     if (document.visibilityState === 'hidden') return;
@@ -726,7 +789,7 @@
     }
     var m = matchIntent(raw);
     if (!m) {
-      say(LINES.notUnderstood);
+      notUnderstood(raw);
       return { ok: false, id: null };
     }
     var id = m.id;
@@ -801,10 +864,14 @@
     panelEl.innerHTML =
       '<div class="ff-emo-panel-head"><strong>إيمو معاك</strong>' +
       '<button class="ff-emo-x" type="button" data-emo="close" aria-label="إغلاق">✕</button></div>' +
+      '<div class="ff-emo-voicebar">' +
+      '<button class="ff-emo-mic" type="button" data-emo="mic" aria-label="اتكلم">' +
+      '<span class="ff-emo-mic-glyph">🎙</span><span class="ff-emo-mic-label">اتكلم</span></button>' +
+      '<span class="ff-emo-heard" data-emo-heard>دوس المايك وقول الأمر</span>' +
+      '</div>' +
       '<form class="ff-emo-form" data-emo-form>' +
       '<input class="ff-emo-input" type="text" name="cmd" autocomplete="off" enterkeyhint="send" ' +
-      'placeholder="اكتب أمر… زي «افتح التايمر»" aria-label="أمر لإيمو"/>' +
-      '<button class="ff-emo-btn is-mic" type="button" data-emo="mic" aria-label="اتكلم">🎙</button>' +
+      'placeholder="أو اكتب الأمر هنا…" aria-label="أمر لإيمو"/>' +
       '<button class="ff-emo-btn" type="submit" aria-label="نفّذ">نفّذ</button>' +
       '</form>' +
       '<div class="ff-emo-chips">' +
@@ -814,10 +881,11 @@
       '<button class="ff-emo-chip" type="button" data-emo-cmd="الركن المسلم">الركن المسلم</button>' +
       '<button class="ff-emo-chip" type="button" data-emo-cmd="إيه الوقت">إيه الوقت</button>' +
       '</div>' +
-      '<p class="ff-emo-note" data-emo-note>الأوامر كلها بتتنفذ على الجهاز من غير نت.</p>';
+      '<p class="ff-emo-note" data-emo-note>المايك هو الأساس. لو مش متاح، اكتب الأمر وهو بيتنفذ أوفلاين.</p>';
 
     inputEl = panelEl.querySelector('.ff-emo-input');
     micEl = panelEl.querySelector('[data-emo="mic"]');
+    heardEl = panelEl.querySelector('[data-emo-heard]');
 
     panelEl.addEventListener('click', function (ev) {
       var t = ev.target;
@@ -849,39 +917,178 @@
     panelEl.classList.add('is-on');
     hideBubble();
     clearPoint(false);
-    setTimeout(function () { if (inputEl) { try { inputEl.focus(); } catch (e) {} } }, 240);
+    setHeard('دوس المايك وقول الأمر');
+    // لو المايك متسمح بيه قبل كده، اللوحة بتبدأ سامعة على طول: دوسة واحدة وخلاص.
+    setTimeout(function () {
+      micAlreadyAllowed(function (ok) {
+        if (!ok) { if (inputEl) { try { inputEl.focus(); } catch (e) {} } return; }
+        if (panelEl && panelEl.classList.contains('is-on') && !listening) listen();
+      });
+    }, 320);
   }
   function closePanel() {
     if (panelEl) panelEl.classList.remove('is-on');
     if (listening) stopListen();
   }
 
-  /* ---------------------------------------------------------------- الصوت (اختياري) */
+  /* ------------------------------------------------------- الصوت (v156) */
+  // المايك بقى الطريقة الأساسية: دوسة واحدة تسمع، إيمو يقول اللي سمعه، وبعدها ينفذ.
+  // لو مافهمش بيقترح أقرب أمر، ولو التعرّف نفسه مش متاح على الجهاز بيقولها بالنص
+  // وبيرجع للكتابة على طول.
   function speechCtor() {
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
-  function listen() {
-    // لو فيه جسر أندرويد أوفلاين (SpeechRecognizer) نستخدمه الأول
-    var native = null;
+  function nativeSpeech() {
     try {
       var pl = window.Capacitor && window.Capacitor.Plugins;
-      native = pl && (pl.FFEmoSpeech || pl.EmoSpeech);
-    } catch (e) { native = null; }
+      return (pl && (pl.FFEmoSpeech || pl.EmoSpeech)) || null;
+    } catch (e) { return null; }
+  }
+  function setHeard(text) {
+    if (!heardEl) return;
+    heardEl.textContent = String(text || '');
+    heardEl.classList.toggle('is-on', !!text);
+  }
+  function heard(text) {
+    var t = String(text || '').trim();
+    if (!t) return;
+    setHeard('سمعت: ' + t);
+    note('سمعت: ' + t);
+    say('سمعت: ' + t, { ms: 2400 });
+  }
+  // تشابه بسيط بين نصين: أطول جزء مشترك، منسوب لطول الأطول. «المهمات» و«المهام»
+  // بيقربوا من بعض، و«قهوة» مش قريبة من أي أمر.
+  function simScore(a, b) {
+    var A = String(a || ''), B = String(b || '');
+    if (!A || !B) return 0;
+    var best = 0, prev = [];
+    for (var j = 0; j <= B.length; j++) prev[j] = 0;
+    for (var i = 1; i <= A.length; i++) {
+      var cur = [0];
+      for (var k = 1; k <= B.length; k++) {
+        if (A.charAt(i - 1) === B.charAt(k - 1)) {
+          cur[k] = prev[k - 1] + 1;
+          if (cur[k] > best) best = cur[k];
+        } else cur[k] = 0;
+      }
+      prev = cur;
+    }
+    return Math.round(100 * best / Math.max(A.length, B.length));
+  }
+  // أقرب أمر لما قاله، عشان «مش فاهم» ما تبقاش طريق مسدود
+  function nearestCommand(raw) {
+    var t = norm(raw);
+    if (!t) return '';
+    var best = '', bestScore = 0;
+    for (var i = 0; i < INTENTS.length; i++) {
+      var it = INTENTS[i];
+      if (it.id === 'bye' || it.id === 'thanks') continue;
+      for (var j = 0; j < it.any.length; j++) {
+        var p = norm(it.any[j]);
+        if (!p) continue;
+        var score = (t.indexOf(p) >= 0 || p.indexOf(t) >= 0) ? 100 + Math.min(t.length, p.length) : simScore(t, p);
+        if (score > bestScore) { bestScore = score; best = it.any[j]; }
+      }
+    }
+    return bestScore >= 40 ? best : '';
+  }
+  function suggestChip(cmd) {
+    try {
+      var box = panelEl && panelEl.querySelector('.ff-emo-chips');
+      if (!box || !cmd) return;
+      var old = box.querySelector('[data-emo-suggest]');
+      if (old) old.remove();
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ff-emo-chip is-suggest';
+      b.setAttribute('data-emo-suggest', '1');
+      b.textContent = '«' + cmd + '»';
+      b.addEventListener('click', function () { submitCommand(cmd); });
+      box.insertBefore(b, box.firstChild);
+    } catch (e) {}
+  }
+  function notUnderstood(raw) {
+    var near = nearestCommand(raw || '');
+    if (near) {
+      setHeard('مش فاهم. قصدك «' + near + '»؟');
+      note('مش فاهم. قصدك «' + near + '»؟');
+      say('مش فاهم. قصدك «' + near + '»؟', { ms: 4200 });
+      suggestChip(near);
+      return;
+    }
+    setHeard(LINES.notUnderstood);
+    note(LINES.notUnderstood);
+    say(LINES.notUnderstood);
+  }
+  function micAlreadyAllowed(cb) {
+    var native = nativeSpeech();
+    if (native && typeof native.available === 'function') {
+      try {
+        native.available().then(function (r) { cb(!!(r && r.mic)); }).catch(function () { cb(false); });
+        return;
+      } catch (e) {}
+    }
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(function (st) { cb(!!st && st.state === 'granted'); }).catch(function () { cb(false); });
+        return;
+      }
+    } catch (e) {}
+    cb(false);
+  }
+  function listen() {
+    if (listening) { stopListen(); return; }
+    // لو فيه جسر أندرويد أوفلاين (SpeechRecognizer) نستخدمه الأول
+    var native = nativeSpeech();
     if (native && typeof native.listen === 'function') {
-      note('سامعك…');
+      listening = true;
+      if (micEl) micEl.classList.add('is-live');
+      setHeard(LINES.listening);
+      note(LINES.listening);
       try {
         native.listen({ lang: 'ar-EG' }).then(function (res) {
+          listening = false;
+          if (micEl) micEl.classList.remove('is-live');
           var said = (res && (res.text || res.transcript)) || '';
-          note('الأوامر كلها بتتنفذ على الجهاز من غير نت.');
-          if (said) submitCommand(said); else say(LINES.voiceFail);
-        }).catch(function () { note(LINES.voiceFail); });
-      } catch (e) { note(LINES.voiceFail); }
+          if (!String(said).trim()) { notUnderstood(''); return; }
+          heard(said);
+          setTimeout(function () { submitCommand(said); }, 480);
+        }).catch(function (e) {
+          listening = false;
+          if (micEl) micEl.classList.remove('is-live');
+          var code = String((e && e.message) || e || '');
+          if (code.indexOf('no-mic') >= 0) {
+            setHeard('إيمو محتاج إذن المايك.');
+            note('إيمو محتاج إذن المايك — اقبله من إعدادات التطبيق، أو اكتب الأمر تحت.');
+            if (inputEl) inputEl.focus();
+          } else if (code.indexOf('unavailable') >= 0 || code.indexOf('no-activity') >= 0) {
+            setHeard(LINES.voiceUnsupported);
+            note(LINES.voiceUnsupported);
+            if (inputEl) inputEl.focus();
+          } else if (/error-(6|7|9|12)/.test(code)) {
+            notUnderstood('');
+          } else {
+            setHeard(LINES.voiceFail);
+            note(LINES.voiceFail);
+            if (inputEl) inputEl.focus();
+          }
+        });
+      } catch (e) { listening = false; note(LINES.voiceFail); }
       return;
     }
     var Ctor = speechCtor();
-    if (!Ctor) { note(LINES.voiceUnsupported); if (inputEl) inputEl.focus(); return; }
-    if (navigator.onLine === false) { note(LINES.voiceOffline); if (inputEl) inputEl.focus(); return; }
-    if (listening) { stopListen(); return; }
+    if (!Ctor) {
+      setHeard(LINES.voiceUnsupported);
+      note(LINES.voiceUnsupported);
+      if (inputEl) inputEl.focus();
+      return;
+    }
+    if (navigator.onLine === false) {
+      setHeard(LINES.voiceOffline);
+      note(LINES.voiceOffline);
+      if (inputEl) inputEl.focus();
+      return;
+    }
     try {
       rec = new Ctor();
       rec.lang = 'ar-EG';
@@ -890,14 +1097,31 @@
       rec.maxAlternatives = 1;
       listening = true;
       if (micEl) micEl.classList.add('is-live');
+      setHeard(LINES.listening);
       note(LINES.listening);
       rec.onresult = function (ev) {
         var said = '';
         for (var i = ev.resultIndex; i < ev.results.length; i++) said += ev.results[i][0].transcript;
-        note('الأوامر كلها بتتنفذ على الجهاز من غير نت.');
-        if (said.trim()) submitCommand(said.trim()); else say(LINES.voiceFail);
+        if (!said.trim()) { notUnderstood(''); return; }
+        heard(said.trim());
+        setTimeout(function () { submitCommand(said.trim()); }, 480);
       };
-      rec.onerror = function () { note(LINES.voiceFail); };
+      rec.onerror = function (ev) {
+        var code = String((ev && ev.error) || '');
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setHeard('محتاج إذن المايك.');
+          note('المتصفح رافض المايك. اقبله من إعدادات الموقع، أو اكتب الأمر تحت.');
+        } else if (code === 'network') {
+          setHeard(LINES.voiceOffline);
+          note(LINES.voiceOffline);
+        } else if (code === 'no-speech' || code === 'no-match' || code === 'aborted') {
+          notUnderstood('');
+        } else {
+          setHeard(LINES.voiceFail);
+          note(LINES.voiceFail);
+        }
+        if (inputEl) inputEl.focus();
+      };
       rec.onend = function () { listening = false; if (micEl) micEl.classList.remove('is-live'); };
       rec.start();
     } catch (e) {
@@ -1077,8 +1301,16 @@
     stageEl = el('div', 'ff-emo-stage', emoEl);
     hitEl = el('button', 'ff-emo-hit', emoEl);
     hitEl.type = 'button';
-    hitEl.setAttribute('aria-label', 'إيمو — اضغط للأوامر');
-    hitEl.addEventListener('click', function (ev) { ev.preventDefault(); openPanel(); });
+    hitEl.setAttribute('aria-label', 'إيمو — اضغط للأوامر، أو اسحبه بإيدك');
+    hitEl.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (Date.now() - dragEndedAt < 450) return; // ده آخر سحب، مش لمسة
+      openPanel();
+    });
+    hitEl.addEventListener('pointerdown', onDragStart);
+    hitEl.addEventListener('pointermove', onDragMove);
+    hitEl.addEventListener('pointerup', onDragEnd);
+    hitEl.addEventListener('pointercancel', onDragEnd);
 
     bubbleEl = el('div', 'ff-emo-bubble', layer);
     bubbleEl.setAttribute('role', 'status');
