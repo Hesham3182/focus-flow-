@@ -22,7 +22,7 @@
 
   if (window.FFEmo && window.FFEmo.__v) return;
 
-  var VERSION = 'v156';
+  var VERSION = 'v157';
   var POS_KEY = 'ff.emo.pos';
   var GUIDE_KEY = 'ff.emo.guided';
   var VOICE_ON_KEY = 'ff.emo.voice';
@@ -441,7 +441,10 @@
     clearTimeout(bubbleTimer);
     var ms = (opts && opts.ms) || clamp(2600 + t.length * 65, 3200, 11000);
     bubbleTimer = setTimeout(function () { hideBubble(); }, ms);
+    // v157: الجُمل الست المسجّلة تفضل للحظاتها، وأي سطر تاني بينطق بتعرّف أندرويد
+    // العربي (أو speechSynthesis على الموقع). قبل كده ٩٠٪ من ردود إيمو كانت فقاعة ساكتة.
     if (opts && opts.voice) playVoice(opts.voice);
+    else if (!(opts && opts.speak === false)) speakLine(t);
   }
   function hideBubble() {
     clearTimeout(bubbleTimer);
@@ -472,13 +475,20 @@
     }
   }
 
+  // v157: قبل كده الفتح كان بيحصل مرة واحدة وبيتعلّم "اتفتح" قبل ما يعرف إذا كان
+  // نجح فعلًا. لو أول لمسة جت والـAudioContext لسه suspended، الصوت كان يقفل خالص
+  // لآخر الجلسة. دلوقتي بيتعاد على كل لمسة لحد ما مقطع يشتغل فعلًا.
   function unlockAudio() {
-    if (AUDIO.unlocked) return;
-    AUDIO.unlocked = true;
+    if (AUDIO.unlocked && AUDIO.ok > 0) return;
     try {
       var ctx = ensureCtx();
       if (ctx) {
-        if (ctx.state === 'suspended') { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); }
+        if (ctx.state === 'suspended') {
+          var r = ctx.resume();
+          if (r && r.then) r.then(function () { AUDIO.unlocked = true; }).catch(function () {});
+        } else {
+          AUDIO.unlocked = true;
+        }
         var b = ctx.createBuffer(1, 1, 22050);
         var src = ctx.createBufferSource();
         src.buffer = b;
@@ -511,6 +521,69 @@
     }
   }
 
+  /* ------------------------------------------------- صوت الكلام (v157) */
+  // صوت أندرويد (TextToSpeech) على الجهاز، ومن غير نت. لو الجهاز مش فيه صوت عربي،
+  // بنجرّب speechSynthesis، ولو الاتنين مش متاحين بنسكت ونسجّل السبب للتشخيص.
+  var TTS = { ok: 0, fail: 0, lastErr: '', lastAt: 0 };
+  function speakLine(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    var st = settings();
+    if (!st.voiceOn) { TTS.lastErr = 'الصوت مقفول من إعدادات إيمو'; return false; }
+    if (h('silent', false)) { TTS.lastErr = 'التطبيق في الوضع الصامت'; return false; }
+    if (Date.now() - TTS.lastAt < 120) return false;   // سطر ورا سطر في نفس اللحظة
+    TTS.lastAt = Date.now();
+    t = t.slice(0, 180);
+    var native = nativeSpeech();
+    if (native && typeof native.speak === 'function') {
+      try {
+        native.speak({ text: t, lang: 'ar-EG' }).then(function () { TTS.ok++; TTS.lastErr = ''; })
+          .catch(function (e) {
+            TTS.fail++;
+            var msg = String((e && e.message) || e || '');
+            TTS.lastErr = 'tts: ' + msg;
+            if (msg.indexOf('no-arabic') >= 0 || msg.indexOf('no-tts') >= 0) webSpeak(t);
+          });
+        return true;
+      } catch (e) {
+        TTS.lastErr = 'tts throw: ' + String((e && e.message) || e);
+      }
+    }
+    return webSpeak(t);
+  }
+  function webSpeak(t) {
+    try {
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        TTS.lastErr = 'مفيش تعرّف صوتي في المتصفح';
+        return false;
+      }
+      var synth = window.speechSynthesis;
+      var voices = [];
+      try { voices = synth.getVoices ? (synth.getVoices() || []) : []; } catch (e) { voices = []; }
+      var ar = null;
+      for (var i = 0; i < voices.length; i++) {
+        if (/^ar([-_]|$)/i.test(String(voices[i].lang || ''))) { ar = voices[i]; break; }
+      }
+      if (!ar) {
+        TTS.lastErr = voices.length ? 'مفيش صوت عربي في المتصفح' : 'المتصفح مفيش فيه أصوات';
+        return false;
+      }
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = ar.lang || 'ar-EG';
+      u.rate = 0.96;
+      u.volume = 0.95;
+      u.voice = ar;
+      try { synth.cancel(); } catch (e) {}
+      synth.speak(u);
+      TTS.ok++;
+      TTS.lastErr = '';
+      return true;
+    } catch (e) {
+      TTS.lastErr = 'web tts: ' + String((e && e.message) || e);
+      return false;
+    }
+  }
+
   function playVoice(kind, force) {
     if (!kind) return false;
     var st = settings();
@@ -531,13 +604,25 @@
         audioCache[file] = a;
       }
       try { a.currentTime = 0; } catch (e) {}
+      a.onerror = function () {
+        AUDIO.lastErr = 'media error ' + (a.error ? a.error.code : '?') + ' على ' + file;
+      };
       var p = a.play();
       if (p && p.then) {
-        p.then(function () { AUDIO.ok++; AUDIO.lastErr = ''; })
+        p.then(function () { AUDIO.ok++; AUDIO.lastErr = ''; AUDIO.unlocked = true; })
          .catch(function (err) {
            AUDIO.lastErr = 'audio.play: ' + String((err && (err.name + ' ' + err.message)) || err);
            AUDIO.pending = kind;
            webAudioPlay(file);
+           // محاولة تانية بعد ما الـAudioContext يتفتح باللمسة اللي حصلت
+           setTimeout(function () {
+             try {
+               var ctx2 = ensureCtx();
+               if (ctx2 && ctx2.state === 'suspended') { try { ctx2.resume(); } catch (e) {} }
+               var again = a.play();
+               if (again && again.then) again.then(function () { AUDIO.ok++; AUDIO.lastErr = ''; AUDIO.pending = null; }).catch(function () {});
+             } catch (e) {}
+           }, 320);
          });
       } else {
         AUDIO.ok++;
@@ -1158,7 +1243,7 @@
     var g = guideFor(v);
     if (!g || !g.sel) return;
     idleGuide[v] = Date.now();
-    pointTo(g.sel, idleLine(v));
+    pointTo(g.sel, idleLine(v), { speak: false });
   }
 
   /* ---------------------------------------------------------------- التشخيص */
@@ -1188,9 +1273,12 @@
     out.push('الشكل/الحجم/الصوت: ' + shape + ' / ' + size + ' / ' + voice + ' · إيمو مفعّل: ' + (enabled ? 'أيوه' : 'لأ'));
     out.push('آخر حركة: قبل ' + Math.round((Date.now() - lastMoveAt) / 1000) + ' ثانية · مكانه: ' + Math.round(pos.x) + ',' + Math.round(pos.y));
     out.push('المؤقّت الداخلي: ' + (walkTimer ? 'شغال' : 'واقف') + ' · نبضات المشي=' + WALK_TICKS + ' · عدد الحركات=' + MOVE_COUNT + ' · الحركة الجاية بعد ' + (idleTimer ? 'مجدولة' : 'مش مجدولة'));
+    out.push('مثبّت في مكانه (سحبته بإيدك): ' + (pinned() ? 'أيوه — مابيتحركش لوحده' : 'لأ — بيتحرك لوحده'));
     out.push('المواضع: ' + (POSLOG.length ? POSLOG.map(function (q) { return q.s + 's ' + q.x + ',' + q.y + (q.tag ? ' ' + q.tag : ''); }).join(' | ') : 'مفيش'));
     out.push('الصوت: ctx=' + (AUDIO.ctx ? AUDIO.ctx.state : 'مفيش') + ' · اتفتح=' + (AUDIO.unlocked ? 'أيوه' : 'لأ') + ' · محاولات=' + AUDIO.attempts + ' · نجح=' + AUDIO.ok);
     if (AUDIO.lastErr) out.push('آخر خطأ صوت: ' + AUDIO.lastErr);
+    out.push('كلام: صوت إيمو=' + (settings().voiceOn ? 'مفتوح' : 'مقفول') + ' · التطبيق صامت=' + (h('silent', false) ? 'أيوه (إيمو بيسكت)' : 'لأ') + ' · نطق=' + TTS.ok + '/' + (TTS.ok + TTS.fail));
+    if (TTS.lastErr) out.push('آخر سبب للسكوت: ' + TTS.lastErr);
     out.push('reduce-motion=' + reduceMotion() + ' · الصفحة مخفية=' + document.hidden + ' · الشاشة ' + window.innerWidth + '×' + window.innerHeight + ' dpr=' + (window.devicePixelRatio || 1));
     out.push('UA: ' + String(navigator.userAgent || '').slice(0, 160));
     out.push('أخطاء JS (' + ERRORS.length + '):' + (ERRORS.length ? '' : ' مفيش'));
@@ -1354,7 +1442,7 @@
     });
     // أول لمسة من المستخدم بتفتح الصوت (autoplay policy)
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-      document.addEventListener(ev, unlockAudio, { passive: true, capture: true, once: true });
+      document.addEventListener(ev, unlockAudio, { passive: true, capture: true });
     });
     setInterval(watchdog, 10000);
     idleTicker = setTimeout(idleTick, 5000);
@@ -1445,6 +1533,17 @@
     diag: function () { try { return diag(); } catch (e) { return false; } },
     testVoice: function () { try { unlockAudio(); return playVoice('hello', true); } catch (e) { return false; } },
     testMove: function () { try { doMove(); return true; } catch (e) { return false; } },
+    // v157: بعد ما هو يسحبه، إيمو بيقف مكانه (ده اللي طلبه). الحالة دي بتظهر في
+    // التشخيص وفي كارت الإعدادات، وينفع يلغيها لو عايزه يتحرك لوحده تاني.
+    isPinned: function () { try { return pinned(); } catch (e) { return false; } },
+    setPinned: function (v) {
+      try {
+        setPinned(!!v);
+        if (v) { clearTimeout(idleTimer); idleTimer = null; }
+        else { lastMoveAt = Date.now(); scheduleIdle(); }
+        return true;
+      } catch (e) { return false; }
+    },
     onAppRender: function () { try { onAppRender(); } catch (e) {} }
   };
   window.FFEmo = api;

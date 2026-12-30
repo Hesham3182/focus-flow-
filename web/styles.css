@@ -326,6 +326,8 @@ html[dir="rtl"] .switch:checked::after { transform: translateX(-16px); }
 .scene-option { border: 1px solid var(--line); border-radius: 11px; padding: 8px 10px; background: rgba(255,255,255,.025); color: #cbd4ca; font-size: 10px; cursor: pointer; }
 .scene-option.active { border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: #f0cd76; background: color-mix(in srgb, var(--gold) 9%, transparent); }
 .settings-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+/* v157: أزرار إيمو كانت آخر الكارت ومغطاة بالزرار العايم، فبقت تحت العنوان على طول */
+.settings-actions.emo-actions-top { margin: 2px 0 12px; }
 .custom-audio-row { position: relative; min-height: 62px; padding: 10px 0; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .custom-audio-copy { flex: 1; min-width: 0; }
 .custom-audio-copy strong, .custom-audio-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1365,7 +1367,7 @@ html, body { touch-action: pan-x pan-y; }
 
 /* ===== v99: تواريخ الأدمن تتفقرأ في RTL + مساحة تحت الفقاعة + شاشة الخطأ ===== */
 .admin-when { direction: ltr; unicode-bidi: isolate; }
-@media (max-width: 640px) { main { padding-bottom: 92px; } }
+@media (max-width: 640px) { main { padding-bottom: 140px; } }
 .crash-panel { max-width: 560px; margin: 24px auto; }
 .crash-details { margin-top: 14px; font-size: 12px; color: var(--muted); }
 .crash-details code { display: block; margin-top: 8px; direction: ltr; unicode-bidi: isolate; word-break: break-word; }

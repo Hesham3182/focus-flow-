@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -18,6 +19,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 // v152: أوامر إيمو بالصوت من غير نت.
 //
@@ -32,6 +34,84 @@ public class EmoSpeechPlugin extends Plugin {
 
     private SpeechRecognizer recognizer = null;
     private PluginCall pending = null;
+
+    // v157: إيمو كان بيتكلم في أربع لحظات بس (أول تشغيل، بداية جلسة، مهمة اتضافت) وكل
+    // باقي ردوده كانت فقاعة نص ساكتة. الميثود دي بتخلي أي سطر ينطق بصوت أندرويد العربي
+    // وهو على الجهاز، من غير نت.
+    private TextToSpeech tts = null;
+    private boolean ttsReady = false;
+    private String ttsPendingText = null;
+    private PluginCall ttsPendingCall = null;
+
+    private void ensureTts(final PluginCall call, final String text) {
+        if (ttsReady && tts != null) { doSpeak(call, text); return; }
+        if (tts != null) { ttsPendingText = text; ttsPendingCall = call; return; }
+        ttsPendingText = text;
+        ttsPendingCall = call;
+        try {
+            tts = new TextToSpeech(getContext(), new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int status) {
+                    ttsReady = status == TextToSpeech.SUCCESS;
+                    PluginCall c = ttsPendingCall;
+                    String t = ttsPendingText;
+                    ttsPendingCall = null;
+                    ttsPendingText = null;
+                    if (c == null) return;
+                    if (ttsReady) doSpeak(c, t); else c.reject("no-tts");
+                }
+            });
+        } catch (Throwable t) {
+            tts = null;
+            ttsReady = false;
+            PluginCall c = ttsPendingCall;
+            ttsPendingCall = null;
+            ttsPendingText = null;
+            if (c != null) c.reject("no-tts");
+        }
+    }
+
+    private void doSpeak(PluginCall call, String text) {
+        try {
+            int avail = tts.setLanguage(new Locale("ar", "EG"));
+            if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                avail = tts.setLanguage(new Locale("ar"));
+            }
+            if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                call.reject("no-arabic");
+                return;
+            }
+            tts.setSpeechRate(0.96f);
+            int r = tts.speak(String.valueOf(text == null ? "" : text), TextToSpeech.QUEUE_FLUSH, null, "ff-emo");
+            if (r != TextToSpeech.SUCCESS) { call.reject("speak-failed"); return; }
+            JSObject out = new JSObject();
+            out.put("spoken", true);
+            out.put("lang", tts.getLanguage() == null ? "" : tts.getLanguage().toLanguageTag());
+            call.resolve(out);
+        } catch (Throwable t) {
+            call.reject("speak-error");
+        }
+    }
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        ensureTts(call, call.getString("text", ""));
+    }
+
+    @PluginMethod
+    public void stopSpeak(PluginCall call) {
+        try { if (tts != null) tts.stop(); } catch (Throwable t) {}
+        JSObject out = new JSObject();
+        out.put("stopped", true);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void ttsState(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("ready", ttsReady);
+        out.put("hasEngine", tts != null);
+        call.resolve(out);
+    }
 
     private boolean hasMic() {
         try {
@@ -172,6 +252,9 @@ public class EmoSpeechPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         release();
+        try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Throwable t) {}
+        tts = null;
+        ttsReady = false;
         super.handleOnDestroy();
     }
 }

@@ -25,7 +25,7 @@
   const VIDEO_KEY_PREFIX = 'video:';
   const VIDEO_MAX_BYTES = 250 * 1024 * 1024;
   const SUGGESTION_COLLECTION = 'suggestions';
-  const APP_BUILD = 'v156';
+  const APP_BUILD = 'v157';
   const INSPIRATION_STORAGE_KEY = 'focus-flow-inspiration-v1';
   const INSPIRATIONS = [
     { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز.', en: 'Be keen on what benefits you, seek Allah’s help, and do not give up.', arSource: 'صحيح مسلم، حديث 2664', enSource: 'Sahih Muslim 2664' },
@@ -2507,14 +2507,17 @@ function ttAgeValue(v){
     const on = state.settings.emoOn !== false;
     const cur = shapes.some(([id]) => id === state.settings.emoShape) ? state.settings.emoShape : 'zomorod';
     const voice = state.settings.emoVoice === 'm' ? 'm' : 'f';
-    return `<section class="panel settings-card full" data-fx-card="settings:emo"><div class="settings-heading"><span>${icon('spark')}${isAr() ? 'إيمو جوه التطبيق' : 'Emo inside the app'}</span><div class="card-subtitle">${isAr() ? 'إيمو يقعد معاك على الشاشة، يشاور على اللي بعده، وينفّذ أوامرك — كله من غير نت.' : 'Emo sits on the screen, points at what is next, and runs your commands — all offline.'}</div></div>
+    function emoWanders() { try { return localStorage.getItem('ff.emo.pin') !== '1'; } catch (e) { return true; } }
+    return `<section class="panel settings-card full" data-fx-card="settings:emo" style="padding-bottom:26px"><div class="settings-heading"><span>${icon('spark')}${isAr() ? 'إيمو جوه التطبيق' : 'Emo inside the app'}</span><div class="card-subtitle">${isAr() ? 'إيمو يقعد معاك على الشاشة، يشاور على اللي بعده، وينفّذ أوامرك — كله من غير نت.' : 'Emo sits on the screen, points at what is next, and runs your commands — all offline.'}</div></div>
+      <div class="settings-actions emo-actions-top"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button><button class="secondary-control" type="button" data-action="emo-voice-test">${icon('sound')}${isAr() ? 'جرّب الصوت' : 'Test the voice'}</button><button class="secondary-control" type="button" data-action="emo-move-test">${icon('skip')}${isAr() ? 'حرّكه' : 'Move Emo'}</button><button class="secondary-control" type="button" data-action="emo-diag">${icon('list')}${isAr() ? 'تشخيص إيمو' : 'Emo diagnostics'}</button></div>
       ${settingRow(isAr() ? 'خلّي إيمو يظهر' : 'Show Emo', ' ', `<input class="switch" data-setting="emoOn" type="checkbox" ${on ? 'checked' : ''} aria-label="${isAr() ? 'خلّي إيمو يظهر' : 'Show Emo'}"/>`)}
       ${settingRow(isAr() ? 'حجم إيمو' : 'Emo size', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${(state.settings.emoSize || 's') === 's' ? 'active' : ''}" type="button" data-action="emo-size" data-size="s">${isAr() ? 'صغير' : 'Small'}</button><button class="ff-emo-voice ${state.settings.emoSize === 'm' ? 'active' : ''}" type="button" data-action="emo-size" data-size="m">${isAr() ? 'متوسط' : 'Medium'}</button><button class="ff-emo-voice ${state.settings.emoSize === 'l' ? 'active' : ''}" type="button" data-action="emo-size" data-size="l">${isAr() ? 'كبير' : 'Large'}</button></div>`)}
       ${settingRow(isAr() ? 'شكل إيمو' : 'Emo shape', ' ', `<div class="ff-emo-shapes">${shapes.map(([id, label]) => `<button class="ff-emo-shape ${cur === id ? 'active' : ''}" type="button" data-action="emo-shape" data-shape="${id}"><img src="./emo/rig/${id}/body.png" alt="" width="26" height="26"/><span>${label}</span></button>`).join('')}</div>`)}
       ${settingRow(isAr() ? 'صوت إيمو' : 'Emo voice', ' ', `<div class="ff-emo-voice-row"><button class="ff-emo-voice ${voice === 'f' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="f">${isAr() ? 'صوت بنت' : 'Girl voice'}</button><button class="ff-emo-voice ${voice === 'm' ? 'active' : ''}" type="button" data-action="emo-voice" data-voice="m">${isAr() ? 'صوت راجل' : 'Boy voice'}</button></div>`)}
       ${settingRow(isAr() ? 'إيمو يتكلم' : 'Emo speaks', ' ', `<input class="switch" data-setting="emoVoiceOn" type="checkbox" ${state.settings.emoVoiceOn !== false ? 'checked' : ''} aria-label="${isAr() ? 'إيمو يتكلم' : 'Emo speaks'}"/>`)}
+      ${settingRow(isAr() ? 'إيمو يتحرك لوحده' : 'Emo moves on its own', isAr() ? 'لما تسحبه بإيدك بيقف مكانه — ده بيخليه يرجع يتحرك لوحده تاني.' : 'Once you drag him he stays put — this lets him wander again.', `<input class="switch" type="checkbox" data-emo-walk="1" ${emoWanders() ? 'checked' : ''} aria-label="${isAr() ? 'إيمو يتحرك لوحده' : 'Emo moves on its own'}"/>`)}
       ${state.settings.silent ? `<div class="setting-note" style="margin-top:8px">${isAr() ? 'الوضع الصامت شغال — إيمو مش هيتكلم لحد ما تقفله من كارت «الصوت».' : 'Silent mode is on — Emo stays quiet until you turn it off in the Sound card.'}</div>` : ''}
-      <div class="settings-actions"><button class="solid-button" type="button" data-action="emo-commands">${icon('mic')}${isAr() ? 'جرّب أوامر إيمو' : 'Try Emo commands'}</button><button class="secondary-control" type="button" data-action="emo-voice-test">${icon('sound')}${isAr() ? 'جرّب الصوت' : 'Test the voice'}</button><button class="secondary-control" type="button" data-action="emo-move-test">${icon('skip')}${isAr() ? 'حرّكه' : 'Move Emo'}</button><button class="secondary-control" type="button" data-action="emo-diag">${icon('list')}${isAr() ? 'تشخيص إيمو' : 'Emo diagnostics'}</button></div></section>`;
+</section>`;
   }
   function renderClockFaceSwitch() {
     const options=[['digital','chart'],['analog','timer'],['tree','spark']];
@@ -6996,6 +6999,7 @@ function ttAgeValue(v){
     if(control.matches('[data-theme-range]')){const key=control.dataset.themeRange;if(key==='radius'){state.settings.theme.radius=clamp(Number(control.value)||0,0,34);persist();}return;}
     if(control.matches('#custom-audio-file')){const files=[...(control.files||[])];control.value='';if(files.length)void saveAmbienceFiles(files);return;}
     if(control.matches('[data-effect-audio]')){const file=control.files?.[0],kind=control.dataset.effectAudio;control.value='';if(file)void saveSelectedAudio(file,kind);return;}
+    if(control.matches('[data-emo-walk]')){try{if(window.FFEmo&&window.FFEmo.setPinned)window.FFEmo.setPinned(!control.checked);}catch(e){}return;}
     if(control.matches('[data-prayer-lead]')){const prayer=control.dataset.prayerLead;if(PRAYERS.some(([key])=>key===prayer)){state.settings.prayerApproach[prayer]=[0,5,10,15,20,30].includes(Number(control.value))?Number(control.value):15;persist();}return;}
     if(control.matches('[data-duration]')){const key=control.dataset.duration,max=key==='longBreak'?120:key==='shortBreak'?60:100;state.settings[key]=clamp(parseInt(control.value,10)||1,1,max);if(!state.timer.running&&state.timer.mode===key)state.timer.remainingMs=durationFor(key,state.settings);}
     else if(control.matches('[data-setting]')){const key=control.dataset.setting;
